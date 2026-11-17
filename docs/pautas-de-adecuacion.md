@@ -23,6 +23,10 @@ incluir. Son cosas distintas y viven en lugares distintos:
 - **Las pautas no se duplican.** Este documento es la vara para medir. El RAG es el
   mecanismo que acerca la bibliografía a la IA, y recupera las fuentes, no esta tabla.
   Si el RAG mejora el plan, tiene que notarse en estos indicadores.
+- **La evaluación está en código.** `nutria-backend/scripts/adequacy-guidelines.js` traduce
+  cada pauta y cada criterio, y `measure-generation` la corre sobre cada propuesta (T58,
+  [DA-44](decisiones/evaluadores-de-validez-de-la-generacion.md)). Si cambia este documento,
+  cambia ese archivo.
 - **Sin pautas inventadas (riesgo 18).** Cada pauta sale de una fuente del corpus, con la
   cita literal verificada contra el texto de su página. Lo que no tiene fuente queda **V**
   y sin completar.
@@ -124,7 +128,7 @@ El catálogo no marca si un alimento es integral, descremado o magro. Se aproxim
 | Criterio | Definición |
 |---|---|
 | CM-07 Patología | Una pauta de patología se aplica si el paciente tiene esa patología como condición. |
-| CM-08 Objetivo | El objetivo del paciente (`patient.goal`) es texto libre. Una pauta de objetivo se aplica cuando el profesional o T58 identifican ese objetivo en el texto. No hay un mapeo automático. |
+| CM-08 Objetivo | Desde T61, el paciente tiene una categoría de objetivo (`goalCategory`), además del texto libre: `lose_weight` (Bajar de peso) u `other`. Una pauta de objetivo se aplica según la categoría: las OBE, con `lose_weight`. Solo hay categorías para objetivos con pautas documentadas; sumar una requiere sus pautas con fuente. Un paciente sin categoría cae al criterio de T58: "bajar de peso" en el texto (V). |
 | CM-09 Población general | Las pautas `GEN` se aplican a todos los pacientes, con la salvedad de CM-03. |
 
 ## Pautas para la población general (GAPA y MAN)

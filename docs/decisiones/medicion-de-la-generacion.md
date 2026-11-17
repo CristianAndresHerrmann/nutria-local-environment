@@ -107,3 +107,10 @@ riesgo 10 se sumaron dos cosas:
   - Alternativa descartada: medir la v2 con un contenedor de `nutria-ia` aparte y la
     plantilla montada. No hacía falta tocar el código, pero la traza habría registrado
     la versión equivocada, y no se podía medir por el backend.
+
+## Ampliación de T58
+
+El script mide también la validez nutricional de cada propuesta: tipo de opción, recetas
+repetidas, factibilidad, categorías por comida y cumplimiento de las pautas de adecuación, más
+el experimento de objetivo con `--goal`. N pasa a 10 por defecto. Fundamento en
+[`evaluadores-de-validez-de-la-generacion.md`](evaluadores-de-validez-de-la-generacion.md).

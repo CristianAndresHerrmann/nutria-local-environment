@@ -42,6 +42,12 @@ El resumen con numeración DA para los informes de avance está en
 | [Pautas de adecuación nutricional v1: pautas positivas con fuente, medibles y sin efecto en el editor](pautas-de-adecuacion-v1.md) | T57 |
 | [Correcciones del catálogo por las pautas de adecuación](correcciones-del-catalogo-por-las-pautas.md) | T57 |
 | [Orientación del plan generado: grupos con alimentos a moderar, recomendaciones clínicas, texto de uso y plantilla v4](orientacion-del-plan-generado.md) | T57 |
+| [Comida comprada armada con el catálogo y recetas sin repetir (plantilla v5)](comida-comprada-y-recetas-sin-repetir.md) | T59 |
+| [Fruta fresca de postre como ítem en almuerzo y cena (plantilla v6)](fruta-de-postre-como-item.md) | Plan de mejora, paso 3 |
+| [Composición esperada, categorías de los grupos e ingredientes de las recetas en el contexto de la IA (plantilla v7)](composicion-esperada-e-ingredientes-a-la-ia.md) | T60 |
+| [Equipamiento y minutos por día para cocinar, estructurados (plantilla v8)](equipamiento-y-tiempo-de-cocina-estructurados.md) | T62 |
+| [Categoría del objetivo del paciente](categoria-de-objetivo-del-paciente.md) | T61 |
+| [El tiempo de la receta como referencia, no como límite (plantilla v9)](tiempo-de-la-receta-como-referencia.md) | T62 |
 
 ## Seguridad y acceso
 
@@ -81,6 +87,7 @@ El resumen con numeración DA para los informes de avance está en
 |---|---|
 | [Estrategia de pruebas: un tipo de prueba por objetivo](estrategia-de-pruebas.md) | T23 |
 | [Medición de la generación con un script contra el stack local](medicion-de-la-generacion.md) | T41 |
+| [Evaluadores de validez nutricional en la medición de la generación](evaluadores-de-validez-de-la-generacion.md) | T58 |
 
 ## Proceso de trabajo
 

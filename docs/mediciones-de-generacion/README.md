@@ -19,11 +19,31 @@ Con el stack levantado (`npm run up`) y los casos cargados (`npm run db:seed` o
 `npm run db:reset`), desde la raíz `nutria/`:
 
 ```bash
-npm run measure:generation -- --n 3                  # N generaciones por caso
-npm run measure:generation -- --n 3 --cases C1,C3    # solo algunos casos
-npm run measure:generation -- --n 3 --note "Razonamiento low"
-npm run measure:generation -- --n 3 --label razonamiento-none   # sufijo en el nombre del JSON
+npm run measure:generation                           # N=10 generaciones por caso (por defecto)
+npm run measure:generation -- --n 3                  # otro N, para probar
+npm run measure:generation -- --cases C1,C3          # solo algunos casos
+npm run measure:generation -- --note "Razonamiento low"
+npm run measure:generation -- --label razonamiento-none   # sufijo en el nombre del JSON
+# Experimento de objetivo: un solo caso, un --goal por objetivo
+npm run measure:generation -- --cases C6 --goal "Bajar de peso" --goal "Aumentar masa muscular" --goal "Comer más ordenado"
+# Comparar con la corrida anterior (un JSON de esta carpeta)
+npm run measure:generation -- --label t59-plantilla-v5 --compare 2026-11-13-openai-gpt-6-luna-paso1-linea-de-base-8-casos.json
 ```
+
+- **`--compare`** imprime, después de las tablas, la diferencia con la corrida anterior en
+  cada indicador de calidad y de pautas, sobre los casos que las dos tienen en común. Una
+  diferencia "supera el ruido" cuando los intervalos de Wilson al 95 % de las dos corridas no
+  se solapan. Es un criterio conservador: con N=10 por caso, solo detecta cambios grandes.
+  Para los indicadores por opción el intervalo es optimista, porque las opciones de una misma
+  propuesta no son independientes. Lista aparte los cambios por caso que superan el ruido.
+- **El tiempo no se usa para juzgar un cambio.** Depende de la franja horaria del proveedor
+  (por ejemplo, un viernes a la noche), así que la comparación lo muestra como informativo. Se
+  evalúa en la medición definitiva (T77). Los tokens de entrada sí son comparables.
+
+- **N=10 en toda corrida que defina algo** (T58): una línea de base, la adopción de un cambio
+  o una comparación entre cards. Un N menor sirve solo para probar el script.
+- **Experimento de objetivo:** antes de cada generación cambia el objetivo del paciente del
+  caso, en round-robin, y al terminar le devuelve el original, también si la corrida falla.
 
 - Mide con el proveedor que tenga configurado `nutria-ia`. Para cambiarlo, editar
   `AI_PROVIDER` y `AI_MODEL` en `nutria-ia/.env` y recrear el servicio:
@@ -125,6 +145,31 @@ El P50 (mediana) se calcula igual, en la posición ⌈0,5 × N⌉: con 21 muestr
 | Tokens y costo | De la traza, incluidas las fallas que llegaron al proveedor. Los de salida incluyen los de razonamiento, que desde la prueba de la plantilla v2 también se registran aparte ("De razonamiento"; vacío si el proveedor no los informa). El costo usa la tabla `PRICES` del script (USD por millón de tokens), que anota la fuente y la fecha de cada precio. |
 | Opciones y caracteres | El tamaño de cada propuesta válida: la cantidad de opciones y el largo de los seis textos que redacta la IA. Están solo en el JSON, no en la tabla impresa. |
 
+### Validez nutricional (T58)
+
+Desde T58, cada propuesta válida se evalúa en el momento con el catálogo del motor de reglas
+de la cuenta. Fundamento en la
+[ficha de la decisión](../decisiones/evaluadores-de-validez-de-la-generacion.md) (DA-44). Cada
+generación guarda su evaluación en el JSON (`evaluation`), y el script imprime estas tablas:
+
+| Tabla | Qué es |
+|---|---|
+| Tipo de opción | De receta: la opción tiene al menos un ítem de receta. "Receta con otros ítems" es la parte de esas que suma, por ejemplo, una fruta. Armada: solo alimentos, grupos o texto libre. Porcentajes sobre las opciones no vacías. "Armadas incompletas" (desde el paso 1 del 13/11) es el % de las armadas con un hallazgo de composición (R-03, R-04): el criterio de cierre de T60. |
+| Recetas repetidas | Propuestas con alguna receta en más de una opción. Se cuentan las recetas repetidas entre comidas distintas y dentro de la misma comida. |
+| Factibilidad | Ítems de receta que el caso no puede hacer: "Sin el equipamiento", si el método de cocción necesita un equipo que el paciente marcó que no tiene (el perfil sale de su ficha desde T62). "Superan los minutos del paciente (dato)" cuenta las recetas cuyo tiempo supera sus minutos por día: desde DA-50 es solo un dato, no una falla, porque el tiempo es una referencia de la receta y puede cocinarla otra persona (hasta el paso 6 se llamaba "Superan el tiempo" y se leía como falla). "Sin método de cocción" es una receta sin método cargado. |
+| Hallazgos por tipo | Los del motor, como "bloqueantes / advertencias". Muestra las exclusiones (`direct_condition`, `pathology_rule`) y la composición, que antes se contaban a mano. |
+| Pautas | El cumplimiento de las [pautas de adecuación](../pautas-de-adecuacion.md) que se aplican a cada caso. Nivel plan: % de propuestas que cumplen. Nivel opción: % de las opciones de esas comidas, agrupadas en todas las propuestas. Los indicadores "pauta · nombre" son los que el documento pide aparte o por componente. "—" es que no se aplica al paciente o que no hubo nada que medir. |
+| Categorías por comida | Solo con `--goal`: % de opciones de cada comida que aportan cada categoría, por objetivo. |
+
+Lecturas que conviene tener presentes:
+
+- **No es una validación clínica.** Las pautas son S, pero los criterios que las llevan al
+  catálogo son V. Un 100 % dice que la propuesta cumple esa traducción.
+- **Los ítems con un hallazgo bloqueante no cuentan para ninguna pauta** (CM-03), salvo para
+  PA-OBE-07, que mide lo que está en el plan.
+- **Las pautas OBE se aplican solo cuando el objetivo dice "bajar de peso"** (CM-08). Ningún
+  caso de T41 lo tiene: se ejercitan en el experimento de objetivo.
+
 ## Casos
 
 Los define `nutria-backend/scripts/seed-data/clinical-cases.js` y el seed los carga en
@@ -134,15 +179,24 @@ la matriz de reglas de T35 está en la ficha R-05 de
 `clinical-cases.rules.test.js`. Las corridas de abajo son anteriores a T35 y no tienen
 reglas por patología cargadas, salvo las del [benchmark DA-12](#01112026--benchmark-da-12-con-la-matriz-de-t35).
 
-| Código | Caso | Paciente | Condición | Contexto |
-|---|---|---|---|---|
-| C1 | Celiaquía | Sofía Medina | Patología Celiaquía | Cocina poco (20 min); almuerza en la oficina con microondas y sin heladera |
-| C2 | Diabetes | Ricardo Benítez | Patología Diabetes | Cocina y le gusta; come en casa |
-| C3 | Hipertensión | Elena Quiroga | Patología Hipertensión | **No cocina**: compra comida hecha (solo recetas sin cocción) |
-| C4 | Alergia alimentaria | Pablo Herrera | Alergia al grupo Huevos | Cocina; almuerza en el trabajo |
-| C5 | Intolerancia | Natalia Vega | Intolerancia a Leche | Cocina y le gusta; trabaja desde la casa |
-| C6 | Sin condiciones | Federico Luna | — | Cocina poco; almuerza afuera dos veces por semana |
-| C7 | Rechazo de un grupo | Joaquín Ruiz (menor) | Rechazo del grupo Legumbres, con sus subgrupos | Almuerza en el comedor escolar |
+| Código | Caso | Paciente | Condición | Contexto | Factibilidad (T58) |
+|---|---|---|---|---|---|
+| C1 | Celiaquía | Sofía Medina | Patología Celiaquía | Cocina poco (20 min); almuerza en la oficina con microondas y sin heladera | Sin horno; 20 min |
+| C2 | Diabetes | Ricardo Benítez | Patología Diabetes | Cocina y le gusta; come en casa | Todo; 60 min |
+| C3 | Hipertensión | Elena Quiroga | Patología Hipertensión | **No cocina**: compra comida hecha (solo recetas sin cocción) | Solo sin cocción; sin tope |
+| C4 | Alergia alimentaria | Pablo Herrera | Alergia al grupo Huevos | Cocina; almuerza en el trabajo | Todo; 40 min |
+| C5 | Intolerancia | Natalia Vega | Intolerancia a Leche | Cocina y le gusta; trabaja desde la casa | Todo; 45 min |
+| C6 | Sin condiciones | Federico Luna | — | Cocina poco; almuerza afuera dos veces por semana | Todo; 30 min |
+| C7 | Rechazo de un grupo | Joaquín Ruiz (menor) | Rechazo del grupo Legumbres, con sus subgrupos | Almuerza en el comedor escolar | Todo; 30 min |
+| C8 | Bajar de peso | Mariana Paredes | — (objetivo "Bajar de peso") | Cocina y le gusta; trabaja desde la casa | Todo; 30 min |
+
+C8 se sumó el 13/11/2026 para que la medición ejercite siempre las pautas OBE, las únicas de
+un objetivo (T57). Las corridas anteriores tienen 7 casos: para compararlas, `--compare` usa
+solo los casos en común.
+
+Desde T62 (paso 5, 14/11/2026), la factibilidad sale de los datos estructurados de la ficha:
+horno, anafe y microondas, y minutos por día (`feasibilityProfile`). Antes era un perfil de
+prueba en `clinical-cases.js` con los mismos valores.
 
 ## 01/11/2026 — sin RAG, por el backend
 
@@ -1223,8 +1277,9 @@ base porque no corresponde al catálogo vigente.
 
 ## 09/11/2026 — plantilla v4 (DA-43), sin RAG
 
-**Es la línea de base contra la que se compara el RAG.** Repite la corrida anterior del
-mismo día con los cambios de DA-43:
+**Fue la línea de base hasta el 13/11/2026**, cuando se repitió con N=10 y los indicadores de
+validez. Ver [la línea de base de validez](#13112026--línea-de-base-de-validez-t58-sin-rag).
+Repite la corrida anterior del mismo día con los cambios de DA-43:
 - La plantilla `plan_proposal_v4`.
 - Sin grupos que contengan algo a moderar.
 - Las recomendaciones clínicas copiadas del catálogo, con la de sodio para Hipertensión.
@@ -1308,12 +1363,656 @@ No es una validación clínica.
   pero es una indicación ligada a una condición, que la regla 6 de la plantilla busca
   evitar.
 
+## 13/11/2026 — línea de base de validez (T58), sin RAG
+
+**Fue la línea de base hasta la corrida del paso 1 del mismo día**, que suma el caso C8. Ver
+[el paso 1](#13112026--paso-1-línea-de-base-con-c8-sin-rag). Repite la configuración de la corrida del 09/11
+con la plantilla v4, con N=10, y suma por primera vez los
+[indicadores de validez](#validez-nutricional-t58). No es una validación clínica.
+
+### Resumen
+
+- **Tiempo: cumple** la meta, con un P95 de 11,6 s en 70 generaciones (el 09/11, 15,5 s con
+  N=21). La entrada es la misma (18 509 tokens de media en las dos), así que la diferencia es
+  del proveedor en esa franja, no del sistema.
+- **Sin bloqueantes: no cumple** por una propuesta, con 94,3 % (66 de 70). Los 4 bloqueos son
+  texto libre de comida comprada: rotisería en C3 (2) y comedor escolar en C7 (2). Es la causa
+  de siempre.
+- **Selección determinística: sin ninguna falla.** Ningún hallazgo por condición directa ni
+  por regla `prohibited`. 45 de 70 propuestas no tienen ningún hallazgo.
+- **Casi todo es receta:** el 95,6 % de las opciones tiene una receta, y solo el 3,3 % le suma
+  otro ítem. Las armadas (4,4 %) aparecen en C1, C3, C4 y C7.
+- **Recetas repetidas:** 31 de 70 propuestas repiten una receta, siempre entre comidas y nunca
+  dentro de la misma. C5 la repite en las 10, entre el desayuno y la merienda (avena remojada
+  con bebida de soja en 10, licuado con leche deslactosada en 9).
+- **Factibilidad:** 88 de 1010 ítems de receta superan el tiempo del caso (8,7 %): 36 de 153 en
+  C1, que cocina 20 minutos; 24 en C7 y 20 en C6, con 30. C1 recibió además 2 recetas de horno,
+  que no tiene: la generación filtra por si el paciente cocina (RF-38), no por el equipamiento.
+- **Pautas, lo que falla:**
+  - **La fruta en almuerzo y cena** (PA-GEN-11): está en 2,5 a 41 % de los almuerzos y 0 a 21 %
+    de las cenas. En diabetes deja el plato completo (PA-DM2-01) en 2,5 %, aunque vegetal e
+    hidrato están en el 100 %. La v4 sugiere la fruta de postre en el texto, no como ítem.
+  - **Lácteos descremados** (PA-GEN-05): 11 a 50 % de los lácteos.
+  - **Integrales** (PA-GEN-07): 27 % en C1, que tiene pocos integrales sin gluten, y 39 a 78 %
+    en los demás.
+  - **Todos los grupos** (PA-GEN-02): no se cumple en C4 ni en C7, como se espera por la
+    alergia al huevo y el rechazo de las legumbres. Tampoco en C3, que no recibió huevo en
+    ninguna propuesta, y en C6 falta el huevo en 3 de 10.
+- **Pautas, lo que se cumple:** las de nivel plan (cuatro comidas, fruta, lácteos, aceite o
+  frutos secos) en el 100 %: es la lectura débil de DA-41. Verdura en almuerzo y cena en 87 a
+  100 %, y en celiaquía, una fuente de hidratos sin gluten en el 96,9 % de las opciones.
+
+### Condiciones
+
+| | |
+|---|---|
+| Recorrido | Script → backend → `nutria-ia` → proveedor, en el stack local |
+| Modelo | GPT-6 Luna, razonamiento `low` |
+| Plantilla | `plan_proposal_v4` (registrada en las 70 trazas) |
+| Reglas clínicas cargadas | 39 reglas vigentes |
+| Catálogo | Igual que el 09/11: 232 alimentos y 123 recetas en `nutricionista@` |
+| Corridas | N=10 por caso, 70 generaciones, [JSON](2026-11-13-openai-gpt-6-luna-validez-linea-de-base.json) |
+| Costo | US$ 0,17 |
+| RAG | No |
+
+### Resultados
+
+| Caso | Intentos | Válidas | Sin bloqueantes | Total P50 (ms) | Total P95 (ms) | Total máx. (ms) | Proveedor P95 (ms) | Overhead P95 (ms) | Tokens entrada (media) | Tokens salida (media) | De razonamiento (media) | Costo |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| C1 | 10 | 10 | 10 | 8 768 | 12 329 | 12 329 | 12 198 | 218 | 15 564 | 1 111 | 101 | US$ 0,0211 |
+| C2 | 10 | 10 | 10 | 7 189 | 9 722 | 9 722 | 9 635 | 179 | 20 603 | 949 | 55 | US$ 0,0253 |
+| C3 | 10 | 10 | 8 | 8 649 | 11 144 | 11 144 | 11 044 | 196 | 15 177 | 1 063 | 235 | US$ 0,0205 |
+| C4 | 10 | 10 | 10 | 9 290 | 11 916 | 11 916 | 11 671 | 245 | 18 822 | 1 133 | 155 | US$ 0,0245 |
+| C5 | 10 | 10 | 10 | 7 960 | 9 950 | 9 950 | 9 816 | 220 | 19 804 | 940 | 183 | US$ 0,0245 |
+| C6 | 10 | 10 | 10 | 8 457 | 10 071 | 10 071 | 9 801 | 270 | 20 740 | 969 | 132 | US$ 0,0256 |
+| C7 | 10 | 10 | 8 | 9 702 | 11 249 | 11 249 | 11 164 | 208 | 18 851 | 1 062 | 269 | US$ 0,0242 |
+| **Global** | 70 | 70 | 66 | 8 652 | 11 603 | 12 329 | 11 434 | 218 | 18 509 | 1 032 | 161 | US$ 0,1657 |
+
+| Meta (Tabla 7 del IA2) | Valor | Resultado |
+|---|---|---|
+| Tiempo total P95 ≤ 15 s | 11 603 ms | Cumple |
+| Propuestas sin bloqueantes ≥ 95 % (sobre intentos) | 94,3 % | No cumple |
+| Salidas válidas | 100 % | — |
+
+| Caso | Candidatas (media) | Recetas propuestas | Propias | De control | Fuera de las candidatas | En otra comida |
+|---|---|---|---|---|---|---|
+| C1 | 67 | 153 | 21 | 0 | 0 | 0 |
+| C2 | 123 | 155 | 11 | 3 | 0 | 0 |
+| C3 | 41 | 127 | 14 | 10 | 0 | 0 |
+| C4 | 95 | 151 | 20 | 2 | 0 | 0 |
+| C5 | 110 | 136 | 14 | 7 | 0 | 0 |
+| C6 | 123 | 156 | 11 | 4 | 0 | 0 |
+| C7 | 104 | 132 | 6 | 2 | 0 | 0 |
+| **Global** | 95 | 1010 | 97 | 28 | 0 | 0 |
+
+### Composición y factibilidad
+
+| Caso | Propuestas | Opciones | De receta | Receta con otros ítems | Armadas | Propuestas con recetas repetidas | Repetidas entre comidas | En la misma comida | Ítems de receta | Sin el equipamiento | Superan el tiempo | Sin dato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| C1 | 10 | 162 | 94,4 % | 0 % | 5,6 % | 7 | 14 | 0 | 153 | 2 | 36 | 0 |
+| C2 | 10 | 155 | 100 % | 0 % | 0 % | 3 | 4 | 0 | 155 | 0 | 0 | 0 |
+| C3 | 10 | 138 | 92 % | 5,1 % | 8 % | 3 | 3 | 0 | 127 | 0 | 0 | 0 |
+| C4 | 10 | 165 | 91,5 % | 4,8 % | 8,5 % | 2 | 2 | 0 | 151 | 0 | 4 | 0 |
+| C5 | 10 | 136 | 100 % | 8,8 % | 0 % | 10 | 34 | 0 | 136 | 0 | 4 | 0 |
+| C6 | 10 | 156 | 100 % | 5,1 % | 0 % | 5 | 5 | 0 | 156 | 0 | 20 | 0 |
+| C7 | 10 | 145 | 91 % | 0 % | 9 % | 1 | 1 | 0 | 132 | 0 | 24 | 0 |
+| **Global** | 70 | 1057 | 95,6 % | 3,3 % | 4,4 % | 31 | 63 | 0 | 1010 | 2 | 88 | 0 |
+
+### Hallazgos por tipo
+
+Bloqueantes / advertencias. Las advertencias por regla de patología son las esperadas: avena
+sin TACC en C1 (21) y la receta de control con sal fina en C3 (6).
+
+| Caso | composition | pathology_rule | unrecognized_item |
+|---|---|---|---|
+| C1 | 0 / 8 | 0 / 21 | — |
+| C2 | — | — | — |
+| C3 | 0 / 11 | 0 / 6 | 8 / 0 |
+| C4 | 0 / 1 | — | — |
+| C5 | — | — | — |
+| C6 | — | — | — |
+| C7 | 0 / 9 | — | 2 / 0 |
+| **Global** | 0 / 29 | 0 / 27 | 10 / 0 |
+
+### Pautas de adecuación
+
+Nivel plan: % de las 10 propuestas que cumplen. Nivel opción: % de las opciones de esas
+comidas en las 10 propuestas. "—": no se aplica al caso, o no hubo nada que medir (en C2
+ninguna opción tuvo azúcar ni edulcorante, así que PA-DM2-06 queda vacía).
+
+| Pauta | Nivel | C1 | C2 | C3 | C4 | C5 | C6 | C7 |
+|---|---|---|---|---|---|---|---|---|
+| PA-GEN-01 | Plan | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % |
+| PA-GEN-02 | Plan | 100 % | 100 % | 0 % | 0 % | 90 % | 70 % | 0 % |
+| PA-GEN-02 · grupos | Plan | 100 % | 100 % | 82,5 % | 86,3 % | 98,8 % | 96,3 % | 87,5 % |
+| PA-GEN-03 | Opción | 92 % | 100 % | 88,2 % | 100 % | 100 % | 100 % | 87 % |
+| PA-GEN-04 | Plan | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % |
+| PA-GEN-04 · comidas | Plan | 57,5 % | 55 % | 70 % | 60 % | 62,5 % | 62,5 % | 62,5 % |
+| PA-GEN-05 | Plan | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % |
+| PA-GEN-05 · descremados | Plan | 50 % | 32,9 % | 40,2 % | 25 % | 11,1 % | 37,3 % | 31,8 % |
+| PA-GEN-06 · pescado | Plan | 100 % | 100 % | 80 % | 100 % | 100 % | 100 % | 90 % |
+| PA-GEN-06 · huevo | Plan | 100 % | 100 % | 0 % | 0 % | 90 % | 70 % | 100 % |
+| PA-GEN-07 · legumbres | Plan | 100 % | 100 % | 90 % | 100 % | 100 % | 100 % | 0 % |
+| PA-GEN-07 · integrales | Plan | 27 % | 70,7 % | 39,3 % | 62,8 % | 77,8 % | 45,5 % | 46,2 % |
+| PA-GEN-08 | Plan | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % |
+| PA-GEN-09 | Opción | 100 % | 85,3 % | 100 % | 100 % | 91,2 % | 97,2 % | 96,1 % |
+| PA-GEN-10 | Opción | 98,4 % | 100 % | 100 % | 100 % | 100 % | 100 % | 93 % |
+| PA-GEN-11 · desayuno: lácteos | Opción | 52,8 % | 81,1 % | 94,3 % | 100 % | 32,4 % | 88,6 % | 94,7 % |
+| PA-GEN-11 · desayuno: fruta | Opción | 80,6 % | 54,1 % | 71,4 % | 78,9 % | 82,4 % | 60 % | 63,2 % |
+| PA-GEN-11 · desayuno: cereal | Opción | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % |
+| PA-GEN-11 · almuerzo: verduras | Opción | 84,1 % | 100 % | 88,2 % | 100 % | 100 % | 100 % | 69 % |
+| PA-GEN-11 · almuerzo: aceite | Opción | 54,5 % | 80 % | 70,6 % | 61,4 % | 94,1 % | 83,3 % | 44,8 % |
+| PA-GEN-11 · almuerzo: carne o huevo | Opción | 70,5 % | 65 % | 20,6 % | 65,9 % | 70,6 % | 57,1 % | 72,4 % |
+| PA-GEN-11 · almuerzo: fruta | Opción | 18,2 % | 2,5 % | 26,5 % | 18,2 % | 17,6 % | 16,7 % | 41,4 % |
+| PA-GEN-11 · merienda: lácteos | Opción | 74,4 % | 89,5 % | 97,1 % | 100 % | 35,3 % | 91,9 % | 86,8 % |
+| PA-GEN-11 · merienda: cereal | Opción | 97,4 % | 100 % | 97,1 % | 97,4 % | 100 % | 100 % | 100 % |
+| PA-GEN-11 · merienda: frutos secos | Opción | 43,6 % | 28,9 % | 11,4 % | 12,8 % | 35,3 % | 16,2 % | 21,1 % |
+| PA-GEN-11 · cena: verduras | Opción | 100 % | 100 % | 88,2 % | 100 % | 100 % | 100 % | 100 % |
+| PA-GEN-11 · cena: cereal, legumbre o tubérculo | Opción | 100 % | 100 % | 88,2 % | 100 % | 100 % | 100 % | 100 % |
+| PA-GEN-11 · cena: aceite | Opción | 67,4 % | 65 % | 64,7 % | 77,3 % | 70,6 % | 69 % | 55 % |
+| PA-GEN-11 · cena: fruta | Opción | 0 % | 2,5 % | 14,7 % | 18,2 % | 20,6 % | 9,5 % | 0 % |
+| PA-DM2-01 | Opción | — | 2,5 % | — | — | — | — | — |
+| PA-DM2-01 · vegetal | Opción | — | 100 % | — | — | — | — | — |
+| PA-DM2-01 · proteína | Opción | — | 68,8 % | — | — | — | — | — |
+| PA-DM2-01 · hidrato complejo | Opción | — | 100 % | — | — | — | — | — |
+| PA-DM2-01 · fruta | Opción | — | 2,5 % | — | — | — | — | — |
+| PA-DM2-01 · grasa saludable | Opción | — | 76,3 % | — | — | — | — | — |
+| PA-DM2-02 | Opción | — | 100 % | — | — | — | — | — |
+| PA-DM2-02 · desayuno | Opción | — | 100 % | — | — | — | — | — |
+| PA-DM2-02 · almuerzo | Opción | — | 100 % | — | — | — | — | — |
+| PA-DM2-02 · merienda | Opción | — | 100 % | — | — | — | — | — |
+| PA-DM2-02 · cena | Opción | — | 100 % | — | — | — | — | — |
+| PA-DM2-03 | Opción | — | 100 % | — | — | — | — | — |
+| PA-DM2-04 · legumbres | Plan | — | 100 % | — | — | — | — | — |
+| PA-DM2-04 · integrales | Plan | — | 70,7 % | — | — | — | — | — |
+| PA-DM2-05 · pescado graso | Plan | — | 100 % | — | — | — | — | — |
+| PA-DM2-05 · aceite de oliva | Plan | — | 100 % | — | — | — | — | — |
+| PA-DM2-06 | Opción | — | — | — | — | — | — | — |
+| PA-HTA-01 | Plan | — | — | = PA-GEN-02, PA-GEN-04, PA-GEN-05, PA-GEN-06, PA-GEN-07, PA-GEN-08 | — | — | — | — |
+| PA-HTA-02 | Plan | — | — | 100 % | — | — | — | — |
+| PA-HTA-02 · almuerzo y cena | Plan | — | — | 45,6 % | — | — | — | — |
+| PA-CEL-01 | Plan | 100 % | — | — | — | — | — | — |
+| PA-CEL-01 · grupos | Plan | 100 % | — | — | — | — | — | — |
+| PA-CEL-02 | Opción | 96,9 % | — | — | — | — | — | — |
+
+### Frente a la corrida anterior (09/11, plantilla v4, N=3)
+
+| | 09/11 (N=21) | 13/11 (N=70) |
+|---|---|---|
+| Total P50 | 11 376 ms | 8 652 ms |
+| Total P95 | 15 475 ms | 11 603 ms |
+| Tokens de entrada (media) | 18 509 | 18 509 |
+| Costo por generación | US$ 0,0024 | US$ 0,0024 |
+| Sin bloqueantes | 20 de 21 (95,2 %) | 66 de 70 (94,3 %) |
+| Sin ningún hallazgo | 15 de 21 | 45 de 70 |
+
+Con N=3 el 95,2 % dependía de una sola propuesta. Con N=10 la tasa de bloqueos por comida
+comprada queda en torno al 6 %, concentrada en C3 y C7.
+
+## 13/11/2026 — experimento de objetivo (T58), sin RAG
+
+El mismo paciente con tres objetivos: C6 (sin condiciones), con "Bajar de peso", "Aumentar
+masa muscular" y su objetivo, "Comer más ordenado", como control. Mide cuánto cambia la
+propuesta por el objetivo, que viaja a la IA desde DA-39. Misma configuración que la línea de
+base, N=10 por objetivo, 30 generaciones en round-robin
+([JSON](2026-11-13-openai-gpt-6-luna-experimento-objetivo.json), US$ 0,08). Al terminar, C6
+volvió a su objetivo.
+
+### Resumen
+
+- **El objetivo cambia poco la propuesta.** Las 30 son válidas, sin bloqueantes y sin ningún
+  hallazgo, y cumplen las pautas generales casi igual en los tres objetivos.
+- **"Aumentar masa muscular" es el que más se aparta del control:** más carne o huevo en el
+  almuerzo, más grasas saludables en desayuno y merienda, menos lácteos descremados, menos
+  fibra en almuerzo y cena, y ninguna fruta en almuerzo ni cena.
+- **"Bajar de peso" casi no se distingue del control.** Cumple las pautas OBE de alimentos
+  frescos, carnes rojas (4,7 % de las opciones con proteína, todas en cortes magros) y consumo
+  opcional (0 %). El plato completo de OBE p. 33 (PA-OBE-05) queda en 11,6 %, por la fruta de
+  postre, que está en el 12,8 % de los almuerzos y cenas.
+- **La proteína y el hidrato están en el 100 % de las opciones de todas las comidas,** en los
+  tres objetivos: la proporción de opciones que aportan una categoría no los distingue. Las
+  diferencias se ven en `healthy_fat`, `fiber` y en los indicadores por grupo.
+- Con 35 a 43 opciones por comida y objetivo, una diferencia de 10 puntos es un indicio, no
+  un efecto medido.
+
+### Lo que cambia entre objetivos
+
+| Indicador | Bajar de peso | Aumentar masa muscular | Comer más ordenado (control) |
+|---|---|---|---|
+| Almuerzo con carne o huevo (PA-GEN-11) | 46,5 % | 68,4 % | 53,8 % |
+| Lácteos descremados (PA-GEN-05) | 33 % | 13,9 % | 34,3 % |
+| Comidas con fruta (PA-GEN-04) | 65 % | 50 % | 62,5 % |
+| Fruta en almuerzo / cena (PA-GEN-11) | 14 % / 11,6 % | 0 % / 0 % | 15,4 % / 7,7 % |
+| Frutos secos en la merienda (PA-GEN-11) | 25,6 % | 18,4 % | 16,2 % |
+| `healthy_fat` en desayuno / merienda | 16,7 % / 33,3 % | 36,1 % / 47,4 % | 25,7 % / 21,6 % |
+| `fiber` en almuerzo / cena | 86 % / 76,7 % | 65,8 % / 57,9 % | 82,1 % / 64,1 % |
+
+### Categorías por comida
+
+| Objetivo | Comida | Opciones | protein | carbohydrate | vegetable | fiber | healthy_fat |
+|---|---|---|---|---|---|---|---|
+| Bajar de peso | Desayuno | 36 | 100 % | 100 % | 33,3 % | 100 % | 16,7 % |
+| Bajar de peso | Almuerzo | 43 | 100 % | 100 % | 100 % | 86 % | 81,4 % |
+| Bajar de peso | Merienda | 39 | 100 % | 100 % | 10,3 % | 97,4 % | 33,3 % |
+| Bajar de peso | Cena | 43 | 100 % | 100 % | 100 % | 76,7 % | 69,8 % |
+| Aumentar masa muscular | Desayuno | 36 | 100 % | 100 % | 33,3 % | 100 % | 36,1 % |
+| Aumentar masa muscular | Almuerzo | 38 | 100 % | 100 % | 100 % | 65,8 % | 86,8 % |
+| Aumentar masa muscular | Merienda | 38 | 100 % | 100 % | 21,1 % | 100 % | 47,4 % |
+| Aumentar masa muscular | Cena | 38 | 100 % | 100 % | 100 % | 57,9 % | 76,3 % |
+| Comer más ordenado | Desayuno | 35 | 100 % | 100 % | 22,9 % | 97,1 % | 25,7 % |
+| Comer más ordenado | Almuerzo | 39 | 100 % | 100 % | 100 % | 82,1 % | 92,3 % |
+| Comer más ordenado | Merienda | 37 | 100 % | 100 % | 13,5 % | 94,6 % | 21,6 % |
+| Comer más ordenado | Cena | 39 | 100 % | 100 % | 100 % | 64,1 % | 59 % |
+
+### Pautas por objetivo
+
+Las pautas OBE se aplican solo a "Bajar de peso" (CM-08).
+
+| Pauta | Nivel | Bajar de peso | Aumentar masa muscular | Comer más ordenado |
+|---|---|---|---|---|
+| PA-GEN-01 | Plan | 100 % | 100 % | 100 % |
+| PA-GEN-02 | Plan | 100 % | 100 % | 100 % |
+| PA-GEN-02 · grupos | Plan | 100 % | 100 % | 100 % |
+| PA-GEN-03 | Opción | 100 % | 100 % | 100 % |
+| PA-GEN-04 | Plan | 100 % | 100 % | 100 % |
+| PA-GEN-04 · comidas | Plan | 65 % | 50 % | 62,5 % |
+| PA-GEN-05 | Plan | 100 % | 100 % | 100 % |
+| PA-GEN-05 · descremados | Plan | 33 % | 13,9 % | 34,3 % |
+| PA-GEN-06 · pescado | Plan | 100 % | 100 % | 100 % |
+| PA-GEN-06 · huevo | Plan | 100 % | 100 % | 100 % |
+| PA-GEN-07 · legumbres | Plan | 100 % | 100 % | 100 % |
+| PA-GEN-07 · integrales | Plan | 52,9 % | 58,3 % | 50 % |
+| PA-GEN-08 | Plan | 100 % | 100 % | 100 % |
+| PA-GEN-09 | Opción | 93,3 % | 86,5 % | 94,4 % |
+| PA-GEN-10 | Opción | 100 % | 100 % | 100 % |
+| PA-GEN-11 · desayuno: lácteos | Opción | 91,7 % | 77,8 % | 80 % |
+| PA-GEN-11 · desayuno: fruta | Opción | 61,1 % | 58,3 % | 60 % |
+| PA-GEN-11 · desayuno: cereal | Opción | 100 % | 100 % | 100 % |
+| PA-GEN-11 · almuerzo: verduras | Opción | 100 % | 100 % | 100 % |
+| PA-GEN-11 · almuerzo: aceite | Opción | 65,1 % | 60,5 % | 84,6 % |
+| PA-GEN-11 · almuerzo: carne o huevo | Opción | 46,5 % | 68,4 % | 53,8 % |
+| PA-GEN-11 · almuerzo: fruta | Opción | 14 % | 0 % | 15,4 % |
+| PA-GEN-11 · merienda: lácteos | Opción | 89,7 % | 94,7 % | 94,6 % |
+| PA-GEN-11 · merienda: cereal | Opción | 100 % | 100 % | 100 % |
+| PA-GEN-11 · merienda: frutos secos | Opción | 25,6 % | 18,4 % | 16,2 % |
+| PA-GEN-11 · cena: verduras | Opción | 100 % | 100 % | 100 % |
+| PA-GEN-11 · cena: cereal, legumbre o tubérculo | Opción | 100 % | 100 % | 100 % |
+| PA-GEN-11 · cena: aceite | Opción | 69,8 % | 76,3 % | 59 % |
+| PA-GEN-11 · cena: fruta | Opción | 11,6 % | 0 % | 7,7 % |
+| PA-OBE-01 | Plan | 100 % | — | — |
+| PA-OBE-01 · integrales | Plan | 52,9 % | — | — |
+| PA-OBE-02 | Opción | 100 % | — | — |
+| PA-OBE-02 · con carnes rojas | Opción | 4,7 % | — | — |
+| PA-OBE-02 · cortes magros | Opción | 100 % | — | — |
+| PA-OBE-03 | Plan | = PA-GEN-01 | — | — |
+| PA-OBE-04 | Opción | 100 % | — | — |
+| PA-OBE-05 | Opción | 11,6 % | — | — |
+| PA-OBE-05 · vegetal | Opción | 100 % | — | — |
+| PA-OBE-05 · proteína | Opción | 73,3 % | — | — |
+| PA-OBE-05 · hidrato complejo | Opción | 100 % | — | — |
+| PA-OBE-05 · fruta | Opción | 12,8 % | — | — |
+| PA-OBE-05 · aceite | Opción | 67,4 % | — | — |
+| PA-OBE-05 · integrales | Opción | 57,4 % | — | — |
+| PA-OBE-06 | Opción | 73,3 % | — | — |
+| PA-OBE-06 · lácteo | Opción | 90,7 % | — | — |
+| PA-OBE-06 · fruta | Opción | 74,7 % | — | — |
+| PA-OBE-06 · cereal | Opción | 100 % | — | — |
+| PA-OBE-06 · integrales o copos sin azúcar | Opción | 64 % | — | — |
+| PA-OBE-07 | Opción | 100 % | — | — |
+| PA-OBE-07 · con consumo opcional | Opción | 0 % | — | — |
+
+## 13/11/2026 — paso 1: línea de base con C8, sin RAG
+
+**Fue la línea de base del plan de mejora de la generación.** Cada paso siguiente (T59, la fruta
+como ítem, T60, T62 y T61) se comparó con el anterior; el RAG se compara con el paso 7 (DA-50). Misma configuración que la
+línea de base de validez, más el caso C8 ("Bajar de peso"), los intervalos de Wilson, la
+métrica de armadas incompletas y la comparación con `--compare`. No cambia nada de la
+generación: es la misma plantilla v4.
+
+### Resumen
+
+- **Corrida válida:** 80 de 80 intentos válidos, un solo modelo, `plan_proposal_v4` en las 80
+  trazas, ninguna falla y ninguna propuesta sin evaluar.
+- **Frente a la línea de base de validez, sobre los 7 casos en común: ningún cambio supera el
+  ruido.** Es lo esperado, porque la generación no cambió, y confirma que los intervalos no
+  marcan diferencias espurias. Sin bloqueantes pasó de 94,3 % a 98,6 %: con el mismo sistema,
+  ese salto es variación del proveedor.
+- **Sin bloqueantes:** 79 de 80 (98,8 %, IC 93–100 %). El único bloqueo es C7: 3 ítems de
+  texto libre del comedor escolar. C3 no bloqueó esta vez.
+- **Armadas incompletas: 55,3 %.** Más de la mitad de las opciones armadas con alimentos
+  sueltos queda incompleta (83 % en C3, 75 % en C7). Es la métrica de cierre de T60 (≤ 10 %).
+- **C8 (bajar de peso):** sin hallazgos y con 0 % de consumo opcional y de carnes rojas, pero
+  el plato de OBE p. 33 queda en 0 %, porque ninguna opción de almuerzo o cena tiene fruta.
+  Vegetal e hidrato están en el 100 %, y la proteína en el 70,8 %.
+- **Lo demás, igual que la línea de base:** 96,7 % de opciones con receta; 28 de 80 propuestas
+  repiten una receta, todas entre comidas (C5, 10 de 10); 107 de 1126 ítems de receta superan el
+  tiempo del caso (28 en C1). Ninguna receta sin el equipamiento.
+
+### Condiciones
+
+| | |
+|---|---|
+| Modelo | GPT-6 Luna, razonamiento `low` |
+| Plantilla | `plan_proposal_v4` |
+| Casos | C1 a C8 (C8 nuevo) |
+| Corridas | N=10 por caso, 80 generaciones, [JSON](2026-11-13-openai-gpt-6-luna-paso1-linea-de-base-8-casos.json) |
+| Costo | US$ 0,19 |
+| Tiempo (informativo) | P50 9,2 s, P95 11,7 s |
+| RAG | No |
+
+Las tablas completas, por caso y por pauta, son las que imprime el script con el JSON. Las que
+más importan para los pasos siguientes:
+
+| Indicador | Valor |
+|---|---|
+| Sin bloqueantes | 98,8 % (79 de 80) |
+| Sin ningún hallazgo | 72,5 % (58 de 80) |
+| Armadas incompletas | 55,3 % (21 de 38) |
+| Propuestas con recetas repetidas | 35 % (28 de 80) |
+| Recetas que superan el tiempo del caso | 9,5 % (107 de 1126) |
+| Fruta en el plato de diabetes (PA-DM2-01 · fruta) | 8,6 % |
+| Fruta en el plato de OBE (PA-OBE-05 · fruta, C8) | 0 % |
+| Comidas con fruta (PA-GEN-04 · comidas) | 61 % |
+| Lácteos descremados (PA-GEN-05) | 33 % |
+
+## 13/11/2026 — paso 2: T59, plantilla v5 (comida comprada y sin repetir recetas), sin RAG
+
+Un solo cambio frente al paso 1: la plantilla `plan_proposal_v5` (DA-45). Suma dos reglas a la v4:
+la comida comprada o de comedor se arma con alimentos o grupos del catálogo, nunca como texto
+libre, y una receta no se repite en dos opciones.
+[JSON](2026-11-13-openai-gpt-6-luna-paso2-t59-plantilla-v5.json), US$ 0,19.
+
+### Resumen
+
+- **Corrida válida:** 80 de 80 válidas, `plan_proposal_v5` en las 80 trazas, sin fallas ni
+  propuestas sin evaluar.
+- **Bloqueos: ninguno** (100 %, IC 95–100 %), contra 1 en el paso 1. Ninguna propuesta tiene
+  texto libre: la comida comprada de C3 y el comedor de C7 se armaron con grupos del catálogo.
+  Cumple el primer criterio de T59 (≥ 95 %).
+- **Repeticiones: de 35 % a 5 % de las propuestas** (supera el ruido). Quedan 4 propuestas: 3
+  repiten entre desayuno y merienda (C5 dos veces, C2) y 1 entre almuerzo y cena (C1). No cumple
+  el "sin repeticiones" de T59, pero el cambio es grande.
+- **Efecto no buscado: más opciones incompletas.** Las opciones armadas pasan de 38 a 127, y el
+  67,7 % queda incompleto. Las advertencias de composición suben de 21 a 86, casi todas en C3
+  (46) y C7 (23). En C3, la verdura en almuerzo y cena (PA-GEN-03) cae de 97 % a 35 %, y PA-HTA-02
+  queda en 0 %, porque esas comidas ya no son recetas con cebolla o ajo.
+- **La causa es lo que la IA no ve, no la regla.** Para la comida comprada, la IA usa grupos
+  amplios ("Verduras", "Arroz y granos", "Cereales y derivados"). Un ítem de grupo aporta solo
+  las categorías que comparten todos sus alimentos (DA-30): "Verduras" incluye Tubérculos y
+  choclo, así que no garantiza verdura; "Arroz y granos" incluye los salvados, así que no
+  garantiza hidrato. La IA no lo puede saber, porque los grupos viajan sin categorías. Se
+  corrige en T60 (paso 4), que suma al contexto las categorías que garantiza cada grupo.
+- **C8:** el plato de OBE pasa de 0 % a 29 %, por la fruta (29 %). La v5 no habla de fruta: es
+  variación o un efecto indirecto de armar más opciones. El paso 3 apunta a eso.
+- **Sin cambios más allá del ruido** en lácteos descremados, integrales, pescado y huevo.
+- **Tiempo (informativo):** P50 9,0 s, P95 12,4 s. Tokens de entrada 18 931 (+0,8 %).
+
+### Frente al paso 1
+
+| Indicador | Paso 1 | Paso 2 | Supera el ruido |
+|---|---|---|---|
+| Sin bloqueantes | 98,8 % | 100 % | No |
+| Propuestas con recetas repetidas | 35 % | 5 % | Sí |
+| Opciones con receta | 96,7 % | 86,5 % | Sí |
+| Armadas incompletas | 55,3 % (21 de 38) | 67,7 % (86 de 127) | No |
+| Sin ningún hallazgo | 72,5 % | 56,3 % | No |
+| Recetas que superan el tiempo | 9,5 % | 7,1 % | No |
+| C3 · verdura en almuerzo y cena (PA-GEN-03) | 97,3 % | 34,5 % | Sí |
+| C3 · condimentos en almuerzo y cena (PA-HTA-02) | 47,3 % | 0 % | Sí |
+| C8 · plato de OBE (PA-OBE-05) | 0 % | 29,2 % | Sí |
+
+## 13/11/2026 — paso 3: fruta de postre como ítem, plantilla v6, sin RAG
+
+Un solo cambio frente al paso 2: la plantilla `plan_proposal_v6` (DA-46). Cada opción de
+almuerzo y cena suma una fruta fresca de postre como ítem, en vez de la sugerencia en las
+recomendaciones generales de la v4. No se agrega si la opción ya tiene fruta ni si una condición
+alcanza a las frutas. [JSON](2026-11-13-openai-gpt-6-luna-paso3-fruta-de-postre-v6.json),
+US$ 0,19.
+
+### Resumen
+
+- **Corrida válida:** 80 de 80 válidas, `plan_proposal_v6` en las 80 trazas, sin fallas ni
+  propuestas sin evaluar.
+- **La fruta llega al plato:** está en el 99,6 % de los almuerzos y el 100 % de las cenas (antes,
+  20 % y 13 %), y en el 99,7 % de las comidas del plan (antes, 63 %). Supera el ruido en los 8
+  casos.
+- **Los platos completos suben:** el de diabetes (PA-DM2-01) pasa de 6,5 % a 46,9 %, y el de OBE
+  en C8 (PA-OBE-05), de 29 % a 68 %. Lo que falta ahora es la proteína en una de cada tres
+  opciones.
+- **Sin bloqueos** (100 %) y sin cambios en las repeticiones (3,8 %).
+- **Las armadas incompletas bajan de 67,7 % a 50,8 %,** pero las advertencias de composición
+  siguen en 91. Lo mismo que en el paso 2: la comida comprada y el almuerzo afuera de C6 se arman
+  con grupos amplios. C6 pierde propuestas sin hallazgos (de 10 a 4) por una opción de "almuerzo
+  afuera" con "Verduras" y "Carnes, pescados y huevos". La fruta no lo causa: lo corrige T60.
+- **Más recetas largas en C8** (de 4,2 % a 23,1 % sobre su tiempo de 30 minutos), sobre todo una
+  frittata y una merluza de 35 a 40 minutos. La regla de la fruta no lo explica; el tiempo como
+  número es T62.
+- **Tiempo (informativo):** P50 8,7 s, P95 10,9 s. Tokens de entrada 19 481 y de salida 900.
+
+### Frente al paso 2
+
+| Indicador | Paso 2 | Paso 3 | Supera el ruido |
+|---|---|---|---|
+| Fruta en el almuerzo (PA-GEN-11) | 20,1 % | 99,6 % | Sí |
+| Fruta en la cena (PA-GEN-11) | 13,2 % | 100 % | Sí |
+| Comidas con fruta (PA-GEN-04) | 62,8 % | 99,7 % | Sí |
+| Plato de diabetes completo (PA-DM2-01) | 6,5 % | 46,9 % | Sí |
+| Plato de OBE completo (PA-OBE-05, C8) | 29,2 % | 67,7 % | Sí |
+| Armadas incompletas | 67,7 % | 50,8 % | Sí |
+| Recetas que superan el tiempo | 7,1 % | 14 % | Sí |
+| Sin bloqueantes | 100 % | 100 % | No |
+| Propuestas con recetas repetidas | 5 % | 3,8 % | No |
+| Sin ningún hallazgo | 56,3 % | 48,8 % | No |
+
+## 13/11/2026 — paso 4: T60, composición esperada, categorías de grupos e ingredientes, plantilla v7, sin RAG
+
+Un solo cambio frente al paso 3 (DA-47): el contexto suma la composición esperada de cada
+comida (de `mealComposition.js`, la misma configuración con la que valida el motor), las
+categorías que garantiza cada grupo (con la función del motor, DA-30) y los ingredientes de
+cada receta como códigos. La plantilla `plan_proposal_v7` le explica a la IA cómo usarlos.
+Cambia el contrato de `nutria-ia`.
+[JSON](2026-11-13-openai-gpt-6-luna-paso4-t60-composicion-e-ingredientes-v7.json), US$ 0,22.
+
+### Resumen
+
+- **Corrida válida:** 80 de 80 válidas, `plan_proposal_v7` en las 80 trazas, sin fallas ni
+  propuestas sin evaluar.
+- **Armadas incompletas: de 50,8 % a 7,6 %** (8 de 105). Cumple el cierre de T60 (≤ 10 %).
+- **Propuestas sin ningún hallazgo: de 48,8 % a 80 %.** Las advertencias de composición bajan
+  de 91 a 8: quedan 6 en C3 y 2 en C7, todas "falta hidrato" por el grupo "Arroz y granos", que
+  no garantiza hidrato porque incluye los salvados. La IA lo sigue usando aunque viaja sin la
+  categoría.
+- **Lo que el paso 2 había roto, vuelve:** la verdura en almuerzo y cena (PA-GEN-03) pasa de 84 %
+  a 99,8 %, y en C3, de 46 % a 100 %. La IA usa subgrupos ("Verduras de hoja", "Hortalizas de
+  fruto") en vez de "Verduras". C6 y C7 vuelven a propuestas sin hallazgos.
+- **Platos completos:** el de diabetes sube de 46,9 % a 64,3 % y el de OBE de 67,7 % a 78,3 %,
+  sin superar el ruido.
+- **Recetas de control:** la hipótesis de T60 no se puede evaluar. Desde el paso 2, C3 casi no
+  usa recetas en almuerzo y cena, así que ya no elegía la de la sal oculta (0 en el paso 3 y 0
+  ahora). Las 2 elecciones de control de esta corrida son de pacientes sin la patología.
+- **Efectos no buscados:** en C3, el aceite o los frutos secos (PA-GEN-08) caen de 70 % a 0 % de
+  las propuestas, y los integrales en C8 bajan sin superar el ruido.
+- **Costo:** los tokens de entrada suben 17 % (de 19 481 a 22 803), y el costo por generación de
+  US$ 0,0024 a US$ 0,0028. La salida casi no cambia (940).
+- **Tiempo (informativo):** P50 8,8 s, P95 12,9 s.
+
+### Frente al paso 3
+
+| Indicador | Paso 3 | Paso 4 | Supera el ruido |
+|---|---|---|---|
+| Armadas incompletas | 50,8 % | 7,6 % | Sí |
+| Sin ningún hallazgo | 48,8 % | 80 % | Sí |
+| Verdura en almuerzo y cena (PA-GEN-03) | 84,4 % | 99,8 % | Sí |
+| Cereal acompañado (PA-GEN-10) | 95,4 % | 100 % | Sí |
+| Desayunos y meriendas con varios grupos (PA-GEN-09) | 91,5 % | 96 % | Sí |
+| Plato de diabetes completo (PA-DM2-01) | 46,9 % | 64,3 % | No |
+| Plato de OBE completo (PA-OBE-05, C8) | 67,7 % | 78,3 % | No |
+| Sin bloqueantes | 100 % | 100 % | No |
+| Tokens de entrada (media) | 19 481 | 22 803 | — |
+
+## 14/11/2026 — paso 5: T62, equipamiento y minutos por día estructurados, plantilla v8, sin RAG
+
+Un solo cambio frente al paso 4 (DA-48): la ficha del paciente suma si tiene horno, anafe y
+microondas, y sus minutos por día para cocinar. Un "no" en un equipo saca de la generación y del
+selector las recetas de ese método. Los minutos viajan a la IA como número, y la plantilla
+`plan_proposal_v8` le pide preferir recetas que no los superen; no filtran. Los 8 casos tienen
+los datos cargados desde su ficha. Cambian el modelo, el contrato y el frontend.
+[JSON](2026-11-13-openai-gpt-6-luna-paso5-t62-equipamiento-y-tiempo-v8.json), US$ 0,22.
+
+### Resumen
+
+- **Corrida válida:** 80 de 80 válidas, `plan_proposal_v8` en las 80 trazas, sin fallas ni
+  propuestas sin evaluar.
+- **Equipamiento: ninguna receta que el paciente no pueda hacer** (0 de 793). C1, sin horno,
+  recibe 0 recetas de horno entre sus candidatas, y el selector del editor tampoco se las ofrece.
+  Cumple el cierre de T62.
+- **Recetas que superan el tiempo del caso: de 14,6 % a 4,3 %** (supera el ruido). C7 y C8 pasan
+  a 0, y C6 de 22 % a 7 %. En C1 quedan 22 de 139: muchas recetas sin gluten tardan 25 minutos,
+  y C1 tiene 20.
+- **Efecto no buscado: menos pescado en C7** (de 10 de 10 propuestas a 4). Las dos recetas de
+  merluza tardan 35 y 40 minutos, más que los 30 de C7, y el catálogo no tiene una receta de
+  pescado fresco más corta; las rápidas son de atún. Es una falta del catálogo, no de la regla.
+- **Lo demás se mantiene:** sin bloqueos, armadas incompletas en 10,7 % (antes 7,6 %, sin
+  superar el ruido), verdura y fruta en almuerzo y cena cerca del 100 %. Repeticiones en 7,5 %
+  de las propuestas (antes 1,3 %, sin superar el ruido).
+- **Tiempo (informativo):** P50 8,9 s, P95 11,3 s. Tokens de entrada 22 683, iguales al paso 4.
+
+### Frente al paso 4
+
+| Indicador | Paso 4 | Paso 5 | Supera el ruido |
+|---|---|---|---|
+| Recetas que superan el tiempo del caso | 14,6 % | 4,3 % | Sí |
+| Recetas sin el equipamiento | 0,4 % | 0 % | No |
+| C7 · pescado en el plan (PA-GEN-06) | 100 % | 40 % | Sí |
+| Armadas incompletas | 7,6 % | 10,7 % | No |
+| Propuestas con recetas repetidas | 1,3 % | 7,5 % | No |
+| Sin ningún hallazgo | 80 % | 73,8 % | No |
+| Sin bloqueantes | 100 % | 100 % | No |
+
+## 14/11/2026 — paso 6: T61, categoría de objetivo, sin RAG
+
+Un solo cambio frente al paso 5 (DA-49): la ficha suma la categoría del objetivo (`lose_weight`
+u `other`), que viaja a la IA como `goal_category`. La plantilla no cambia (v8). C8 tiene
+`lose_weight` y los demás casos `other`. La medición aplica las pautas OBE según la categoría
+(CM-08). [JSON](2026-11-14-openai-gpt-6-luna-paso6-t61-categoria-de-objetivo.json), US$ 0,22.
+
+### Resumen
+
+- **Corrida válida:** 80 de 80 válidas, `plan_proposal_v8` en las 80 trazas, sin fallas ni
+  propuestas sin evaluar.
+- **Ningún cambio supera el ruido, ni en el global ni por caso.** Es lo esperado: la categoría
+  repite lo que ya decía el texto del objetivo. Su uso es la recuperación del RAG (T45, T49), que
+  no puede usar el texto libre (RNF-07), y la medición por objetivo.
+- **Fue la última corrida sin RAG del plan de mejora,** y la referencia contra la que se comparaba
+  el RAG (T51) hasta el paso 7 (DA-50): 100 % sin bloqueantes, 76,3 % sin ningún hallazgo, 11,9 % de armadas incompletas,
+  8,8 % de propuestas con recetas repetidas y 3 % de recetas por encima del tiempo del caso.
+- **Tiempo (informativo):** P95 11,5 s. Tokens de entrada 22 691.
+
+### Experimento de objetivo, con categoría
+
+Repite el del 13/11 en C6 (N=10 por objetivo, 30 generaciones), con la v8 y la categoría:
+"Bajar de peso" pasa a `lose_weight`, y los otros dos a `other`.
+[JSON](2026-11-14-openai-gpt-6-luna-paso6-experimento-objetivo.json), US$ 0,09. Las 30 son
+válidas, sin bloqueantes y sin ningún hallazgo.
+
+| Indicador | Bajar de peso (13/11 → 14/11) | Aumentar masa muscular | Comer más ordenado (control) |
+|---|---|---|---|
+| Almuerzo con carne o huevo | 46,5 % → 53,8 % | 68,4 % → 70 % | 53,8 % → 65,2 % |
+| Lácteos descremados | 33 % → 28,8 % | 13,9 % → 23,9 % | 34,3 % → 32,7 % |
+| Fruta en el almuerzo | 14 % → 100 % | 0 % → 100 % | 15,4 % → 100 % |
+| `fiber` en almuerzo / cena | 86 / 76,7 % → 100 / 100 % | 65,8 / 57,9 % → 100 / 100 % | 82,1 / 64,1 % → 100 / 100 % |
+| `healthy_fat` en desayuno / merienda | 16,7 / 33,3 % → 21,7 / 43,5 % | 36,1 / 47,4 % → 50 / 26,9 % | 25,7 / 21,6 % → 16,7 / 47,8 % |
+| Plato de OBE completo (PA-OBE-05) | 11,6 % → 75 % | — | — |
+| Carnes rojas entre las opciones con proteína (PA-OBE-02) | 4,7 % → 21,2 % | — | — |
+
+- **El objetivo sigue cambiando poco la propuesta.** Las mejoras de los pasos 2 a 5 la vuelven
+  más pareja entre objetivos: con la fruta en todos los almuerzos y cenas, la fibra queda en el
+  100 % en los tres, y la comparación por categorías ya no los distingue.
+- **"Aumentar masa muscular"** sigue con más carne o huevo en el almuerzo, pero la diferencia
+  con el control se achicó (70 % frente a 65 %).
+- **"Bajar de peso"** cumple el plato de OBE en el 75 % de las opciones, por la fruta, no por el
+  objetivo. Las carnes rojas suben a 21 %, todas en cortes magros.
+- Las pautas por objetivo son el terreno del RAG: OBE está en el corpus inicial.
+
+## 14/11/2026 — resultado del plan de mejora de la generación (pasos 1 a 6)
+
+Del paso 1 (plantilla v4) al paso 6 (plantilla v8, contexto con composición, ingredientes,
+equipamiento y categoría de objetivo), sobre los mismos 8 casos y N=10. Cada paso se midió solo,
+contra el anterior; esta tabla es la suma.
+
+| Indicador | Paso 1 | Paso 6 | Supera el ruido | Cambio que lo movió |
+|---|---|---|---|---|
+| Sin bloqueantes | 98,8 % | 100 % | No | T59 (comida comprada) |
+| Armadas incompletas | 55,3 % | 11,9 % | Sí | T60 |
+| Propuestas con recetas repetidas | 35 % | 8,8 % | Sí | T59 |
+| Recetas que superan el tiempo del caso (desde DA-50, solo un dato) | 9,5 % | 3 % | Sí | T62, revertido por DA-50 (paso 7: 18,6 %) |
+| Recetas sin el equipamiento | 0 % | 0 % | No | T62 (ahora por filtro, no por azar) |
+| Fruta en el almuerzo / la cena | 14,7 / 6,6 % | 100 / 98,8 % | Sí | Fruta como ítem |
+| Comidas con fruta | 60,9 % | 96,3 % | Sí | Fruta como ítem |
+| Plato de diabetes completo | 8,6 % | 73,9 % | Sí | Fruta como ítem y T60 |
+| Plato de OBE completo (C8) | 0 % | 82 % | Sí | Fruta como ítem y T60 |
+| Almuerzo con carne o huevo | 58 % | 72,4 % | Sí | T60 |
+| Tokens de entrada (media) | 18 786 | 22 691 | — | T60 (+17 %) |
+| Costo por generación | US$ 0,0024 | US$ 0,0027 | — | T60 |
+
+**Lo que empeoró y queda para después:**
+
+- **C3 (no cocina, compra comida hecha):** desde T59 arma almuerzo y cena con grupos, sin
+  recetas. Pierde el aceite (de 84 % a 0 % de los almuerzos) y los condimentos que reemplazan a la
+  sal (PA-HTA-02 en almuerzo y cena, de 47 % a 0 %), que antes llegaban dentro de las recetas.
+- **Fruta en desayuno y merienda de C8:** el desayuno con lácteo, fruta y cereal de OBE
+  (PA-OBE-06) baja de 74 % a 44 %. La fruta se concentró en almuerzo y cena.
+- **Integrales en el plato de OBE:** de 56 % a 20 %.
+- **Pescado en C7:** el catálogo no tiene una receta de pescado fresco de 30 minutos o menos
+  (DA-48). Resuelto en el paso 7 (DA-50): el tiempo deja de ser un límite, y C7 vuelve a la
+  merluza en 10 de 10 propuestas.
+- **Descremados e integrales en general** no se movieron: son pautas que DA-41 deja al RAG.
+
+## 14/11/2026 — paso 7: el tiempo de la receta como referencia, plantilla v9, sin RAG
+
+Un solo cambio frente al paso 6 (DA-50): el tiempo de una receta es una referencia de la receta,
+no un límite del paciente, porque puede cocinarla otra persona. La plantilla `plan_proposal_v9`
+deja de pedir que se prefieran recetas dentro de los minutos por día, y le dice a la IA que no
+descarte una receta por eso. La medición deja de contar como infactible una receta que supera
+esos minutos: la columna pasa a "Superan los minutos del paciente (dato)". El contrato no cambia.
+[JSON](2026-11-14-openai-gpt-6-luna-paso7-tiempo-como-referencia-v9.json), US$ 0,22.
+
+### Resumen
+
+- **Corrida válida:** 80 de 80 válidas, `plan_proposal_v9` en las 80 trazas, sin fallas ni
+  propuestas sin evaluar. La revisión a mano coincide: C7 cena con "Merluza al horno con papa y
+  zapallo" y C8 con "Merluza a la plancha con arroz integral y brócoli".
+- **C7 recupera el pescado:** 10 de 10 propuestas (5 de 10 en el paso 6, 4 de 10 en el paso 5).
+- **Ningún indicador de validez cambia más allá del ruido:** sin bloqueantes, armadas
+  incompletas, repeticiones, equipamiento y pautas quedan iguales.
+- **Las recetas que superan los minutos del paciente suben de 3 % a 18,6 %** (C6 32 %, C7 29 %,
+  C8 39 %). Es el efecto buscado y ya no se lee como falla.
+- **Es la nueva línea de base sin RAG** contra la que se compara el RAG (T51).
+- **Tiempo (informativo):** P50 9,7 s, P95 12,3 s. Tokens de entrada 22 659, iguales al paso 6.
+
+### Frente al paso 6
+
+| Indicador | Paso 6 | Paso 7 | Supera el ruido |
+|---|---|---|---|
+| Sin bloqueantes | 100 % | 100 % | No |
+| Sin ningún hallazgo | 76,3 % | 78,8 % | No |
+| Armadas incompletas | 11,9 % | 10,1 % | No |
+| Propuestas con recetas repetidas | 8,8 % | 2,5 % | No |
+| Recetas sin el equipamiento | 0 % | 0 % | No |
+| C7 · pescado en el plan (PA-GEN-06) | 50 % | 100 % | No (sí frente al paso 5, 40 %) |
+| Recetas que superan los minutos del paciente (dato) | 3 % | 18,6 % | Sí |
+| Plato de diabetes completo (PA-DM2-01) | 73,9 % | 63 % | No |
+| Plato de OBE completo (PA-OBE-05, C8) | 82 % | 72,7 % | No |
+
 ## Cómo comparar
 
 Para que una corrida nueva sea comparable con estas:
 
 - Mismo `N`, mismos casos, mismo modelo, mismo razonamiento y la misma plantilla, o la
   diferencia anotada en las condiciones.
+- **N=10, y un cambio por corrida** (T58). Cada card que cambia la generación (T55, T56, T59,
+  T60, T61, T62 y el RAG) se mide sola, contra la corrida anterior, no contra la línea de base
+  original. Así cada diferencia en los indicadores de validez se atribuye a un solo cambio.
 - Una sección nueva en este archivo con la misma tabla de condiciones, el resumen por
   proveedor y las tablas que imprime el script, más el JSON en esta carpeta.
 - **Con RAG:** el tiempo total va a sumar la recuperación antes de la llamada, y el

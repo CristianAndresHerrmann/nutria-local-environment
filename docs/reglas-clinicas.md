@@ -227,6 +227,7 @@ prueba, con los datos reales del seed. El plan tiene los siguientes ítems:
 | C5 | Intolerancia a la leche | Leche: bloqueo (R-01). |
 | C6 | Sin condiciones | Ninguno. |
 | C7 | Rechazo del grupo Legumbres | Lentejas: bloqueo (R-01). |
+| C8 | Sin condiciones; objetivo "Bajar de peso" | Ninguno. |
 
 Ninguno dispara con Pan sin TACC, Edulcorante, Sal con bajo contenido de sodio, ni con el
 grupo Cereales y derivados.

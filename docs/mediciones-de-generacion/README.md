@@ -2004,6 +2004,61 @@ esos minutos: la columna pasa a "Superan los minutos del paciente (dato)". El co
 | Plato de diabetes completo (PA-DM2-01) | 73,9 % | 63 % | No |
 | Plato de OBE completo (PA-OBE-05, C8) | 82 % | 72,7 % | No |
 
+## 18/11/2026 — T55: matriz de reglas por patología ampliada, plantilla v9, sin RAG
+
+Un solo cambio frente al paso 7 (DA-51): la matriz de R-05 suma 11 reglas `moderate`, que
+advierten y no bloquean:
+
+- **Hipertensión:** aceitunas, mayonesa, mostaza y kétchup.
+- **Diabetes:** el grupo Fiambres y embutidos, mayonesa, kétchup, mostaza, salsa de soja,
+  chocolate y margarina.
+
+Las recetas candidatas no cambian. Por DA-43, a C2 y C3 no se les ofrecen los grupos que
+contienen lo que ahora se modera:
+
+- **C2:** "Carnes, pescados y huevos", "Fiambres y embutidos", "Condimentos y aderezos",
+  "Salsas y aderezos", "Grasas y aceites" y "Grasas sólidas y cremas".
+- **C3:** además, "Frutas" y "Frutas oleosas".
+
+La plantilla y el contrato no cambian. El seed se volvió a correr antes de medir (50 reglas
+vigentes). La card nombraba la línea de base del 07/11, pero esta corrida se compara con la
+anterior (paso 7), como pide DA-44.
+[JSON](2026-11-18-openai-gpt-6-luna-t55-matriz-ampliada.json), US$ 0,22.
+
+### Resumen
+
+- **Corrida válida:**
+  - 80 de 80 válidas, `plan_proposal_v9` en las 80 trazas, sin fallas.
+  - Las reglas estuvieron vigentes: los tokens de entrada bajan solo en C2 (25 512 → 25 266)
+    y C3 (17 267 → 17 203), por los grupos que dejan de viajar, y quedan idénticos en los
+    demás casos.
+- **Ninguna propuesta lleva un alimento alcanzado por las reglas nuevas,** igual que en el
+  paso 7:
+  - C2 y C3 siguen sin hallazgos `pathology_rule`. Las 19 advertencias de C1 son de la avena
+    sin TACC, como antes.
+  - Los grupos que se dejan de ofrecer tampoco aparecían en las propuestas del paso 7.
+  - La regla no cambió lo que la IA elige. Ahora, si el profesional agrega alguno de esos
+    alimentos, el motor advierte.
+- **Ningún indicador de validez cambia más allá del ruido:** sin bloqueantes, sin ningún
+  hallazgo, armadas incompletas, repeticiones, equipamiento y pautas.
+- **Tiempo (informativo):** P50 8,8 s, P95 11,6 s. Tokens de entrada 22 621 (22 659 en el
+  paso 7).
+
+### Frente al paso 7
+
+| Indicador | Paso 7 | T55 | Supera el ruido |
+|---|---|---|---|
+| Sin bloqueantes | 100 % | 100 % | No |
+| Sin ningún hallazgo | 78,8 % | 80 % | No |
+| Advertencias `pathology_rule` en C2 y C3 | 0 | 0 | — |
+| Armadas incompletas | 10,1 % | 5,9 % | No |
+| Propuestas con recetas repetidas | 2,5 % | 1,3 % | No |
+| Recetas sin el equipamiento | 0 % | 0 % | No |
+| Plato de diabetes completo (PA-DM2-01) | 63 % | 60,9 % | No |
+| Pescado graso en diabetes (PA-DM2-05) | 30 % | 0 % | No |
+| Sodio en almuerzo y cena (PA-HTA-02) | 1,9 % | 7,1 % | No |
+| Plato de OBE completo (PA-OBE-05, C8) | 72,7 % | 70,5 % | No |
+
 ## Cómo comparar
 
 Para que una corrida nueva sea comparable con estas:

@@ -460,9 +460,10 @@ Se prefiere una lista cerrada con selección múltiple, más un texto libre para
     contar solo hierbas, especias, limón y vinagre, o medir el porcentaje por opción.
   - Fuera de la pauta: la Salsa de soja va como `moderate` para HTA (R-05, DA-42), con HTA
     p. 14 ("Reducir el uso de sal y el consumo de alimentos con alto contenido de sodio") y
-    MAN p. 18, que la nombra entre los aderezos a "limitar o evitar". Los quesos duros
-    (rallado, de máquina), las aceitunas y las conservas no llevan regla: el catálogo
-    los considera versiones sin el sello "exceso en sodio", por una premisa del proyecto
+    MAN p. 18, que la nombra entre los aderezos a "limitar o evitar". Desde T55 (DA-51)
+    también la mayonesa, la mostaza, el kétchup y las aceitunas (MAN p. 48, "limitar"). Los
+    quesos duros (rallado, de máquina) y las conservas no llevan regla: el catálogo los
+    considera versiones sin el sello "exceso en sodio", por una premisa del proyecto
     (DA-43, `catalogo-de-alimentos.md`).
 - **CEL:** la lista es correcta como alimentos naturalmente sin gluten. En los productos
   procesados el cumplimiento depende de la certificación (CEL p. 44, "marcas permitidas"):

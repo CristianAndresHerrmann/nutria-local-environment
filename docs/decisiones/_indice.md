@@ -42,6 +42,7 @@ El resumen con numeración DA para los informes de avance está en
 | [Pautas de adecuación nutricional v1: pautas positivas con fuente, medibles y sin efecto en el editor](pautas-de-adecuacion-v1.md) | T57 |
 | [Correcciones del catálogo por las pautas de adecuación](correcciones-del-catalogo-por-las-pautas.md) | T57 |
 | [Orientación del plan generado: grupos con alimentos a moderar, recomendaciones clínicas, texto de uso y plantilla v4](orientacion-del-plan-generado.md) | T57 |
+| [Ampliación de la matriz de reglas por patología con las guías del corpus](ampliacion-de-la-matriz-por-patologia.md) | T55 |
 | [Comida comprada armada con el catálogo y recetas sin repetir (plantilla v5)](comida-comprada-y-recetas-sin-repetir.md) | T59 |
 | [Fruta fresca de postre como ítem en almuerzo y cena (plantilla v6)](fruta-de-postre-como-item.md) | Plan de mejora, paso 3 |
 | [Composición esperada, categorías de los grupos e ingredientes de las recetas en el contexto de la IA (plantilla v7)](composicion-esperada-e-ingredientes-a-la-ia.md) | T60 |

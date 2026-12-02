@@ -140,7 +140,7 @@ con las categorías de sus ingredientes también se prueba en `validatePlan.test
 | Restricción | Un alimento o un grupo, según cada fila vigente de `clinical_rule`. Ver la [matriz cargada](#matriz-cargada). |
 | Alcance | Igual que R-01: ítem de alimento (comunes y privados), ingrediente de un ítem de receta, e ítem de grupo si su grupo es el de la regla o un subgrupo. |
 | Comportamiento | `pathology_rule`, con `optionItemId` y `clinicalRuleId`. Si la regla es `prohibited`, el hallazgo es `blocking`; si es `moderate`, es `warning` y no impide aprobar. Hay un hallazgo por cada par de ítem y regla, y el mensaje nombra la patología y la fuente. Además, las reglas `prohibited` sacan su alimento o su grupo del catálogo que se envía a la IA (DA-31), y también los grupos que los contienen (DA-40). |
-| Origen | **S** en cada fila (DA-36): la fuente bibliográfica (obra y páginas) está en la regla (`clinical_rule.source`, obligatoria por `clinical_rule_source_chk`, RF-47) y en la matriz. La entrevista de validación no se hizo, y la matriz pasa a E cuando una nutricionista la confirme. |
+| Origen | **S** en cada fila (DA-36, ampliada en DA-42 y DA-51): la fuente bibliográfica (obra y páginas) está en la regla (`clinical_rule.source`, obligatoria por `clinical_rule_source_chk`, RF-47) y en la matriz. La entrevista de validación no se hizo, y la matriz pasa a E cuando una nutricionista la confirme. |
 | Implementación | `pathologyRule.js` (`pathologyRuleScopes`, `pathologyRuleFindings`); los alcances, en `ruleScopes` y `scopeCoversFood` de `src/utils/recipeConditionFilter.js`. Las reglas las carga `planValidation.service.loadInputs` (`clinicalRule.repository.findActiveForPathologies`). Los datos están en `scripts/seed-data/clinical-rules.js`. |
 | Pruebas | `pathologyRule.test.js`, `validatePlan.test.js` ("reglas por patología dentro del plan"), `planValidation.service.test.js`, `planGeneration.service.test.js` y `app.int.test.js` (T35). Los datos se prueban en `clinical-rules.test.js` y `seed.int.test.js`, y los casos de T41 en `clinical-cases.rules.test.js`. |
 
@@ -186,7 +186,7 @@ Fuentes, cada cita verificada contra el texto de su página en el corpus `datos-
 - **HTA:** Ministerio de Salud de la Nación. *Guía de Práctica Clínica Nacional.
   Prevención, Diagnóstico y Tratamiento de la Hipertensión Arterial — versión breve*. 2026.
 - **GAPA:** Ministerio de Salud de la Nación. *Guías alimentarias para la población
-  argentina*. 2016.
+  argentina* (documento técnico). 2016.
 - **MAN:** Ministerio de Salud de la Nación. *Manual para la aplicación de las Guías
   Alimentarias para la Población Argentina*. 2018. Página impresa (la del PDF va entre
   paréntesis).
@@ -201,6 +201,11 @@ Fuentes, cada cita verificada contra el texto de su página en el corpus `datos-
 | Hipertensión | Sal fina | `moderate` | HTA p. 8: "reducido en sodio: 5 gramos de sal"; p. 14: "Reducir el uso de sal" | S |
 | Hipertensión | Grupo Fiambres y embutidos | `moderate` | GAPA p. 26: "Los fiambres, embutidos y otros alimentos procesados […] contienen elevada cantidad de sodio"; HTA p. 14: "Reducir […] el consumo de alimentos con alto contenido de sodio" | S |
 | Hipertensión | Salsa de soja | `moderate` | HTA p. 14: "Reducir el uso de sal y el consumo de alimentos con alto contenido de sodio"; MAN p. 18 (PDF 17), alimentos ultraprocesados, "Se recomienda limitar o evitar su consumo": "Aderezos: mayonesa, salsa golf, mostaza, kétchup, salsa de soja" (DA-42) | S (que sea un alimento alto en sodio, V) |
+| Hipertensión | Mayonesa, Mostaza, Kétchup | `moderate` | La misma cita que la salsa de soja: HTA p. 14 y MAN p. 18 (PDF 17) (DA-51) | S (que sean altos en sodio, V) |
+| Hipertensión | Aceitunas | `moderate` | MAN p. 48 (PDF 45), "Verduras enlatadas y en conservas": "aportan cantidades altas de sodio […] Se recomienda limitar su consumo. […] Ejemplo de conservas: pickles, morrones, aceitunas"; HTA p. 14: "Reducir […] el consumo de alimentos con alto contenido de sodio" (DA-51) | S |
+| Diabetes | Grupo Fiambres y embutidos; Mayonesa, Kétchup, Mostaza, Salsa de soja | `moderate` | DM2 p. 251: "Evitar los productos alimenticios procesados y ultraprocesados con altas cantidades de grasas, azúcares y/o sal: […] embutidos y chacinados (salchichas, chorizo, morcilla, otros), fiambres, […] aderezos tales como mayonesa, kétchup, mostaza, salsa golf, salsa de soja"; MAN p. 18 (PDF 17) los clasifica como ultraprocesados (DA-51) | S |
+| Diabetes | Chocolate | `moderate` | DM2 p. 245: "golosinas, […] es recomendable evitar su consumo"; p. 251: "golosinas"; GAPA p. 166 (Tabla 74): "chocolates" entre los productos ultraprocesados (DA-51) | S (que sea una golosina, V) |
+| Diabetes | Margarina | `moderate` | DM2 p. 252: "Para reducir la ingesta de grasas saturadas evitar: […] Margarinas y productos elaborados con grasas trans" (DA-51). Va como grasa no saludable, no como ultraprocesado | S |
 
 En la base, la fuente de cada regla es la cita corta con páginas (por ejemplo, "MSAL, GPC
 enfermedad celíaca (2016), pp. 35 y 43"), y es la que muestra el hallazgo.
@@ -217,20 +222,31 @@ prueba, con los datos reales del seed. El plan tiene los siguientes ítems:
 - Azúcar, Edulcorante, Caldo en cubo y Sal con bajo contenido de sodio.
 - Jamón cocido y el grupo Fiambres y embutidos.
 - Huevo, Leche y Lentejas.
+- Aceitunas, Mayonesa, Chocolate y Margarina (T55).
+- Tomate en conserva, Atún al natural, Queso rallado y Manteca (T55). Se revisaron y
+  quedaron sin regla (DA-51).
 
 | Caso | Condición | Hallazgos esperados |
 |---|---|---|
 | C1 | Celiaquía | Pan francés y la milanesa (por el pan rallado): bloqueo. Avena sin TACC: advertencia. |
-| C2 | Diabetes | Azúcar: advertencia. |
-| C3 | Hipertensión | Caldo en cubo: bloqueo. Jamón cocido y el grupo Fiambres y embutidos: advertencia. |
+| C2 | Diabetes | Azúcar, Jamón cocido, el grupo Fiambres y embutidos, Mayonesa, Chocolate y Margarina: advertencia. |
+| C3 | Hipertensión | Caldo en cubo: bloqueo. Jamón cocido, el grupo Fiambres y embutidos, Aceitunas y Mayonesa: advertencia. |
 | C4 | Alergia al grupo Huevos | Huevo y la milanesa: bloqueo (R-01). |
 | C5 | Intolerancia a la leche | Leche: bloqueo (R-01). |
 | C6 | Sin condiciones | Ninguno. |
 | C7 | Rechazo del grupo Legumbres | Lentejas: bloqueo (R-01). |
 | C8 | Sin condiciones; objetivo "Bajar de peso" | Ninguno. |
 
-Ninguno dispara con Pan sin TACC, Edulcorante, Sal con bajo contenido de sodio, ni con el
-grupo Cereales y derivados.
+Ninguno dispara con Pan sin TACC, Edulcorante, Sal con bajo contenido de sodio, el grupo
+Cereales y derivados, Tomate en conserva, Atún al natural, Queso rallado ni Manteca.
+
+El mismo test controla también lo que DA-51 cambia en la generación:
+
+- A C2 y a C3 no se les ofrecen los grupos que contienen lo que ahora se modera (DA-43).
+- "Sándwich de jamón cocido y tomate" advierte también en C2.
+- "Pastel de papa con carne magra" advierte en C3 por las aceitunas.
+
+`clinical-rules.test.js` controla que lo que DA-51 dejó sin regla no tenga regla.
 
 ### R-06 Receta fuera de su tipo de comida
 
@@ -269,11 +285,14 @@ matriz de R-05 quedó con origen S y también se revisa ahí.
 | R-05 | V | ¿La lista de alimentos con trigo, avena, cebada o centeno es correcta (por ejemplo, la malta y los copos de maíz sin azúcar, que suelen llevarla)? (DA-36, DA-42) |
 | R-05 | S | ¿La avena sin TACC se modera, se excluye o se permite? (DA-36). Respuesta tentativa (DA-43): queda `moderate`, a criterio del profesional según el paciente, aunque la IA la eligió en las 3 corridas de C1 del 09/11. |
 | Recomendación común | S | ¿Se confirma el texto "Alimentación reducida en sodio" de Hipertensión, tomado de la GPC HTA p. 14, que se copia a cada plan generado de un paciente hipertenso? (DA-43) |
-| R-05 | S | ¿Diabetes alcanza solo azúcares y dulces, o también la lista de ultraprocesados de la GPC DM2, pp. 251-252 (grasas, fiambres, aderezos)? (DA-36) |
+| R-05 | S | Diabetes suma, de la lista de la GPC DM2 p. 251, los fiambres, los aderezos y el chocolate, y la margarina de la p. 252 (DA-51). ¿Se confirman? ¿Corresponde el resto de las pp. 251-252: manteca, hígado, galletitas saladas (¿las de agua?), lácteos enteros, crema de leche, queso de rallar, tapas de tarta y de empanada? (DA-36, DA-51) |
+| R-05 | V | Diabetes: ¿se moderan la fruta desecada, la miel, el dulce de membrillo, el dulce de batata o la mermelada reducida en azúcar? La GPC DM2 no los nombra, y el Manual de las GAPA (p. 47) presenta la fruta desecada como "una opción saludable" en lugar de las golosinas. (DA-51) |
 | R-05 | V | Un ítem de grupo amplio ("un pan") no avisa por celiaquía. ¿Tiene que avisar? Desde T54 la IA ya no lo propone; queda el caso del profesional que lo agrega a mano. (DA-30, DA-36, DA-40) |
 | R-06 | V | ¿Una receta en una comida que no es la suya tiene que advertir, bloquear o nada? (DA-40) |
-| R-05 | — | Fuera de la matriz: productos industrializados que dependen del listado ALG (fiambres, condimentos, salsa de soja). ¿Se agregan? (DA-36) |
-| R-05 | V | ¿La sal con bajo contenido de sodio, que es cloruro de potasio, se le ofrece a un paciente hipertenso? Hipertensión ya modera la salsa de soja (DA-42). Quesos duros, aceitunas y conservas no llevan regla: el catálogo los considera versiones sin el sello "exceso en sodio" (premisa del proyecto, DA-43). |
+| R-05 | — | Fuera de la matriz: productos industrializados que dependen del listado ALG. La GPC celíaca (pp. 44-45) pide consumir "solamente aquellos que se encuentren en el listado" en dulces, golosinas, galletitas, quesos, yogur, fiambres y condimentos. ¿Se agregan? (DA-36, DA-51) |
+| R-05 | V | ¿La sal con bajo contenido de sodio, que es cloruro de potasio, se le ofrece a un paciente hipertenso? Hipertensión ya modera la salsa de soja (DA-42), los demás aderezos y las aceitunas (DA-51). |
+| R-05 | V | Hipertensión: el tomate en conserva y el pescado en lata (atún, sardinas) no llevan regla. Siguen la premisa de DA-43 (envasados sin el sello "exceso en sodio"). La cita del Manual (p. 48) habla de verduras en conserva, y la GPC DM2 p. 249 recomienda el "pescado… de lata (al agua)". ¿Se moderan? (DA-51) |
+| R-05 | V | Hipertensión: GAPA p. 27 dice "Elegir quesos blandos antes que duros y aquellos que tengan menor contenido de grasas y sal". Esa redacción no está en el criterio de severidad de DA-36. ¿Se moderan los quesos duros? ¿Cuáles del catálogo lo son (rallado, de máquina)? (DA-51) |
 
 ## Fundamento
 
@@ -284,6 +303,7 @@ matriz de R-05 quedó con origen S y también se revisa ahí.
 - [Pautas de adecuación nutricional v1](decisiones/pautas-de-adecuacion-v1.md) (DA-41), que no son reglas
 - [Correcciones del catálogo por las pautas de adecuación](decisiones/correcciones-del-catalogo-por-las-pautas.md) (DA-42)
 - [Orientación del plan generado](decisiones/orientacion-del-plan-generado.md) (DA-43)
+- [Ampliación de la matriz de reglas por patología](decisiones/ampliacion-de-la-matriz-por-patologia.md) (DA-51)
 - [Ajustes al modelo del Anexo A — Incremento 3](decisiones/ajustes-al-modelo-del-anexo-a-incremento-3.md) (DA-26, DA-27)
 - [Registro de decisiones del Incremento 2](registro-de-decisiones-incremento-2.md) (DA-16, DA-23)
 - [Registro de decisiones del Incremento 3](registro-de-decisiones-incremento-3.md)

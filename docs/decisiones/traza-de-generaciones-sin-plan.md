@@ -73,6 +73,10 @@ resolver cuatro cosas:
   `time_minutes` de cada receta y el contexto de cocina. La preferencia también la evalúa
   el modelo: las condiciones de tipo preferencia ya viajan en el contexto, y el contrato
   no tiene cómo marcar una receta como preferida.
+  - *Modificado por DA-50 (T62):* el tiempo ya no se evalúa como límite. El `time_minutes`
+    de una receta es una referencia de la receta, porque puede prepararla otra persona, y
+    no se descarta una receta por superar el tiempo del paciente. Ver
+    [la decisión](tiempo-de-la-receta-como-referencia.md).
 - **Errores:** toda falla de la generación responde `503 IA_UNAVAILABLE`, con `reason`:
   `unreachable`, `timeout`, `provider_timeout`, `provider_error`, `invalid_output`,
   `bad_status` o `bad_body`. Un `422` del servicio indica un contexto mal armado por el
@@ -106,6 +110,9 @@ resolver cuatro cosas:
   paciente con poco tiempo, si el modelo no la descarta. El profesional la reemplaza al
   revisar el plan. Si la entrevista de validación lo pide, el campo estructurado es una
   migración aditiva.
+  - *Modificado por DA-50 (T62):* que una receta larga llegue a un paciente con poco tiempo
+    no es una falla: el tiempo es una referencia de la receta. RF-38 se modificó en ese
+    sentido (registro del Incremento 4).
 - El frontend maneja un solo error de la generación, con reintento. El `reason` sirve
   para el mensaje y para el diagnóstico.
 - **El filtro de texto libre es determinístico, no un reconocedor de entidades:** no

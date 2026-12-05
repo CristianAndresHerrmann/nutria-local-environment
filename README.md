@@ -183,7 +183,7 @@ ambos repos deben incorporar la actualización coordinada antes de desplegar.
 
 | Comando | Qué hace |
 |---|---|
-| `npm run measure:generation -- --n <N>` | Corre N generaciones de plan por cada caso clínico del seed contra el stack levantado, con el proveedor configurado en `nutria-ia/.env`, y deja el resultado en `docs/mediciones-de-generacion/`. Solo a mano: con un proveedor real cada generación tiene costo. Opciones y cómo cambiar de proveedor en el README de esa carpeta. |
+| `npm run measure:generation -- --n <N>` | Corre N generaciones de plan por cada caso clínico del seed contra el stack levantado, con el proveedor configurado en `nutria-ia/.env`, y deja el resultado en `docs/mediciones-de-generacion/`. Solo a mano: con un proveedor real cada generación tiene costo. Antes de medir hay que subir `PLAN_GENERATION_RATE_LIMIT_MAX` en `nutria-backend/.env` (límite de generaciones por nutricionista). Opciones y cómo cambiar de proveedor en el README de esa carpeta. |
 
 ### Base de datos
 

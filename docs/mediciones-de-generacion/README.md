@@ -51,6 +51,10 @@ npm run measure:generation -- --label t59-plantilla-v5 --compare 2026-11-13-open
   razonamiento no queda en la traza: anotarlo con `--note`.
 - Corre solo a mano: no forma parte de los tests, de la CI ni del despliegue. Con un
   proveedor real, cada generación tiene costo.
+- Todas las generaciones salen de una sola cuenta, así que chocan con el límite de
+  generaciones por nutricionista (DA-53; 20 por hora por defecto). Antes de medir, subir
+  `PLAN_GENERATION_RATE_LIMIT_MAX` en `nutria-backend/.env` (por ejemplo a 200) y correr
+  `npm run up`. Si el límite corta igual, el script aborta y lo avisa.
 - Cada generación crea un borrador en el paciente del caso, que se puede abrir en el
   editor. `npm run db:reset` los borra.
 - Imprime las tablas de abajo, listas para copiar, y escribe el JSON en esta carpeta.

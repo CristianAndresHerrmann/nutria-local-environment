@@ -302,6 +302,9 @@ en el corpus para que el RAG lo lleve a la IA como texto, y para el criterio del
 | Ajo y queso rallado en R-03 | V | Un ítem de ajo o de queso rallado completa la verdura o la proteína de una opción en el motor. Las pautas ya no los cuentan (CM-10). ¿Hace falta que el motor tampoco los cuente? Requiere un atributo propio en el catálogo, porque cambiarles la categoría vacía los ítems de grupo (DA-30, DA-42). |
 | Pacientes pediátricos | — | Las pautas y las reglas salen de guías para adultos y de la GAPA sin ajuste por edad, y C7 tiene 12 años. Faltan fuentes para niños y adolescentes (card de investigación en Trello). |
 | Aderezos en DM2 | S | DM2 p. 251 nombra mayonesa, kétchup, mostaza y salsa de soja entre los productos a evitar, con la misma cita que las reglas de dulces de diabetes. Es la pregunta de R-05 sobre los ultraprocesados de DM2 en [reglas-clinicas.md](reglas-clinicas.md#pendientes-para-la-entrevista). |
+| Frutas y verduras de estación en el PDF (RF-32, DA-54) | S | La tabla del MAN p. 46 es nacional, y el Manual pide usar sus herramientas "adaptadas al medio en el cual se vive". ¿Sirve para la región de las pacientes? |
+| Frutas y verduras de estación en el PDF (RF-32, DA-54) | V | La sección es una orientación general de compra y no se cruza con las condiciones del paciente, así que puede nombrar un alimento que el plan excluye (por ejemplo, el ajo en invierno). ¿Hace falta filtrarla por alergias, intolerancias o reglas de patología? |
+| Frutas y verduras de estación en el PDF (RF-32, DA-54) | V | La estación por defecto sale de la fecha de exportación, con cortes el 21/3, el 21/6, el 21/9 y el 21/12. ¿Son adecuados? |
 
 ## Respuestas tentativas para T65
 

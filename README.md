@@ -120,6 +120,15 @@ contenedores Docker de cada repo. Regla del proyecto: un `npm test`, `pytest` o
 `npx prisma` suelto en el host sirve para iterar, pero no cuenta como verificación
 de una tarea.
 
+### Rama de tarea
+
+`npm run tarea -- T<N>-TituloTarea <backend|ia|frontend>...` crea la rama de la
+tarea desde `development` actualizado (fast-forward desde `origin`) en cada repo
+indicado, o la retoma si ya existe. Si estás en `development` con cambios sin
+commitear, se van a la rama nueva; si estás en otra rama con cambios sin
+commitear, ese repo frena sin tocar nada. Es la única excepción a "todo en
+Docker": corre con el Node del host porque solo invoca `git`.
+
 ### Stack
 
 | Comando | Qué hace |

@@ -280,7 +280,7 @@ matriz de R-05 quedó con origen S y también se revisa ahí.
 | R-03 | V | ¿Almuerzo y cena exigen siempre verdura, proteína e hidrato en cada opción? (DA-29) |
 | R-03 | V | Un ítem de ajo o de queso rallado completa la verdura o la proteína, aunque se use en cantidad de condimento. ¿Tiene que dejar de contar? Requiere un atributo propio en el catálogo: cambiarles la categoría deja sin categoría a los ítems de grupo Lácteos, Quesos y "Bulbos, raíces y tallos" (DA-30, DA-42). |
 | R-04 | S | ¿Desayuno y merienda llevan lácteo y pan o cereales? ¿Hace falta exigir fruta? (DA-29) |
-| R-03, R-04 | V | ¿Está bien que un ítem de grupo solo cubra las categorías que comparten todos sus alimentos, y que una receta cubra las de cualquiera de sus ingredientes? (DA-30) |
+| R-03, R-04 | V | ¿Está bien que un ítem de grupo solo cubra las categorías que comparten todos sus alimentos, y que una receta cubra las de cualquiera de sus ingredientes? (DA-30). La GAPA no lo trata (DA-52). |
 | R-05 | S | ¿Se confirma la matriz de celiaquía, diabetes e hipertensión? ¿Las severidades son correctas (lo que se excluye bloquea; lo que se modera advierte)? (DA-36) |
 | R-05 | V | ¿La lista de alimentos con trigo, avena, cebada o centeno es correcta (por ejemplo, la malta y los copos de maíz sin azúcar, que suelen llevarla)? (DA-36, DA-42) |
 | R-05 | S | ¿La avena sin TACC se modera, se excluye o se permite? (DA-36). Respuesta tentativa (DA-43): queda `moderate`, a criterio del profesional según el paciente, aunque la IA la eligió en las 3 corridas de C1 del 09/11. |

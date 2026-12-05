@@ -49,6 +49,7 @@ El resumen con numeración DA para los informes de avance está en
 | [Equipamiento y minutos por día para cocinar, estructurados (plantilla v8)](equipamiento-y-tiempo-de-cocina-estructurados.md) | T62 |
 | [Categoría del objetivo del paciente](categoria-de-objetivo-del-paciente.md) | T61 |
 | [El tiempo de la receta como referencia, no como límite (plantilla v9)](tiempo-de-la-receta-como-referencia.md) | T62 |
+| [Categorías del catálogo contrastadas con la GAPA](categorias-del-catalogo-frente-a-la-gapa.md) | T56 |
 
 ## Seguridad y acceso
 

@@ -2059,6 +2059,43 @@ anterior (paso 7), como pide DA-44.
 | Sodio en almuerzo y cena (PA-HTA-02) | 1,9 % | 7,1 % | No |
 | Plato de OBE completo (PA-OBE-05, C8) | 72,7 % | 70,5 % | No |
 
+## 05/12/2026 — T56: categorías del catálogo contrastadas con la GAPA, plantilla v9, sin RAG
+
+Un solo cambio frente a T55 (DA-52): Galletitas dulces simples y Bizcochos de grasa pasan
+de `carbohydrate` a `complementary`. El grupo "Galletitas y cereales de desayuno" deja de
+garantizar el hidrato, también en las categorías de grupo que recibe la IA (DA-47). La
+plantilla, el contrato, las reglas y las recetas no cambian. Antes de medir se
+reconstruyó el stack (`npm run up`) y se volvió a correr el seed.
+[JSON](2026-12-05-openai-gpt-6-luna-t56-categorias-gapa.json), US$ 0,22.
+
+### Resumen
+
+- **Corrida válida:** 80 de 80 válidas, `plan_proposal_v9` en las 80 trazas, sin fallas.
+- **Ninguna propuesta usa el grupo "Galletitas y cereales de desayuno", ni Galletitas
+  dulces simples ni Bizcochos de grasa.** En T55 el grupo apareció una sola vez (C7). El
+  cambio no le quita a la IA una opción que estuviera eligiendo.
+- **Advertencias de composición: 12 (6 en T55).** Todas son de almuerzo y cena en C1, C3 y
+  C7 ("falta hidrato" y, en C1, "falta verdura"). Ninguna es de desayuno o merienda, así que
+  no vienen de las galletitas. Las armadas incompletas suben de 5,9 % a 12,2 %, dentro del
+  ruido.
+- **Ningún indicador de validez cambia más allá del ruido,** ni en el total ni por caso.
+- **Tiempo (informativo):** P50 6,8 s, P95 9,7 s. Tokens de entrada 22 615 (22 621 en T55).
+
+### Frente a T55
+
+| Indicador | T55 | T56 | Supera el ruido |
+|---|---|---|---|
+| Sin bloqueantes | 100 % | 100 % | No |
+| Sin ningún hallazgo | 80 % | 76,3 % | No |
+| Armadas incompletas | 5,9 % | 12,2 % | No |
+| Propuestas con recetas repetidas | 1,3 % | 5 % | No |
+| Recetas sin el equipamiento | 0 % | 0 % | No |
+| PA-GEN-11 · desayuno: cereal | 100 % | 100 % | No |
+| PA-GEN-11 · merienda: cereal | 100 % | 100 % | No |
+| Plato de diabetes completo (PA-DM2-01) | 60,9 % | 63 % | No |
+| Plato de OBE completo (PA-OBE-05, C8) | 70,5 % | 72,7 % | No |
+| PA-OBE-07 · con consumo opcional (C8) | 0 % | 0 % | No |
+
 ## Cómo comparar
 
 Para que una corrida nueva sea comparable con estas:

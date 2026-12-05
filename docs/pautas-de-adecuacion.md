@@ -295,7 +295,7 @@ en el corpus para que el RAG lo lleve a la IA como texto, y para el criterio del
 | PA-HTA-02, PA-CEL-02 | V | ¿Las listas de alimentos del catálogo son correctas? |
 | Colaciones | S | ¿La colación de DM2 p. 251 se mide en la merienda, o hace falta otra comida en el plan? |
 | PA-OBE-06 | V | ¿Desayuno y merienda tienen que llevar lácteo, fruta y cereal en cada opción, o alcanza con el lácteo y el cereal de R-04? |
-| PA-OBE-07 | V | ¿Galletitas de agua y Chocolate entran en el grupo de consumo opcional, como "galletitas saladas" y "golosinas"? ¿El Hígado vacuno sigue siendo un corte magro (CM-06) si OBE pone las achuras en ese grupo? |
+| PA-OBE-07 | V | ¿Galletitas de agua y Chocolate entran en el grupo de consumo opcional, como "galletitas saladas" y "golosinas"? El Manual de las GAPA (p. 60) también da las "galletitas dulces, saladas" como ejemplo de consumo opcional, y la GAPA (p. 105) admite las galletitas como reemplazo del pan; el catálogo les deja `carbohydrate` (DA-52). ¿El Hígado vacuno sigue siendo un corte magro (CM-06) si OBE pone las achuras en ese grupo? |
 | PA-OBE-07 | S | ¿Alcanza con medirlo en la evaluación, o hace falta una condición Obesidad con reglas `moderate` (R-05) para el grupo de consumo opcional? ¿Se mide también en la población general? |
 | Versión extensa de OBE | — | Incorporarla en T46, con OCR: 117 de sus 174 páginas no tienen texto extraíble. El contenido en imagen de la versión breve (pp. 30, 31 y 33) tampoco llega al RAG sin OCR. |
 | Sal con bajo contenido de sodio | V | ¿Se le ofrece a un paciente con HTA? Es cloruro de potasio, desaconsejado con enfermedad renal o con IECA, ARA II o espironolactona, y la medicación no llega al sistema. Hoy se ofrece y no cuenta para PA-HTA-02 (DA-42). |

@@ -10,9 +10,21 @@ Corré todo comando `git`/`gh` dentro del repo afectado (`nutria-backend/`,
 
 ## Quién maneja el repositorio
 
-El control del historial es de quien inicia la sesión, no del asistente. El
-asistente **no** hace `git add`, `git commit`, `git push`, `git merge`, `git
-checkout -b` ni abre PRs por iniciativa propia, y tampoco propone cortar el
+Lo único que el asistente hace solo es crear la rama de la tarea al arrancar,
+antes de tocar código, con el script de la raíz:
+
+```
+npm run tarea -- T<N>-TituloTarea <backend|ia|frontend>...
+```
+
+Por repo: hace fetch, actualiza `development` por fast-forward y crea la rama desde
+ahí; si la rama ya existe, la retoma. Si estás en `development` con cambios sin
+commitear, viajan a la rama nueva; si estás en otra rama con cambios sin
+commitear, frena sin tocar nada. Nunca commitea, pushea, stashea ni resetea.
+
+El resto del control del historial es de quien inicia la sesión, no del
+asistente. El asistente **no** hace `git add`, `git commit`, `git push`, `git
+merge`, otro `git checkout -b` ni abre PRs por iniciativa propia, y tampoco propone cortar el
 trabajo en varios commits ni sugiere "conviene commitear acá". Deja los cambios
 en el working tree y listo; el commit lo hace la persona cuando quiere y con el
 alcance que quiere.
@@ -41,8 +53,8 @@ ejecutar algo. No es una secuencia que el asistente deba empujar.
 ## Nombre de rama de tarea
 
 Se crean desde `development` actualizado, con el formato `T<N>-TituloTarea`
-(ejemplo: `T6-alta-paciente`). Sin prefijo `feat/`, `fix/`, etc. en el nombre de
-rama.
+(ejemplo: `T58-ValidezYMejoraDeLaGeneracion`), con `npm run tarea` (ver arriba).
+Sin prefijo `feat/`, `fix/`, etc. en el nombre de rama.
 
 ## Formato de mensaje de commit
 

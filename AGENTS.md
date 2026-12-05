@@ -25,11 +25,22 @@ commits.
 - Commits: `tipo(T<N>): descripción`, tipo ∈ {`feat`, `fix`, `chore`, `docs`}.
   Ejemplo: `feat(T1): alguna funcionalidad genial`.
 - Nunca push directo a `master`, `development` o `staging`: siempre PR.
-- **El historial lo maneja quien inicia la sesión.** El asistente no hace `add`,
-  `commit`, `push`, `merge`, `checkout -b` ni abre PRs por iniciativa propia, ni
-  propone dividir el trabajo en commits ni sugiere cuándo commitear. Deja los
-  cambios sin commitear. Solo ejecuta una operación de git/`gh` si se le pide
-  explícitamente en esa sesión, y con el alcance exacto que se le pidió.
+- **Antes del primer cambio en `nutria-backend/`, `nutria-ia/` o
+  `nutria-frontend/`, el asistente crea la rama:**
+  `npm run tarea -- T<N>-TituloTarea <backend|ia|frontend>...` desde la raíz
+  `nutria/`, solo con los repos que va a tocar (si en el camino aparece otro repo,
+  se corre de nuevo para ese, antes de editarlo). El título va en PascalCase, sin espacios,
+  derivado del nombre de la tarea (ej. `T58-ValidezYMejoraDeLaGeneracion`). Si no se
+  conoce el `T<N>`, se pregunta antes de empezar. El script actualiza `development`
+  por fast-forward, crea la rama o la retoma si ya existe, y frena si hay cambios
+  sin commitear de otra rama; si falla en un repo, el asistente informa el mensaje
+  y no trabaja en ese repo hasta resolverlo. No aplica a cambios en este repo raíz.
+- **El resto del historial lo maneja quien inicia la sesión.** Fuera de ese script,
+  el asistente no hace `add`, `commit`, `push`, `merge`, `checkout -b` ni abre PRs
+  por iniciativa propia, ni propone dividir el trabajo en commits ni sugiere cuándo
+  commitear. Deja los cambios sin commitear. Solo ejecuta otra operación de
+  git/`gh` si se le pide explícitamente en esa sesión, y con el alcance exacto que
+  se le pidió.
 
 ## 2. Stack (decisiones cerradas)
 

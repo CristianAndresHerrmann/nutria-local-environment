@@ -54,35 +54,37 @@ las dos, porque los fragmentos del RAG se referencian por `pagina_pdf`.
 
 | Clave | Obra | Corpus | Condiciones de uso |
 |---|---|---|---|
-| GAPA | Ministerio de Salud de la Nación. *Guías alimentarias para la población argentina*. 2016. | ID 01, `02_fuentes_por_revisar` | Por comprobar |
-| MAN | Ministerio de Salud de la Nación. *Manual para la aplicación de las Guías Alimentarias para la Población Argentina*. 2018. | ID 02, `02_fuentes_por_revisar` | Por comprobar |
-| DM2 | Ministerio de Salud de la Nación. *Guía de Práctica Clínica Nacional sobre Prevención, Diagnóstico y Tratamiento de la Diabetes Mellitus Tipo 2*. 2019. | ID 08, `01_corpus_rag_inicial` | Acceso y uso libre, citando adecuadamente |
-| HTA | Ministerio de Salud de la Nación. *Guía de Práctica Clínica Nacional. Prevención, Diagnóstico y Tratamiento de la Hipertensión Arterial — versión breve*. 2026. | ID 09, `02_fuentes_por_revisar` | Por comprobar |
-| CEL | Ministerio de Salud de la Nación. *Guía de práctica clínica sobre diagnóstico y tratamiento de la enfermedad celíaca en el primer nivel de atención*. 2016. | ID 13, `02_fuentes_por_revisar` | Por comprobar |
-| ALG | ANMAT / INAL. *Guía de recomendaciones para un menú libre de gluten seguro*, 2.ª ed. 2023. | ID 14, `02_fuentes_por_revisar` | Por comprobar |
-| OBE | Ministerio de Salud de la Nación. *Guía de Práctica Clínica Nacional sobre Abordaje Integral de la Obesidad en personas adultas — versión breve para equipos de salud*. 2023. | ID 12, `01_corpus_rag_inicial` | Acceso y uso libre, citando adecuadamente (p. 5) |
+| GAPA | Ministerio de Salud de la Nación. *Guías alimentarias para la población argentina*. 2016. | ID 01, corpus v2 | CC BY 4.0, por los términos de argentina.gob.ar (el documento no declara condiciones) |
+| MAN | Ministerio de Salud de la Nación. *Manual para la aplicación de las Guías Alimentarias para la Población Argentina*. 2018. | ID 02, corpus v2 | CC BY 4.0, por los términos de argentina.gob.ar (el documento no declara condiciones) |
+| DM2 | Ministerio de Salud de la Nación. *Guía de Práctica Clínica Nacional sobre Prevención, Diagnóstico y Tratamiento de la Diabetes Mellitus Tipo 2*. 2019. | ID 08, corpus v2 | Acceso y uso libre, citando adecuadamente (p. 8) |
+| HTA | Ministerio de Salud de la Nación. *Guía de Práctica Clínica Nacional. Prevención, Diagnóstico y Tratamiento de la Hipertensión Arterial — versión breve*. 2026. | ID 09, corpus v2 | CC BY 4.0, por los términos de argentina.gob.ar (el documento no declara condiciones) |
+| CEL | Ministerio de Salud de la Nación. *Guía de práctica clínica sobre diagnóstico y tratamiento de la enfermedad celíaca en el primer nivel de atención*. 2016. | ID 13, corpus v2 | CC BY 4.0, por los términos de argentina.gob.ar (el documento no declara condiciones) |
+| ALG | ANMAT / INAL. *Guía de recomendaciones para un menú libre de gluten seguro*, 2.ª ed. 2023. | ID 14, corpus v2 | CC BY 4.0, por los términos de argentina.gob.ar (el documento no declara condiciones) |
+| OBE | Ministerio de Salud de la Nación. *Guía de Práctica Clínica Nacional sobre Abordaje Integral de la Obesidad en personas adultas — versión breve para equipos de salud*. 2023. | ID 12, corpus v2 | Acceso y uso libre, citando adecuadamente (p. 5) |
 
-- Las URL de cada obra están en el inventario del corpus
-  (`datos-rag/corpus-v1/04_metadatos/bibliografia.md`).
+- Las URL, las páginas incluidas y el hash de cada obra están en el inventario del corpus,
+  [`corpus-rag.md`](corpus-rag.md) (DA-56).
 - **OBE es la versión breve.** Trae las 15 recomendaciones de la guía 2023, que reemplaza a
-  la de 2013. La versión extensa no está en el corpus, y su incorporación queda para T46.
-  Verificada el 13/11/2026:
+  la de 2013. La versión extensa se evaluó en T46 y no entra al corpus: sus recomendaciones
+  de alimentación (R8 a R10) son las de la breve, y su capítulo de planes de alimentación es
+  un anexo de evidencia, sin el plato ni los grupos de la GAPA (DA-56). Verificada el
+  13/11/2026:
   - URL: `https://www.argentina.gob.ar/sites/default/files/bancos/2023-11/guia_practica_clinica_nacional_sobre_abordaje_integral_obesidad_personas_adultas_14112023.pdf`
     (responde, PDF de 174 páginas, generado el 13/11/2023).
   - Versión: es la guía completa, de la que se derivan las versiones abreviadas.
   - Condiciones de uso, p. 14: "Este y todos los materiales derivados de la guía son de
     acceso y uso libre, citándolos adecuadamente".
-  - 117 de las 174 páginas tienen el texto con una codificación de fuente rota, y no se
-    extrae. Para incorporarla, T46 necesita OCR.
+  - Buena parte de sus páginas tiene el texto con una codificación de fuente rota (las
+    pp. 58 a 99, sin texto), así que incorporarla habría exigido OCR.
 - **En OBE, parte de las pp. 30, 31 y 33 es imagen, sin texto en el corpus**: los grupos de
   la GAPA (p. 30), el grupo de consumo opcional (p. 31) y el plato por comida (p. 33). Se
-  leyeron a mano el 13/11/2026 y se citan como "p. N, imagen". El RAG no las recupera,
-  porque sus fragmentos salen del texto extraído. La p. 29 es la gráfica de la GAPA, sin
+  leyeron a mano el 13/11/2026 y se citan como "p. N, imagen". El RAG las recupera solo
+  cuando entre su OCR corregido (DA-55, punto 9). La p. 29 es la gráfica de la GAPA, sin
   pautas propias.
-- **Solo DM2 y OBE están en el corpus inicial** (`chunks.jsonl`). Las demás están en
-  `02_fuentes_por_revisar`, y el RAG no las recupera hasta que T46 las habilite. Mientras
-  tanto, una pauta de GAPA, MAN, HTA, CEL o ALG se puede medir, pero el RAG no la lleva a la
-  IA.
+- **Las siete fuentes están en el corpus v2** (DA-56). Antes, solo DM2 y OBE estaban en el
+  corpus inicial. Hasta que la ingesta (T48) cargue esa versión, una pauta de GAPA, MAN, HTA,
+  CEL o ALG se puede medir, pero el RAG no la lleva a la IA. El Manual es escaneado, así que
+  sus páginas entran con el OCR revisado.
 
 ## Criterios de medición
 
@@ -297,7 +299,8 @@ en el corpus para que el RAG lo lleve a la IA como texto, y para el criterio del
 | PA-OBE-06 | V | ¿Desayuno y merienda tienen que llevar lácteo, fruta y cereal en cada opción, o alcanza con el lácteo y el cereal de R-04? |
 | PA-OBE-07 | V | ¿Galletitas de agua y Chocolate entran en el grupo de consumo opcional, como "galletitas saladas" y "golosinas"? El Manual de las GAPA (p. 60) también da las "galletitas dulces, saladas" como ejemplo de consumo opcional, y la GAPA (p. 105) admite las galletitas como reemplazo del pan; el catálogo les deja `carbohydrate` (DA-52). ¿El Hígado vacuno sigue siendo un corte magro (CM-06) si OBE pone las achuras en ese grupo? |
 | PA-OBE-07 | S | ¿Alcanza con medirlo en la evaluación, o hace falta una condición Obesidad con reglas `moderate` (R-05) para el grupo de consumo opcional? ¿Se mide también en la población general? |
-| Versión extensa de OBE | — | Incorporarla en T46, con OCR: 117 de sus 174 páginas no tienen texto extraíble. El contenido en imagen de la versión breve (pp. 30, 31 y 33) tampoco llega al RAG sin OCR. |
+| Versión extensa de OBE | — | Resuelto en T46 (DA-56): no entra al corpus, porque repite las recomendaciones de la breve. El contenido en imagen de la versión breve (pp. 30, 31 y 33) llega al RAG con el OCR corregido. |
+| Composición del corpus | — | ¿Confirma las 12 fuentes del corpus v2? ¿Agrega o descarta alguna? Preguntas en [`corpus-rag.md`](corpus-rag.md#validación-con-la-nutricionista). |
 | Sal con bajo contenido de sodio | V | ¿Se le ofrece a un paciente con HTA? Es cloruro de potasio, desaconsejado con enfermedad renal o con IECA, ARA II o espironolactona, y la medicación no llega al sistema. Hoy se ofrece y no cuenta para PA-HTA-02 (DA-42). |
 | Ajo y queso rallado en R-03 | V | Un ítem de ajo o de queso rallado completa la verdura o la proteína de una opción en el motor. Las pautas ya no los cuentan (CM-10). ¿Hace falta que el motor tampoco los cuente? Requiere un atributo propio en el catálogo, porque cambiarles la categoría vacía los ítems de grupo (DA-30, DA-42). |
 | Pacientes pediátricos | — | Las pautas y las reglas salen de guías para adultos y de la GAPA sin ajuste por edad, y C7 tiene 12 años. Faltan fuentes para niños y adolescentes (card de investigación en Trello). |
@@ -436,8 +439,9 @@ Se prefiere una lista cerrada con selección múltiple, más un texto libre para
   hidratos. Se mide con el porcentaje de opciones de cada comida con `protein`. Sigue V; si
   la nutricionista lo confirma en la entrevista, pasa a E sin necesidad de una fuente del
   corpus. Sin una fuente, el RAG no tiene nada que llevarle a la IA sobre este objetivo:
-  candidatas para T46, a verificar, los posicionamientos de ISSN sobre proteína y ejercicio
-  y de ACSM, AND y DC sobre nutrición y rendimiento.
+  los posicionamientos de ISSN sobre proteína y ejercicio y de ACSM, AND y DC sobre
+  nutrición y rendimiento no entraron al corpus v2, porque no son guías oficiales y el
+  objetivo no tiene categoría (DA-49, DA-56; ver [`corpus-rag.md`](corpus-rag.md)).
 - **Mejorar la digestión:** no es un objetivo, es un síntoma, y hay que precisar qué le
   pasa al paciente.
   - Si es constipación, las pautas son fibra, agua, fruta con cáscara, legumbres e

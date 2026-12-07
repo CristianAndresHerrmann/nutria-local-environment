@@ -77,6 +77,7 @@ El resumen con numeración DA para los informes de avance está en
 | [El selector de recetas aplica las reglas prohibitivas, y el objetivo del paciente viaja a la IA](selector-de-recetas-y-objetivo-en-la-generacion.md) | T53 |
 | [Lo que se ofrece a la IA: sin grupos amplios ni recetas con bajas, y aviso de receta fuera de su comida](restricciones-de-lo-ofrecido-a-la-ia.md) | T54 |
 | [Diseño del RAG: pautas con cita, consulta estructurada y corpus en una base separada](diseno-del-rag.md) | T45 |
+| [Composición del corpus v2: guías oficiales por alcance, con páginas y condiciones de uso](composicion-del-corpus-v2.md) | T46 |
 
 ## Frontend
 
@@ -98,6 +99,6 @@ El resumen con numeración DA para los informes de avance está en
 | Decisión | Tarea |
 |---|---|
 | [Flujo de ramas y convención de commits](flujo-de-ramas.md) | T10 |
-| [Asistentes de IA con contexto versionado](asistentes-de-ia-con-contexto-versionado.md) | T11 |
+| [Asistentes de IA con contexto versionado](asistentes-de-ia-con-contexto-versionado.md) — *modificada* | T11 |
 | [Alcance del Incremento 3: RAG y generación de recetas pasan al Incremento 4](alcance-del-incremento-3.md) | T42 |
 | [Frutas y verduras de estación en el PDF del plan (RF-32), con fuente del Manual de la GAPA](contenido-de-estacion-en-el-pdf.md) | T71 |

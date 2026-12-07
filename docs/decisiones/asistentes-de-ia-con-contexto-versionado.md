@@ -1,6 +1,9 @@
 # Asistentes de IA (Claude Code / Codex) con contexto versionado
 
 **Tarea relacionada:** T11
+**Estado:** modificada el 07/12/2026 (T46). El asistente también opera en Trello cuando
+quien inicia la sesión se lo pide, y solo con el alcance pedido. La planificación la sigue
+decidiendo esa persona (ver `AGENTS.md`).
 
 ## Contexto
 

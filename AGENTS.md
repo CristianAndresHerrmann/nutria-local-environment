@@ -6,11 +6,16 @@ repo chico de tooling). Los procedimientos paso a paso viven en
 `.agents/skills/` (symlinkeado como `.claude/skills/` para Claude Code); acá solo
 van reglas siempre vigentes.
 
-**Alcance de los asistentes de IA en este proyecto:** exclusivamente desarrollo,
-control de versiones, código y pruebas. No gestionan Trello ni la planificación del
-proyecto — la tarea, su alcance y su criterio de cierre los define quien inicia la
-sesión. El identificador `T<N>` (de Trello) se usa solo como referencia en ramas y
-commits.
+**Alcance de los asistentes de IA en este proyecto:** desarrollo, control de versiones,
+código y pruebas. La planificación la decide quien inicia la sesión: la tarea, su alcance
+y su criterio de cierre.
+
+**Trello:** el asistente opera en el tablero (por ejemplo, crear una card, actualizar su
+descripción o comentar) cuando quien inicia la sesión se lo pide, y solo con el alcance
+pedido. No mueve, archiva ni cierra cards, ni reordena prioridades, por iniciativa propia.
+Si propone una tarea nueva, primero muestra el título y la descripción, y la carga solo
+con el visto bueno. El identificador `T<N>` lo asigna esa persona, y se usa como
+referencia en ramas y commits.
 
 **Regla general:** todo comando `git`/`gh` corre dentro del repo afectado
 (`nutria-backend/`, `nutria-ia/` o `nutria-frontend/`), nunca en la raíz `nutria/`.

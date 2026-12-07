@@ -1,0 +1,417 @@
+# Corpus bibliográfico del RAG
+
+Qué documentos forman el corpus del RAG, de dónde salen, qué páginas entran y con qué
+condiciones de uso. El servicio de IA recupera fragmentos de estos documentos y los cita
+(DA-55). El corpus no tiene datos de pacientes y no interviene en las reglas clínicas
+(DA-13). Fundamento de la composición en
+[DA-56](decisiones/composicion-del-corpus-v2.md).
+
+Trazabilidad: Plan 5.6 (casos clínico-nutricionales), riesgos 15 y 18; IA2 DA-13; DA-41,
+DA-55; T46, T57.
+
+## Versión vigente: `corpus-v2` (07/12/2026)
+
+Parte del paquete del 27/10/2026 (`datos-rag/corpus-v1/`, fuera de git). Ese paquete
+inventarió 30 referencias y armó un corpus inicial de 8 documentos. La v2:
+
+- **suma** la GAPA, su Manual, la GPC de HTA, la GPC de enfermedad celíaca y la guía de
+  ANMAT de menú libre de gluten, que son las fuentes de las pautas de T57 y de la matriz de
+  T55;
+- **suma** la GPC nacional de prevención cardiovascular y la guía nacional de enfermedad
+  renal crónica, para pacientes con esas patologías aunque todavía no estén en el catálogo;
+- **saca** el consenso ADA/EASD 2026 y dos revisiones sistemáticas (DASH y dieta
+  mediterránea), que no son guías oficiales;
+- **define**, por documento, el alcance (para el filtro de la recuperación) y las páginas
+  que entran.
+
+Son 12 documentos y 464 páginas. Los fragmentos los arma la ingesta (T48), con la
+extracción de Docling.
+
+## Criterios
+
+### Inclusión
+
+Un documento entra si cumple todo esto:
+
+1. **Es una guía oficial o bibliografía general de un organismo identificable:** el
+   Ministerio de Salud de la Nación, ANMAT o un organismo intergubernamental (OMS, FAO).
+2. **Tiene URL oficial y versión** (edición o año) verificadas. Sin URL oficial y versión,
+   no se incorpora.
+3. **Tiene sus condiciones de uso registradas:** la licencia o la declaración del
+   documento. Si el documento no declara nada, se registra el régimen del sitio que lo
+   publica.
+4. **Tiene contenido de alimentación** para la población adulta general, para una patología
+   o para el objetivo "bajar de peso" (`lose_weight`, DA-49). Una guía sin pautas de
+   alimentación no le aporta nada al plan.
+5. **Respeta la jurisdicción:** si una guía argentina trata el tema, se usa la argentina.
+   Una recomendación de otro país no reemplaza a una argentina, y el corpus de 2026 pide no
+   mezclarlas.
+
+### Exclusión
+
+- Blogs, material comercial y documentos sin autor u organismo identificable.
+- Artículos y revisiones sistemáticas: no son guías y no se convierten en pautas.
+- Documentos con derechos reservados, licencia ND o sin condiciones conocidas, cuando el
+  uso que haría NutrIA (fragmentar y citar) no está cubierto.
+- Guías de poblaciones (personas mayores, embarazo y lactancia) mientras el sistema no tenga
+  el dato del paciente que dispare su consulta (ver
+  [Poblaciones pendientes](#poblaciones-pendientes-personas-mayores-embarazo-y-lactancia)).
+- **Nunca datos de pacientes**, ni reales ni ficticios (DA-13).
+
+### Páginas que entran
+
+Por documento, entran las páginas con pautas o recomendaciones. Quedan fuera, como fija
+DA-55:
+
+- portadas, autoridades, créditos, índices y abreviaturas;
+- bibliografía;
+- anexos de metodología: preguntas PICO, conflictos de intereses, estrategias de búsqueda,
+  perfiles GRADE, tablas de resumen de evidencia y marcos EtD;
+- capítulos de diagnóstico epidemiológico o de desarrollo de la guía, que no tienen pautas.
+
+Hay una excepción. En la guía de enfermedad renal (15), las consideraciones de aplicación
+de las recomendaciones de alimentación están dentro del marco EtD, así que entran solo esas
+páginas (pp. 31 a 33).
+
+Las páginas son `pagina_pdf`: la página física del archivo, empezando en 1. Es el número
+que se guarda en cada fragmento y se cita. En el Manual de la GAPA la página impresa va de
+1 a 6 más adelante que la del PDF. En las demás fuentes coinciden, salvo las de la OMS, que
+numeran el frente en romanos.
+
+## Documentos del corpus v2
+
+### Ficha bibliográfica
+
+| ID | Clave | Título | Organismo | Edición | Alcance |
+|---|---|---|---|---|---|
+| 01 | GAPA | Guías Alimentarias para la Población Argentina. Documento técnico metodológico | Ministerio de Salud de la Nación | 2016, aprobadas por la Res. 693/2019 (Anexo I). El archivo trae las autoridades de 2020 | `general` |
+| 02 | MAN | Manual para la aplicación de las Guías Alimentarias para la Población Argentina | Ministerio de Salud de la Nación | 2018, aprobado por la Res. 693/2019 (Anexo II). El archivo trae las autoridades de 2020 | `general` |
+| 05 | — | Dietas saludables sostenibles: principios rectores | FAO y OMS | 2020 (edición en español; la inglesa es de 2019) | `general` |
+| 06 | — | Carbohydrate intake for adults and children: WHO guideline | OMS | 2023 | `general` |
+| 07 | — | Saturated fatty acid and trans-fatty acid intake for adults and children: WHO guideline | OMS | 2023 | `general` |
+| 08 | DM2 | Guía de Práctica Clínica Nacional sobre Prevención, Diagnóstico y Tratamiento de la Diabetes Mellitus Tipo 2 (versión extensa) | Ministerio de Salud de la Nación | 2019 | `diabetes` |
+| 09 | HTA | Guía de Práctica Clínica Nacional. Prevención, Diagnóstico y Tratamiento de la Hipertensión Arterial. Versión breve para el equipo de salud | Ministerio de Salud de la Nación | 2026, presentada el 22/05/2026 | `hipertension` |
+| 10 | CV | Guía de práctica clínica nacional sobre prevención cardiovascular | Ministerio de Salud de la Nación | 2021. El archivo se difundió en 2023 | `cardiovascular` |
+| 12 | OBE | Guía de Práctica Clínica Nacional sobre Abordaje Integral de la Obesidad en personas adultas. Versión breve para equipos de salud | Ministerio de Salud de la Nación | 2023 | `lose_weight` |
+| 13 | CEL | Guía de práctica clínica sobre diagnóstico y tratamiento de la enfermedad celíaca en el primer nivel de atención | Ministerio de Salud de la Nación | 2016 | `celiaquia` |
+| 14 | ALG | Guía de recomendaciones para un menú libre de gluten seguro, 2.ª edición | ANMAT / INAL | Octubre de 2023, aprobada por la Disp. ANMAT 10867/2023 | `celiaquia` |
+| 15 | ERC | Guía nacional de manejo de la enfermedad renal crónica en adultos en el primer nivel de atención | Ministerio de Salud de la Nación (adapta la guía OPS/OMS 2020) | Versión 2022 | `renal` |
+
+- **Alcance.** Lo usa el filtro por documento de la recuperación (DA-55, punto 4). La
+  consulta de un alcance busca en sus documentos y en los `general`. Una tabla fija en el
+  servicio de IA traduce los datos del paciente a alcances:
+
+  | Dato del paciente | Alcance |
+  |---|---|
+  | Patología `Diabetes` (la guía es solo de tipo 2: ver abajo) | `diabetes` |
+  | Patología prediabetes (glucemia alterada en ayunas o tolerancia a la glucosa alterada), cuando el administrador la cree | `diabetes` |
+  | Patología `Hipertensión` | `hipertension` |
+  | Patología `Celiaquía` | `celiaquia` |
+  | `goal_category` = `lose_weight` | `lose_weight` |
+  | Patología cardiovascular (dislipemia, cardiopatía), cuando el administrador la cree | `cardiovascular` |
+  | Patología renal (enfermedad renal crónica), cuando el administrador la cree | `renal` |
+
+  Las patologías cardiovascular y renal todavía no están en el catálogo. Hasta que el
+  administrador las cargue y la tabla sume su nombre, una patología que la tabla no conoce
+  busca en todo el corpus (DA-55), y ahí también encuentra estas guías.
+- **`diabetes` es solo tipo 2.**
+  - La GPC DM2 excluye de forma expresa la diabetes tipo 1, la LADA y la diabetes
+    gestacional (p. 11).
+  - La prediabetes sí está cubierta: la R5 recomienda un programa intensivo de estilo de
+    vida (p. 21, dentro del rango incluido).
+  - El catálogo tiene una sola patología, `Diabetes`. Hoy un paciente con tipo 1 recibiría
+    pautas de DM2.
+  - No se encontró una GPC nacional de diabetes tipo 1 en adultos, y la página de GPC del
+    MSAL no la lista.
+  - Se pregunta en T65 cómo separarlas. Una opción es que el administrador cree `Diabetes
+    tipo 1` y `Diabetes tipo 2`. La tabla mapearía la tipo 2 a `diabetes`, y la tipo 1 solo
+    a `general` hasta que haya una fuente. Si no la mapea, la tipo 1 cae en la búsqueda en
+    todo el corpus y también encuentra la GPC DM2.
+- **Claves.** Son las de `pautas-de-adecuacion.md` y `reglas-clinicas.md`. CV y ERC son
+  nuevas. Las fuentes de la OMS y la FAO no tienen clave, porque ninguna pauta ni regla las
+  cita.
+- **Sin reglas ni pautas para CV y ERC.** El motor no tiene reglas para esas patologías, ni
+  hay pautas de T57 para medir su recuperación. Lo que el RAG le lleve a la IA lo revisa el
+  profesional, como todo el plan.
+
+### Origen, páginas y condiciones de uso
+
+| ID | URL oficial (página / PDF) | Páginas incluidas (`pagina_pdf`) | Condiciones de uso |
+|---|---|---|---|
+| 01 | [Gráfica de la GAPA](https://www.argentina.gob.ar/salud/alimentacion-saludable/grafico) / [PDF](https://www.argentina.gob.ar/sites/default/files/bancos/2020-08/guias-alimentarias-para-la-poblacion-argentina.pdf) | 25–30 (cap. 2, mensajes y gráfica), 99–187 (cap. 4, objetivos nutricionales), 226–231 (5.2, de las recomendaciones a los mensajes): 101 de 264 | (a) |
+| 02 | [Presentación del Manual](https://www.argentina.gob.ar/noticias/salud-presenta-un-manual-para-la-implementacion-de-las-guias-alimentarias-para-la-poblacion) / [PDF](https://www.argentina.gob.ar/sites/default/files/bancos/2020-08/guias-alimentarias-para-la-poblacion-argentina_manual-de-aplicacion_0.pdf) | 11–107 (caps. 1 a 3: gráfica, los 10 mensajes, rotulado), 129–138 (anexo de nutrientes y frutas y verduras de estación): 107 de 143 | (a) |
+| 05 | [OMS](https://www.who.int/publications/i/item/9789241516648/) / [PDF de FAO](https://openknowledge.fao.org/server/api/core/bitstreams/46a559db-2c90-4267-b1f8-c2218b126c46/content) | 10–17 (introducción, objetivos, principios rectores y acciones): 8 de 44 | CC BY-NC-SA 3.0 IGO (p. 2) |
+| 06 | [OMS](https://www.who.int/publications/i/item/9789240073593) / [PDF en NCBI Bookshelf](https://www.ncbi.nlm.nih.gov/sites/books/NBK593396/pdf/Bookshelf_NBK593396.pdf) (b) | 9–17 (resumen e introducción), 36–43 (recomendaciones y aplicación): 17 de 100 | CC BY-NC-SA 3.0 IGO (p. 4) |
+| 07 | [OMS](https://www.who.int/publications-detail-redirect/9789240073630) / [PDF en NCBI Bookshelf](https://www.ncbi.nlm.nih.gov/sites/books/NBK593397/pdf/Bookshelf_NBK593397.pdf) (b) | 9–19 (resumen e introducción), 46–56 (recomendaciones y aplicación): 22 de 134 | CC BY-NC-SA 3.0 IGO (p. 4) |
+| 08 | [GPC del MSAL](https://www.argentina.gob.ar/salud/habitos-saludables/guias-de-practica-clinica-y-documentos-de-apoyo) / [PDF](https://www.argentina.gob.ar/sites/default/files/bancos/2020-09/guia-nacional-practica-clinica-diabetes-mellitius-tipo2_2019.pdf) | 14–54 (recomendaciones), 138–151 (estrategias de aplicación), 244–254 (anexo práctico 1, alimentación, con el método del plato): 66 de 306 | "Acceso y uso libre, citándolos adecuadamente" (p. 8) |
+| 09 | [Presentación](https://www.argentina.gob.ar/noticias/guia-breve-para-el-abordaje-de-la-hipertension-arterial-en-todos-los-niveles-de-atencion) / [PDF](https://www.argentina.gob.ar/sites/default/files/guia-breve-hta-2026-14-05.pdf) | 4–25 (de "Acerca de esta guía" a urgencias): 22 de 40 | (a) |
+| 10 | [GPC del MSAL](https://www.argentina.gob.ar/salud/habitos-saludables/guias-de-practica-clinica-y-documentos-de-apoyo) / [PDF](https://www.argentina.gob.ar/sites/default/files/bancos/2023-03/GPCCardio_1703_20-3-2023.pdf) | 14–30 (acerca de la guía, recomendaciones y comentarios): 17 de 176 | (a) |
+| 12 | [GPC del MSAL](https://www.argentina.gob.ar/salud/habitos-saludables/guias-de-practica-clinica-y-documentos-de-apoyo) / [PDF](https://www.argentina.gob.ar/sites/default/files/bancos/2023-12/gpc-obesidad-breve.pdf) | 6–48 (de la obesidad como problema de salud al sueño): 43 de 54 | "Acceso y uso libre, citando adecuadamente" (p. 5) |
+| 13 | [GPC del MSAL](https://www.argentina.gob.ar/salud/habitos-saludables/guias-de-practica-clinica-y-documentos-de-apoyo) / [PDF](https://www.argentina.gob.ar/sites/default/files/bancos/2018-10/0000000634cnt-guia_enfermedad_celiaca_2016_web.pdf) | 21–48 (introducción, alcances, recomendaciones, diagnóstico, tratamiento): 28 de 75 | (a) |
+| 14 | [Disp. 10867/2023](https://www.argentina.gob.ar/normativa/nacional/disposici%C3%B3n-10867-2023-395264/texto) / [PDF](https://www.argentina.gob.ar/sites/default/files/anmat_guia_menu_lg_2023.pdf) | 7–28 (módulos 1 a 7), 31 (anexo 2, rótulo): 23 de 41 | (a) |
+| 15 | [Guías del Ministerio de Salud de Neuquén](https://salud.neuquen.gob.ar/guias-2/) / [PDF](https://salud.neuquen.gob.ar/wp-content/uploads/2024/10/Guia-Nacional-de-Manejo-de-la-ERC-en-adultos-en-el-PNA.pdf) (c) | 7–9 (presentación, alcance y uso), 16–19 (resumen de las recomendaciones), 31–33 (recomendaciones de sodio y de proteínas, con sus consideraciones): 10 de 164 | (c) |
+
+**(a) Sin declaración propia en el documento.** Se buscó en el texto completo y no aparece
+ninguna licencia, ni las fórmulas "uso libre" o "reproducción". Se publica en
+argentina.gob.ar, cuyos [términos y condiciones](https://www.argentina.gob.ar/terminos-y-condiciones)
+dicen: "El Administrador licencia todos sus contenidos bajo la licencia Creative Commons
+Atribución 4.0 Internacional […] excepto cuando se declare lo contrario" (verificado el
+07/12/2026). Así que se trata como CC BY 4.0: se cita con obra, organismo, año y página,
+que es lo que ya hace cada cita del RAG.
+
+**(b) Copia de la OMS en NCBI Bookshelf.** El PDF que se guarda es el que la OMS distribuye
+por NCBI Bookshelf. Tiene el mismo ISBN y la misma declaración de licencia (© World Health
+Organization 2023, p. 4). IRIS, el repositorio de la OMS, le devuelve una página HTML a una
+descarga automática (verificado el 07/12/2026). La URL oficial que se cita es la página de
+la OMS.
+
+**(c) Documento nacional publicado por una provincia.** La guía es del Ministerio de Salud
+de la Nación (DNAIENT y Programa Nacional de Abordaje Integral de Enfermedades Renales),
+pero la página nacional de GPC tiene vacía la sección de guías de enfermedad renal. Solo
+publica una "Vía clínica" de una página, de 2024, sin pautas de alimentación (verificado el
+07/12/2026). La URL oficial disponible es la del Ministerio de Salud de Neuquén.
+- **Condiciones de uso:** ni el documento ni ese sitio declaran condiciones, así que es la
+  única fuente del corpus sin un régimen registrado.
+- **Por qué entra igual:** es una publicación oficial de acceso público, se cita con obra,
+  organismo, año y página, y se incluyen solo 10 páginas.
+- **Pendiente:** confirmar las condiciones con el Ministerio. Si se publica en
+  argentina.gob.ar, la URL se reemplaza y pasa a (a).
+
+### Archivo, integridad y extracción
+
+| ID | Ruta local (en `datos-rag/corpus-v1/`) | Bytes | SHA-256 | Extracción en corpus-v1 | Páginas imagen dentro del rango |
+|---|---|---|---|---|---|
+| 01 | `02_fuentes_por_revisar/pdf/01_guias_alimentarias_para_la_poblacion_argentina.pdf` | 12855805 | `03e67e7a77b7ae68cb7bba5ccbf1e8e0b80b95a080f4feb44fdb9bd92cc7bc67` | texto | 28–30 (gráfica) |
+| 02 | `02_fuentes_por_revisar/pdf/02_guias_alimentarias_para_la_poblacion_argentina_manual_de_aplicacion.pdf` | 13768273 | `417d2f9676126f859807ff18cba6f3bede6579c391a2420bab4d7f94232171b3` | **OCR, todo el documento** (escaneado) | todas |
+| 05 | `01_corpus_rag_inicial/pdf/05_dietas_saludables_sostenibles_principios_rectores.pdf` | 6709078 | `10dac5a4f705cdc83c4810cde8ee6db5bc666b65694ac8e2955b3c0fd0e9db99` | texto | — |
+| 06 | `01_corpus_rag_inicial/pdf/06_carbohydrate_intake_for_adults_and_children_who_guideline.pdf` | 1073722 | `81548c804ebf031aa06a71f762c4ed72f680d4cb2caba44b011459fe5c841cd0` | texto | — |
+| 07 | `01_corpus_rag_inicial/pdf/07_saturated_fatty_acid_and_trans_fatty_acid_intake_for_adults_and_children_who_guideline.pdf` | 1309261 | `767c24d20e90357e71831e3e19813f79c84457c8a24ddbca931237a58bd3d503` | texto | — |
+| 08 | `01_corpus_rag_inicial/pdf/08_guia_de_practica_clinica_nacional_sobre_prevencion_diagnostico_y_tratamiento_de_la_diabetes_mel.pdf` | 4762320 | `74983d655280ecd0c4355f7f25e85b6ba8d1a1061408130dfda036ed21169631` | texto | 244 (portada del anexo) |
+| 09 | `02_fuentes_por_revisar/pdf/09_guia_de_practica_clinica_nacional_prevencion_diagnostico_y_tratamiento_de_la_hipertension_arter.pdf` | 2120505 | `f21863e081a4331a822eb348b1b792644e03edd9146e8789afefc588bf6ed220` | texto | 7 (vía clínica) |
+| 10 | `02_fuentes_por_revisar/pdf/10_guia_de_practica_clinica_nacional_sobre_prevencion_cardiovascular.pdf` | 7931174 | `6088ec39b2ea5f51519111b2e42d7a5a4372fec30b4299190d7a03e618dc736a` | texto | — |
+| 12 | `01_corpus_rag_inicial/pdf/12_guia_de_practica_clinica_nacional_sobre_abordaje_integral_de_la_obesidad_en_personas_adultas_ve.pdf` | 7552108 | `e6cc6e0651fff2fa7ae2fabc5d63c0cd6b2aeffc3eb6e3b2be17d9e625c96c44` | texto | 29–31 y 33 (en parte) |
+| 13 | `02_fuentes_por_revisar/pdf/13_guia_de_practica_clinica_sobre_diagnostico_y_tratamiento_de_la_enfermedad_celiaca_en_el_primer_.pdf` | 1494056 | `0c93afef9d5da61cec5c55b370412f044d404364743d8accdc5868392e73fa88` | texto | — |
+| 14 | `02_fuentes_por_revisar/pdf/14_guia_de_recomendaciones_para_un_menu_libre_de_gluten_seguro_segunda_edicion.pdf` | 3498595 | `ec0a584a673029c8229c3cdc59c9c30fbc908a300b5129272a99e23696c5a664` | texto | — |
+| 15 | `02_fuentes_por_revisar/pdf/15_guia_nacional_de_manejo_de_la_enfermedad_renal_cronica_en_adultos_en_el_primer_nivel_de_atencio.pdf` | 2831770 | `270dff5366585797fb2a3d141c93a606653413bf778b35822bb8af8bc1d8e864` | texto | — |
+
+- **Fechas.** Los 12 archivos se recuperaron el 27/10/2026, con el paquete corpus-v1, y se
+  incorporan al corpus v2 el 07/12/2026. Ese día se volvieron a calcular los 12 SHA-256, y
+  coinciden con los del inventario del paquete (`04_metadatos/bibliografia.json`).
+- **Extracción.** La de corpus-v1 (`pdftotext`, y Tesseract en el Manual) es provisoria.
+  DA-55 la reemplaza por Docling.
+- **OCR.** Ninguna página con OCR entra sin revisión a mano (DA-55, punto 9). Las páginas
+  imagen de la tabla, y el Manual entero, necesitan esa revisión en la card de extracción.
+  Ya hay lecturas a mano de OBE pp. 30, 31 y 33 (T57) y de la tabla de estación del Manual
+  (DA-54).
+- **Páginas citadas.** Toda página que citan las pautas, las reglas, el catálogo y las
+  decisiones (58 citas distintas) cae dentro de los rangos incluidos. Con la conversión de
+  página impresa a `pagina_pdf`, eso incluye las del Manual.
+
+## Distribución de los PDF
+
+Los PDF no se versionan: `datos-rag/` está en el `.gitignore` de la raíz. Algunos tienen
+licencia NC, y el repositorio podría hacerse público. El repo guarda solo este inventario,
+con la URL y el hash de cada archivo. La ingesta (T48):
+
+1. toma cada PDF de su ruta local en `datos-rag/`;
+2. si no está, lo baja de la URL del PDF de la tabla de origen;
+3. verifica el SHA-256 contra esta tabla, y si no coincide, no lo ingiere. Un hash distinto
+   es otra versión del documento, y se revisa antes de actualizar el inventario.
+
+Las fuentes 06 y 07 no se pueden bajar de IRIS de forma automática (nota b). Se bajan de la
+URL de NCBI Bookshelf de la tabla.
+
+## Fuentes evaluadas y excluidas
+
+### GPC de Obesidad, versión extensa
+
+- **Documento evaluado:** Ministerio de Salud de la Nación, *Guía de Práctica Clínica
+  Nacional sobre Abordaje Integral de la Obesidad en personas adultas*, 2023, versión
+  extensa.
+  - [PDF](https://www.argentina.gob.ar/sites/default/files/bancos/2023-11/guia_practica_clinica_nacional_sobre_abordaje_integral_obesidad_personas_adultas_14112023.pdf),
+    publicado en la página de GPC del MSAL;
+  - 174 páginas, 13061974 bytes;
+  - SHA-256 `2994f53dd7772a9fff27cd40bedf2e117e2e36b6dcdf7d695795142b5dbaa877`;
+  - bajado el 07/12/2026 a `datos-rag/fuentes-t46/obe-extensa-2023.pdf`;
+  - condiciones de uso, p. 14: "acceso y uso libre, citándolos adecuadamente".
+- **Resultado: no entra en el corpus v2.**
+  - **Recomendaciones:** las de alimentación, R8 a R10 (pp. 21 y 22), son las mismas que trae
+    la versión breve (ID 12), con el mismo texto.
+  - **Capítulo "Planes de alimentación":** está en las pp. 113 a 141 y es el Anexo 4, un
+    resumen narrativo de la evidencia (tamaños de efecto y certeza GRADE). Es la clase de
+    anexo que DA-55 excluye, y no contiene pautas por comida.
+  - **Herramientas prácticas:** la extensa no nombra el plato ni los grupos de la GAPA. Los
+    grupos y el plato por comida, que son las fuentes de PA-OBE-02, PA-OBE-05 y PA-OBE-06,
+    están solo en la breve (pp. 29 a 33).
+  - **Calidad del texto:** las pp. 58 a 99 no tienen texto extraíble, y el resto lo tiene en
+    parte con la fuente desplazada. Incorporarla exigiría OCR revisado a mano sin sumar
+    pautas.
+- **Se reconsidera** si T49 encuentra una pauta OBE que la breve no permite recuperar.
+
+### Guías respiratorias
+
+Se buscaron guías oficiales argentinas de enfermedades respiratorias. La página de GPC del
+MSAL tiene dos, y se bajaron el 07/12/2026 a `datos-rag/fuentes-t46/`:
+
+| Documento | Archivo | SHA-256 | Resultado |
+|---|---|---|---|
+| [GPC para el Diagnóstico y Tratamiento de la EPOC](https://www.argentina.gob.ar/sites/default/files/bancos/2018-10/0000000707cnt-2017-08_guia-practica-clinica-epoc_guia-completa.pdf), MSAL (el archivo es de 2017), 156 páginas. También hay una [guía de lectura rápida](https://www.argentina.gob.ar/sites/default/files/bancos/2018-10/0000000987cnt-2017-08_guia-practica-clinica-epoc_guia-breve.pdf) | `epoc-gpc-completa-2017.pdf` (8709848 bytes) y `epoc-gpc-breve-2017.pdf` | `3bc5c9251702e159664ce158be342c8d2b38b8824fae4dc53433c52e042448e5` y `93ad2311ab759fcf8e58259cafddf93148279b778bda89538f5b25b30f3815c1` | No entra |
+| [GPC Nacional del Tratamiento del Asma Leve en personas adultas](https://www.argentina.gob.ar/sites/default/files/bancos/2023-05/gpc-asma.pdf), MSAL 2022, 64 páginas. Declara "acceso y uso libre, citándolos adecuadamente" (p. 10) | `asma-leve-2022.pdf` (1771769 bytes) | `7c2fa8a12192105d9d315c0f7d2f6b3024b92d950d5bd68e68de539f499d689d` | No entra |
+
+- **Motivo:** ninguna tiene pautas de alimentación, así que no cumplen el criterio 4.
+  - La de EPOC nombra la alimentación solo como uno de los temas de la educación para el
+    automanejo (p. 48) y como signo de gravedad ("disnea que impide […] la alimentación",
+    p. 134).
+  - La de asma la menciona solo como factor de riesgo de las enfermedades crónicas (p. 9).
+- **Consecuencia:** un paciente con EPOC o asma recibe las pautas generales (GAPA y su
+  Manual).
+- **Se reconsidera** si el Ministerio publica material de alimentación para estas
+  patologías, o si la nutricionista indica una fuente en T65.
+
+### Patologías frecuentes sin guía oficial argentina
+
+El 07/12/2026 se buscaron guías oficiales para dos patologías de alta prevalencia que se
+asocian con la obesidad y la DM2:
+
+| Patología | Qué se encontró | Resultado |
+|---|---|---|
+| Hígado graso (MASLD, antes HGNA) | Sin guía del MSAL. Hay una [guía de MASLD de la Sociedad Argentina de Hepatología](https://sahe.org.ar/wp-content/uploads/2026/03/Guia-MASLD-SAHE-edicion-final-con-Vancouver.pdf) (SAHE, archivo de 03/2026) y una guía de la AAEEH de 2019 | No entra: son de sociedades científicas (criterio 1). Un paciente con hígado graso recibe las pautas generales y, si tiene obesidad o DM2, las de esos alcances |
+| Dislipemia | Sin guía del MSAL dedicada. La trata la GPC de prevención cardiovascular (10), que ya entra con alcance `cardiovascular`, y el consenso de la SAC (11, excluido). Hay una [guía nacional de dislipemias del MSP de Uruguay](https://www.gub.uy/ministerio-salud-publica/sites/ministerio-salud-publica/files/documentos/publicaciones/MSP_GUIA_%20REC_ABORDAJE_DISLIPEMIAS_ADULTO.pdf) (archivo de 2024) | No entra nada nuevo. La uruguaya es de otra jurisdicción (criterio 5), aunque es la candidata más cercana si la guía 10 queda corta |
+| Diabetes tipo 1 | Sin GPC nacional para adultos | Ver [`diabetes` es solo tipo 2](#documentos-del-corpus-v2) |
+
+Las dos URL de la tabla respondían como PDF el 07/12/2026. No se descargaron ni se
+calcularon sus hashes, porque no entran.
+
+### Fuentes de `02_fuentes_por_revisar`
+
+| ID | Documento | ¿Hace falta para T55 o T57? | Decisión |
+|---|---|---|---|
+| 01 | GAPA | Sí: fuente de PA-GEN, de DA-52 y de reglas de T55 | Entra |
+| 02 | MAN | Sí: fuente de PA-GEN, DA-51, DA-52 y DA-54 | Entra |
+| 09 | HTA breve 2026 | Sí: PA-HTA y reglas de hipertensión | Entra |
+| 13 | CEL 2016 | Sí: PA-CEL y lista de alimentos con TACC (p. 43) | Entra |
+| 14 | ALG 2023 | Sí: PA-CEL (contaminación cruzada) | Entra |
+| 10 | GPC nacional de prevención cardiovascular 2021 | No | Entra con alcance `cardiovascular`. Es sobre todo farmacológica (estatinas, aspirina, fibratos); de alimentación trae el plan reducido en sal (p. 19) |
+| 15 | Guía nacional de ERC en el primer nivel, 2022 | No | Entra con alcance `renal`: alimentación reducida en sodio y aporte de proteínas (pp. 17 y 31 a 33). Ver nota (c) |
+| 03 | Guía alimentaria de Uruguay 2022 | No | Excluida: otra jurisdicción, y la GAPA cubre lo mismo |
+| 11 | Consenso de prevención cardiovascular, SAC 2023 | No | Excluida: es de una sociedad científica y no acredita condiciones de uso |
+| 18 | Pautas nutricionales en el embarazo y la lactancia, Uruguay 2024 | No | Excluida por ahora: ver [Poblaciones pendientes](#poblaciones-pendientes-personas-mayores-embarazo-y-lactancia) |
+| 19 | Manual de alimentación para personas mayores (MSAL, sin fecha editorial) | No | Excluida por ahora: ver [Poblaciones pendientes](#poblaciones-pendientes-personas-mayores-embarazo-y-lactancia) |
+| 21 | Manual de educación diabetológica (MSAL 2025) | No | Candidata: es oficial y vigente. Se revisa si T49 encuentra pautas DM2 sin cubrir |
+| 27–30 | Recetarios (MSAL, Santa Fe, INTA) | No | Excluidos del RAG: alimentan el catálogo y la generación de recetas (T69) |
+
+### Resto del inventario de corpus-v1
+
+| ID | Documento | Motivo |
+|---|---|---|
+| 04 | Guía alimentaria de Brasil | No se pudo obtener (HTTP 503) y es de otra jurisdicción |
+| 16 | KDIGO 2024 (ERC) | Licencia ND: no permite fragmentarla. La guía nacional (15) cubre la ERC |
+| 17 | Nutrición y embarazo, MSAL 2012 | Excluida por ahora: ver [Poblaciones pendientes](#poblaciones-pendientes-personas-mayores-embarazo-y-lactancia). Vigencia no confirmada |
+| 20 | ESPEN, geriatría 2022 | Todos los derechos reservados |
+| 22 | Guía de DM2 de la SAD, 2025 | Sociedad científica, licencia ND. La GPC ministerial de 2019 sigue vigente |
+| 23 | Consenso ADA/EASD 2026 | Sale del corpus: es un consenso de sociedades científicas de otra jurisdicción, no una guía oficial. Pregunta para T65 |
+| 24 | ESsCD 2025 (celiaquía) | Licencia ND y otra jurisdicción |
+| 25 | Metaanálisis sobre DASH, *Nutrients* 2024 | Sale del corpus: es un artículo, no una guía. Pregunta para T65 |
+| 26 | Umbrella review sobre la dieta mediterránea, *Nutrition & Dietetics* 2024 | Sale del corpus: es un artículo, no una guía. Pregunta para T65 |
+
+### Candidatas para una segunda etapa
+
+No se evaluaron. Se anotan para cuando T49 o T65 muestren que hace falta más cobertura:
+
+- **GPC nacional de HTA, versión extensa** (MSAL; el archivo es de 2024): figura en la
+  página de GPC del MSAL. La breve de 2026 es la que citan las pautas.
+- **Documento de consenso de enfermedad celíaca** (MSAL, 2017): figura como material de
+  apoyo en la página de GPC.
+- **Resúmenes de la OMS sobre la ingesta de sodio (2013) y de azúcares (2015):** están en
+  `datos-rag/fuentes-markdown/pdfs/`.
+- **Consenso argentino de HTA 2025 y consenso intersocietario de obesidad 2023:** son de
+  sociedades científicas, así que primero habría que verificar sus condiciones de uso.
+
+No se incorporan los posicionamientos de ISSN (proteína y ejercicio) ni de ACSM, AND y DC
+(nutrición y rendimiento), que `pautas-de-adecuacion.md` anotaba para "aumentar masa
+muscular". Son de sociedades científicas extranjeras, y ese objetivo no tiene categoría
+(DA-49).
+
+**Objetivos sin guía oficial** (masa muscular o deportista, aumentar de peso): Cristian
+decidió el 07/12/2026 mantener solo fuentes oficiales. En nutrición deportiva el criterio
+depende mucho del perfil de cada nutricionista. Los objetivos nuevos se tratan en una tarea
+aparte, junto con las poblaciones pendientes.
+
+## Poblaciones pendientes: personas mayores, embarazo y lactancia
+
+Las guías de estas poblaciones hacen falta en la práctica. No entran en el corpus v2 porque
+hoy no tendrían efecto: la consulta del RAG se arma solo con patologías, objetivo y tipos de
+comida (DA-55, punto 4), y ningún dato del paciente dispara una búsqueda por población.
+Cargadas sin ese disparador, competirían con las demás guías en las búsquedas en todo el
+corpus sin que nadie las pida.
+
+**Lo que hace falta antes, en el alta y la edición del paciente:**
+
+- **Embarazo y lactancia.** Hace falta un estado fisiológico del paciente, con su período:
+  - en embarazo, desde cuándo y hasta la fecha probable de parto;
+  - en lactancia, desde el parto y mientras dure.
+  El estado cambia con el tiempo (embarazo, después lactancia, después ninguno), así que el
+  plan tiene que tomar el vigente en la fecha en que se genera, y el profesional tiene que
+  poder actualizarlo al editar el paciente. Hoy el modelo no tiene ningún dato de embarazo
+  ni de lactancia, y tampoco de sexo.
+- **Personas mayores.** La edad ya se puede calcular (`Patient.birthDate`). Falta definir el
+  corte (por ejemplo, 60 o 65 años) y que la consulta la use como franja, nunca como fecha
+  de nacimiento (RNF-07).
+- **Consulta y filtro.** La consulta del servicio de IA tiene que sumar ese dato como
+  disparador, con alcances nuevos (`embarazo`, `lactancia`, `personas_mayores`), y el
+  contrato con el backend tiene que transportarlo. Es un cambio a DA-55 en `nutria-ia` y a
+  `Patient` en `nutria-backend` y `nutria-frontend`, con migración.
+- **Reglas.** Embarazo y lactancia tienen restricciones de seguridad alimentaria (por
+  ejemplo, alimentos con riesgo de listeriosis o toxoplasmosis). Si se quieren controlar,
+  van al motor determinístico como reglas con su ficha (`reglas-clinicas.md`), no al RAG.
+
+**Fuentes a evaluar cuando exista el dato:**
+
+| Población | Candidatas | Observaciones |
+|---|---|---|
+| Embarazo y lactancia | Nutrición y embarazo, MSAL 2012 (17); Pautas de atención nutricional en el embarazo y la lactancia, MSP Uruguay 2024 (18); Protocolo nacional de diabetes gestacional, MSAL 2023 (página de GPC, sección Diabetes) | La argentina es de 2012 y su vigencia no está confirmada; la uruguaya es de otra jurisdicción. Hay que buscar si el MSAL tiene material más reciente |
+| Personas mayores | Manual de alimentación para personas mayores, MSAL (19, sin fecha editorial; el archivo es de 2023) | La página de GPC del MSAL no tiene sección de personas mayores. ESPEN (20) tiene derechos reservados |
+
+Es trabajo de una tarea aparte, con alcance en los tres repos. Este inventario la deja
+anotada.
+
+## Validación con la nutricionista
+
+**Pendiente para T65.** La composición todavía no se presentó. En la entrevista se le
+presenta:
+
+1. **La lista del corpus v2 por alcance:**
+   - general: GAPA, MAN, FAO/OMS, OMS hidratos y OMS grasas;
+   - diabetes: DM2;
+   - hipertensión: HTA breve;
+   - celiaquía: CEL y ALG;
+   - bajar de peso: OBE breve;
+   - cardiovascular: CV;
+   - renal: ERC.
+2. **Las preguntas:**
+   - ¿Falta alguna guía que use en la práctica para estas patologías o para bajar de peso?
+   - ¿Alguna de las elegidas está desactualizada o no la usaría?
+   - ¿Suma el consenso ADA/EASD (23) o las revisiones sobre DASH (25) y dieta mediterránea
+     (26), aunque no sean guías oficiales argentinas?
+   - ¿Hace falta la versión extensa de la GPC de HTA, o alcanza con la breve?
+   - ¿Hace falta el Manual de educación diabetológica (21)?
+   - ¿Atiende pacientes con diabetes tipo 1? ¿Conviene separar `Diabetes` en tipo 1 y tipo
+     2 en el catálogo? ¿Qué fuente usa para la tipo 1?
+   - ¿Qué fuente usa para el hígado graso y la dislipemia? ¿Alcanza la guía SAHE o la
+     uruguaya de dislipemias, o la GPC cardiovascular?
+   - ¿Qué patologías y objetivos ve más en el consultorio? Ordena las prioridades de las
+     próximas versiones del corpus.
+   - ¿Qué fuente usa para la alimentación en EPOC y asma?
+   - ¿Qué guías usa para embarazo, lactancia y personas mayores? ¿Desde qué edad aplica
+     pautas de persona mayor?
+   - ¿Las páginas excluidas dejan afuera algo que use? Por ejemplo, el diagnóstico
+     epidemiológico de la GAPA.
+
+Registro de la sesión, a completar en T65:
+
+| Fecha | Confirmó | Agregó | Descartó | Observaciones |
+|---|---|---|---|---|
+| — | — | — | — | — |
+
+Si la nutricionista agrega o descarta un documento, se arma una versión nueva del corpus
+(`corpus-v3`), con su fila en este inventario y su decisión.

@@ -2,6 +2,11 @@
 
 **Tarea relacionada:** T3
 
+> **Modificada por DA-55 ([diseno-del-rag.md](diseno-del-rag.md)):** los embeddings no van
+> en la base operativa sino en una base separada, `nutria_rag`, en el mismo Postgres y con
+> un rol propio (DA-13). La extensión se activa ahí con un script SQL idempotente, no con
+> una migración de Prisma, y el esquema lo mantiene `nutria-ia`. La imagen no cambia.
+
 ## Contexto
 
 El Incremento 1 solo necesita Postgres estándar. Más adelante el servicio de IA usa

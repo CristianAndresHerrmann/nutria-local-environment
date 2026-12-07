@@ -47,10 +47,18 @@ commits.
 - **Backend:** Node.js/Express, acceso a datos y migraciones con Prisma.
 - **Servicio de IA:** Python/FastAPI, ONNX Runtime (no PyTorch: imagen más liviana,
   build más rápido en ARM y menos memoria en la VM; sin tope de tamaño fijo),
-  embeddings con `sentence-transformers` local (384 dimensiones).
+  embeddings locales con `intfloat/multilingual-e5-small` (384 dimensiones) en
+  `onnxruntime` + `tokenizers`, sin `sentence-transformers` (arrastra PyTorch);
+  PDF del corpus extraídos con Docling fuera de la imagen del servicio, y LangChain para
+  fragmentar (`langchain-text-splitters`) y recuperar (`langchain-postgres`,
+  `PGVectorStore` sobre tabla propia). La llamada al modelo de lenguaje y las plantillas
+  no usan LangChain (DA-55, `docs/decisiones/diseno-del-rag.md`).
 - **Frontend:** React.
 - **Base de datos:** PostgreSQL con `pgvector`, en un contenedor Docker tanto en
-  local como en staging (sin base administrada).
+  local como en staging (sin base administrada). El corpus del RAG va en una base
+  separada, `nutria_rag`, en el mismo Postgres, con roles propios que usa solo el
+  servicio de IA: uno dueño para la ingesta y otro de solo lectura para el servicio en
+  marcha (DA-13, DA-55). El backend no se conecta a ella.
 - **IA generativa:** OpenAI API con GPT-6 Luna, razonamiento `low` (DA-12, ver
   `docs/decisiones/proveedor-de-ia.md`). Gemini 3.8 Flash queda como alternativa
   detrás del mismo adaptador, por configuración (`AI_PROVIDER`, `AI_MODEL`).

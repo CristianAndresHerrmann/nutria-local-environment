@@ -15,7 +15,7 @@ El resumen con numeración DA para los informes de avance está en
 | Decisión | Tarea |
 |---|---|
 | [Docker Compose en el backend, referenciando los repos hermanos](compose-en-backend-con-repos-hermanos.md) | T3 |
-| [Imagen `pgvector/pgvector:pg16` desde el inicio](imagen-pgvector-desde-el-inicio.md) | T3 |
+| [Imagen `pgvector/pgvector:pg16` desde el inicio](imagen-pgvector-desde-el-inicio.md) — *modificada* | T3 |
 | [Versiones fijadas de Node y Python](versiones-de-node-y-python.md) | T12 |
 
 ## Datos
@@ -76,6 +76,7 @@ El resumen con numeración DA para los informes de avance está en
 | [Generación del plan: traza sin plan ante una falla, catálogo permitido, errores y datos en texto libre](traza-de-generaciones-sin-plan.md) | T37 |
 | [El selector de recetas aplica las reglas prohibitivas, y el objetivo del paciente viaja a la IA](selector-de-recetas-y-objetivo-en-la-generacion.md) | T53 |
 | [Lo que se ofrece a la IA: sin grupos amplios ni recetas con bajas, y aviso de receta fuera de su comida](restricciones-de-lo-ofrecido-a-la-ia.md) | T54 |
+| [Diseño del RAG: pautas con cita, consulta estructurada y corpus en una base separada](diseno-del-rag.md) | T45 |
 
 ## Frontend
 

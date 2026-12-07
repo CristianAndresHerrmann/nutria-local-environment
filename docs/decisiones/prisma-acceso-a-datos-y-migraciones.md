@@ -46,5 +46,7 @@ push` queda fuera salvo para prototipos descartables.
   sin base de datos.
 - Prisma no tiene un tipo nativo para `vector` de pgvector. Cuando se integre RAG, la
   columna se declara como `Unsupported("vector(384)")` y las búsquedas por similitud
-  se escriben con SQL crudo (`$queryRaw`).
+  se escriben con SQL crudo (`$queryRaw`). *Superado por DA-55
+  ([diseno-del-rag.md](diseno-del-rag.md)): el corpus vive en la base separada
+  `nutria_rag`, cuyo esquema mantiene `nutria-ia` en SQL, fuera de Prisma.*
 - El procedimiento para cambiar el modelo queda en el skill `prisma-migraciones`.

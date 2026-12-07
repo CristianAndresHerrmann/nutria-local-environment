@@ -147,3 +147,7 @@ usada, y un test guarda el hash de cada plantilla publicada.
 - **Cambio de proveedor.** Agregar el real (cuando se cierre DA-12) es una implementación
   nueva de la interfaz y un valor de `AI_PROVIDER`, sin tocar el contrato.
 - **Redacción clínica por la IA.** Solo se reconsidera con RAG y citas verificables.
+  Reconsiderada en DA-55 ([diseno-del-rag.md](diseno-del-rag.md)): el diagnóstico
+  situacional y las recomendaciones contextuales pueden tener contenido clínico con cita
+  a oraciones numeradas de un fragmento del corpus, y la salida suma `citations` y
+  `generation.retrieval`.

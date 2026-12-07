@@ -29,7 +29,9 @@ alguna fuente de `02_fuentes_por_revisar` hace falta para T55 o T57.
 
 En la revisión de la composición, Cristian pidió no limitar el corpus a las tres patologías
 del catálogo: la nutricionista va a atender a pacientes con problemas cardiovasculares,
-renales o respiratorios, y también a personas mayores y a embarazadas.
+renales o respiratorios, y también a personas mayores y a embarazadas. Después pidió
+cubrir la diabetes tipo 1, el hígado graso y la dislipemia sin esperar a la entrevista con
+la nutricionista.
 
 ## Alternativas consideradas
 
@@ -84,6 +86,17 @@ renales o respiratorios, y también a personas mayores y a embarazadas.
   - A favor: cubren patologías y objetivos frecuentes que el Ministerio no trata.
   - En contra: rompen el criterio de guías oficiales de la card. En nutrición deportiva,
     además, el criterio depende mucho del perfil de cada nutricionista.
+- **Admitir la guía oficial de otro país cuando no hay guía argentina sobre el tema:** la
+  de dislipemias del MSP de Uruguay (2024).
+  - A favor: es oficial, reciente, de la región, con alimentos rioplatenses, y tiene un
+    capítulo de alimentación graduado. Ninguna guía argentina trae pautas de alimentación
+    para la dislipemia.
+  - En contra: es de otra jurisdicción, que DA-41 había descartado para las pautas, y su
+    portal declara la información como pública, sin una licencia abierta.
+- **Para la diabetes tipo 1, usar la guía oficial más cercana:** la Res. MSAL 58/2003 (su
+  capítulo de tipo 1 es de infancia y adolescencia) o la del MINSAL de Chile (2013,
+  derechos reservados).
+  - En contra: ninguna está vigente para adultos ni tiene condiciones que cubran el uso.
 - **Condiciones de uso de las fuentes argentinas que no declaran nada** (GAPA, MAN, HTA, CEL
   y ALG):
   - dejarlas fuera hasta conseguir una autorización expresa;
@@ -92,7 +105,7 @@ renales o respiratorios, y también a personas mayores y a embarazadas.
 
 ## Decisión
 
-**El corpus v2 son 12 documentos, todos de organismos oficiales, con 464 de sus 1.541
+**El corpus v2 son 13 documentos, todos de organismos oficiales, con 469 de sus 1.675
 páginas.**
 
 | Alcance | Documentos |
@@ -102,7 +115,7 @@ páginas.**
 | `hipertension` | GPC HTA, versión breve 2026 |
 | `celiaquia` | GPC de enfermedad celíaca 2016 y guía ANMAT de menú libre de gluten, 2.ª ed. 2023 |
 | `lose_weight` | GPC de Obesidad, versión breve 2023 |
-| `cardiovascular` | GPC nacional de prevención cardiovascular 2021 |
+| `cardiovascular` | GPC nacional de prevención cardiovascular 2021 y guía nacional de dislipemias del MSP de Uruguay 2024 |
 | `renal` | Guía nacional de manejo de la ERC en adultos en el primer nivel, versión 2022 |
 
 - **Alcances.** Una tabla del servicio de IA traduce las patologías del catálogo y
@@ -114,9 +127,19 @@ páginas.**
     (p. 11), y no se encontró una GPC nacional de diabetes tipo 1 para adultos.
   - La prediabetes sí está cubierta (R5, p. 21) y se mapea a `diabetes` cuando el
     administrador la cree.
-  - Separar `Diabetes` en tipo 1 y tipo 2 en el catálogo queda como pregunta para T65.
-- **Hígado graso y dislipemia: no entra nada nuevo.** No tienen guía oficial argentina. La
-  dislipemia la trata la GPC cardiovascular, que ya entra.
+  - La tipo 1 no tiene fuente que cumpla los criterios. Se mapea solo a `general`, para
+    que no recupere la GPC DM2. Separar `Diabetes` en tipo 1 y tipo 2 en el catálogo, y
+    decidir a cuál se le aplican las reglas de diabetes, es un cambio de `nutria-backend`
+    en T80.
+- **Dislipemia: entra la guía de Uruguay,** con alcance `cardiovascular` y solo su capítulo
+  de alimentación (5 páginas). El criterio 5 suma una excepción: si ninguna guía oficial
+  argentina trae pautas de alimentación para una patología, entra la guía oficial del
+  ministerio de salud de un país de la región. Cristian aprobó la excepción, y el registro
+  de las condiciones como información pública, el 07/12/2026.
+- **Hígado graso: no entra ningún documento,** pero se cubre. La única guía argentina es
+  la de la Sociedad Argentina de Hepatología, y su pauta de alimentación (dieta saludable,
+  descenso de peso, sin alcohol) ya está en la GAPA y en OBE. La patología se mapea a
+  `general`, y OBE llega por `goal_category` cuando el objetivo es bajar de peso.
 - **Objetivos sin guía oficial** (deportista, aumentar de peso): no se suman
   posicionamientos de sociedades científicas (Cristian, 07/12/2026). Los objetivos nuevos van
   en la misma tarea que las poblaciones.
@@ -128,7 +151,7 @@ páginas.**
     estado de embarazo o lactancia con su período, y la franja de edad, calculada con
     `birthDate`.
   - Además, la consulta del RAG tiene que usar ese dato.
-  - Es una tarea aparte, con cambios en los tres repos. Las fuentes candidatas quedan
+  - Es T79, con cambios en los tres repos. Las fuentes candidatas quedan
     listadas en el inventario.
 
 - **Salen** las fuentes 23, 25 y 26. Quedan en el inventario con su motivo y como pregunta
@@ -169,17 +192,19 @@ El inventario completo, con URL, páginas, alcance, hash y las fuentes excluidas
   sobre el corpus inicial y no se puede comparar directamente.
 - **Riesgo 15:** sin cambios. Ningún documento crea reglas, y la selección de fuentes es la
   barrera mientras la nutricionista no la revise.
-  - Para las patologías cardiovascular y renal, el RAG lleva orientación citada sin reglas
+  - Para las patologías cardiovascular, de dislipemia y renal, el RAG lleva orientación citada sin reglas
     en el motor: la revisión profesional es la única barrera.
   - Si se quieren controles, van como reglas con su ficha, no al RAG.
-- **Pendiente para otra tarea:** el dato de personas mayores, embarazo y lactancia en el
+- **Pendiente para T79:** el dato de personas mayores, embarazo y lactancia en el
   paciente y en la consulta del RAG, junto con los objetivos nuevos. Embarazo y lactancia son estados con período, y el plan
   tiene que tomar el vigente en la fecha de la generación.
 - **Diabetes tipo 1:** mientras el catálogo tenga una sola `Diabetes`, un paciente con tipo
-  1 recibe orientación de la GPC DM2. El plan lo revisa el profesional, y la separación se
-  define en T65.
+  1 recibe orientación de la GPC DM2 y las reglas de diabetes. El plan lo revisa el
+  profesional. Separar las dos queda para T80 (`nutria-backend`), y la tipo 1 queda
+  sin fuente propia hasta que el MSAL publique una guía o la nutricionista indique una.
 - **Riesgo 18:** baja. Lo que se cita sale de guías oficiales vigentes, con condiciones de
-  uso registradas, salvo la de ERC (pendiente de confirmar).
+  uso registradas, salvo la de ERC (pendiente de confirmar). La de Uruguay se registra como
+  información pública, según los términos de su portal.
 - **Licencias NC:** tres fuentes (05, 06 y 07, de la OMS y la FAO) son NC. Se registran así, y el uso es
   académico no comercial. Una evolución comercial requiere revisarlas.
 - **Revisión de la nutricionista:** pendiente para T65, con la composición y las preguntas
@@ -187,7 +212,8 @@ El inventario completo, con URL, páginas, alcance, hash y las fuentes excluidas
 - **Actualiza decisiones anteriores:**
   - DA-13 queda completa en la composición;
   - DA-41: las fuentes de sus pautas son recuperables y tienen condiciones de uso
-    registradas;
+    registradas. La guía de Uruguay entra al corpus por la excepción del criterio 5, pero no
+    es fuente de ninguna pauta de T57;
   - DA-55: se fijan los alcances del filtro por documento, incluidos dos que todavía no
     tienen patología en el catálogo (`cardiovascular`, `renal`).
 - **Trazabilidad:** Plan 5.6; riesgos 15 y 18; IA2 DA-13; DA-41, DA-55; T55, T57.

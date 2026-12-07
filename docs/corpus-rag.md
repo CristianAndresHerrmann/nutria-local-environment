@@ -17,14 +17,15 @@ inventarió 30 referencias y armó un corpus inicial de 8 documentos. La v2:
 - **suma** la GAPA, su Manual, la GPC de HTA, la GPC de enfermedad celíaca y la guía de
   ANMAT de menú libre de gluten, que son las fuentes de las pautas de T57 y de la matriz de
   T55;
-- **suma** la GPC nacional de prevención cardiovascular y la guía nacional de enfermedad
-  renal crónica, para pacientes con esas patologías aunque todavía no estén en el catálogo;
+- **suma** la GPC nacional de prevención cardiovascular, la guía nacional de enfermedad
+  renal crónica y la guía nacional de dislipemias de Uruguay, para pacientes con esas
+  patologías aunque todavía no estén en el catálogo;
 - **saca** el consenso ADA/EASD 2026 y dos revisiones sistemáticas (DASH y dieta
   mediterránea), que no son guías oficiales;
 - **define**, por documento, el alcance (para el filtro de la recuperación) y las páginas
   que entran.
 
-Son 12 documentos y 464 páginas. Los fragmentos los arma la ingesta (T48), con la
+Son 13 documentos y 469 páginas. Los fragmentos los arma la ingesta (T48), con la
 extracción de Docling.
 
 ## Criterios
@@ -35,6 +36,7 @@ Un documento entra si cumple todo esto:
 
 1. **Es una guía oficial o bibliografía general de un organismo identificable:** el
    Ministerio de Salud de la Nación, ANMAT o un organismo intergubernamental (OMS, FAO).
+   El ministerio de salud de otro país entra solo por la excepción del criterio 5.
 2. **Tiene URL oficial y versión** (edición o año) verificadas. Sin URL oficial y versión,
    no se incorpora.
 3. **Tiene sus condiciones de uso registradas:** la licencia o la declaración del
@@ -45,7 +47,10 @@ Un documento entra si cumple todo esto:
    alimentación no le aporta nada al plan.
 5. **Respeta la jurisdicción:** si una guía argentina trata el tema, se usa la argentina.
    Una recomendación de otro país no reemplaza a una argentina, y el corpus de 2026 pide no
-   mezclarlas.
+   mezclarlas. **Excepción:** si ninguna guía oficial argentina trae pautas de alimentación
+   para una patología, entra la guía oficial del ministerio de salud de un país de la
+   región, con su propio alcance. Hoy la única es la de dislipemias de Uruguay (31).
+   Cristian aprobó la excepción el 07/12/2026.
 
 ### Exclusión
 
@@ -96,6 +101,7 @@ numeran el frente en romanos.
 | 13 | CEL | Guía de práctica clínica sobre diagnóstico y tratamiento de la enfermedad celíaca en el primer nivel de atención | Ministerio de Salud de la Nación | 2016 | `celiaquia` |
 | 14 | ALG | Guía de recomendaciones para un menú libre de gluten seguro, 2.ª edición | ANMAT / INAL | Octubre de 2023, aprobada por la Disp. ANMAT 10867/2023 | `celiaquia` |
 | 15 | ERC | Guía nacional de manejo de la enfermedad renal crónica en adultos en el primer nivel de atención | Ministerio de Salud de la Nación (adapta la guía OPS/OMS 2020) | Versión 2022 | `renal` |
+| 31 | DLP | Guía nacional de recomendaciones para el abordaje de las dislipemias del adulto | Ministerio de Salud Pública de Uruguay | 2024. El archivo es la versión corregida que publica el MSP (02/2026) | `cardiovascular` |
 
 - **Alcance.** Lo usa el filtro por documento de la recuperación (DA-55, punto 4). La
   consulta de un alcance busca en sus documentos y en los `general`. Una tabla fija en el
@@ -103,34 +109,46 @@ numeran el frente en romanos.
 
   | Dato del paciente | Alcance |
   |---|---|
-  | Patología `Diabetes` (la guía es solo de tipo 2: ver abajo) | `diabetes` |
+  | Patología `Diabetes` (hoy; la guía es solo de tipo 2: ver abajo) | `diabetes` |
+  | Patología diabetes tipo 2, cuando el catálogo la separe | `diabetes` |
+  | Patología diabetes tipo 1, cuando el catálogo la separe | solo `general` |
   | Patología prediabetes (glucemia alterada en ayunas o tolerancia a la glucosa alterada), cuando el administrador la cree | `diabetes` |
   | Patología `Hipertensión` | `hipertension` |
   | Patología `Celiaquía` | `celiaquia` |
   | `goal_category` = `lose_weight` | `lose_weight` |
   | Patología cardiovascular (dislipemia, cardiopatía), cuando el administrador la cree | `cardiovascular` |
+  | Patología hígado graso (MASLD), cuando el administrador la cree | solo `general` (ver abajo) |
   | Patología renal (enfermedad renal crónica), cuando el administrador la cree | `renal` |
 
-  Las patologías cardiovascular y renal todavía no están en el catálogo. Hasta que el
-  administrador las cargue y la tabla sume su nombre, una patología que la tabla no conoce
-  busca en todo el corpus (DA-55), y ahí también encuentra estas guías.
+  Las patologías cardiovascular, renal y de hígado graso todavía no están en el catálogo.
+  Hasta que el administrador las cargue y la tabla sume su nombre, una patología que la
+  tabla no conoce busca en todo el corpus (DA-55), y ahí también encuentra estas guías.
 - **`diabetes` es solo tipo 2.**
   - La GPC DM2 excluye de forma expresa la diabetes tipo 1, la LADA y la diabetes
     gestacional (p. 11).
   - La prediabetes sí está cubierta: la R5 recomienda un programa intensivo de estilo de
     vida (p. 21, dentro del rango incluido).
-  - El catálogo tiene una sola patología, `Diabetes`. Hoy un paciente con tipo 1 recibiría
-    pautas de DM2.
-  - No se encontró una GPC nacional de diabetes tipo 1 en adultos, y la página de GPC del
-    MSAL no la lista.
-  - Se pregunta en T65 cómo separarlas. Una opción es que el administrador cree `Diabetes
-    tipo 1` y `Diabetes tipo 2`. La tabla mapearía la tipo 2 a `diabetes`, y la tipo 1 solo
-    a `general` hasta que haya una fuente. Si no la mapea, la tipo 1 cae en la búsqueda en
-    todo el corpus y también encuentra la GPC DM2.
-- **Claves.** Son las de `pautas-de-adecuacion.md` y `reglas-clinicas.md`. CV y ERC son
-  nuevas. Las fuentes de la OMS y la FAO no tienen clave, porque ninguna pauta ni regla las
+  - El catálogo tiene una sola patología, `Diabetes`. Hoy un paciente con tipo 1 recibe
+    pautas de DM2, y le aplican las reglas por patología de diabetes de T35 y T55, que salen
+    de la GPC DM2.
+  - **Diabetes tipo 1 no tiene fuente en el corpus.** Ninguna guía cumple los criterios (ver
+    [Patologías frecuentes sin guía oficial argentina](#patologías-frecuentes-sin-guía-oficial-argentina)).
+    Por eso la tipo 1 se mapea solo a `general`, y no a todo el corpus, para que no
+    recupere la GPC DM2.
+  - Hace falta separar las dos en el catálogo y revisar a cuál se le aplican las reglas de
+    diabetes. Es un cambio en `nutria-backend` (seed y matriz de reglas), en T80.
+- **Hígado graso.** La guía de la Sociedad Argentina de Hepatología no entra, porque es de
+  una sociedad científica. Igual sirve para saber qué cubrir. Su pauta de alimentación es
+  el cambio de estilo de vida: dieta saludable, descenso de peso de al menos 5 % (7 a 10 %
+  para la inflamación y la fibrosis), actividad física, y nada de alcohol ni tabaco (cap. de
+  tratamiento). Eso ya lo cubren la GAPA y su Manual (`general`).
+  - El descenso de peso se cubre con OBE cuando el objetivo es bajar de peso
+    (`goal_category`).
+  - No se mapea a `lose_weight` por la patología, porque hay hígado graso sin exceso de peso.
+- **Claves.** Son las de `pautas-de-adecuacion.md` y `reglas-clinicas.md`. CV, ERC y DLP
+  son nuevas. DLP lleva el ID 31 porque no estaba en el inventario de corpus-v1 (01 a 30). Las fuentes de la OMS y la FAO no tienen clave, porque ninguna pauta ni regla las
   cita.
-- **Sin reglas ni pautas para CV y ERC.** El motor no tiene reglas para esas patologías, ni
+- **Sin reglas ni pautas para CV, DLP y ERC.** El motor no tiene reglas para esas patologías, ni
   hay pautas de T57 para medir su recuperación. Lo que el RAG le lleve a la IA lo revisa el
   profesional, como todo el plan.
 
@@ -150,6 +168,7 @@ numeran el frente en romanos.
 | 13 | [GPC del MSAL](https://www.argentina.gob.ar/salud/habitos-saludables/guias-de-practica-clinica-y-documentos-de-apoyo) / [PDF](https://www.argentina.gob.ar/sites/default/files/bancos/2018-10/0000000634cnt-guia_enfermedad_celiaca_2016_web.pdf) | 21–48 (introducción, alcances, recomendaciones, diagnóstico, tratamiento): 28 de 75 | (a) |
 | 14 | [Disp. 10867/2023](https://www.argentina.gob.ar/normativa/nacional/disposici%C3%B3n-10867-2023-395264/texto) / [PDF](https://www.argentina.gob.ar/sites/default/files/anmat_guia_menu_lg_2023.pdf) | 7–28 (módulos 1 a 7), 31 (anexo 2, rótulo): 23 de 41 | (a) |
 | 15 | [Guías del Ministerio de Salud de Neuquén](https://salud.neuquen.gob.ar/guias-2/) / [PDF](https://salud.neuquen.gob.ar/wp-content/uploads/2024/10/Guia-Nacional-de-Manejo-de-la-ERC-en-adultos-en-el-PNA.pdf) (c) | 7–9 (presentación, alcance y uso), 16–19 (resumen de las recomendaciones), 31–33 (recomendaciones de sodio y de proteínas, con sus consideraciones): 10 de 164 | (c) |
+| 31 | [Publicaciones del MSP](https://www.gub.uy/ministerio-salud-publica/comunicacion/publicaciones) / [PDF](https://www.gub.uy/ministerio-salud-publica/sites/ministerio-salud-publica/files/documentos/publicaciones/MSP_GUIA_%20ABORDAJE_DISLIPEMIAS_ADULTO_CORREGIDO_5_02%20(1).pdf) | 58–62 (cap. 7, recomendaciones nutricionales, con su tabla de recomendaciones y las notas de alimentos): 5 de 134 | (d) |
 
 **(a) Sin declaración propia en el documento.** Se buscó en el texto completo y no aparece
 ninguna licencia, ni las fórmulas "uso libre" o "reproducción". Se publica en
@@ -177,6 +196,26 @@ publica una "Vía clínica" de una página, de 2024, sin pautas de alimentación
 - **Pendiente:** confirmar las condiciones con el Ministerio. Si se publica en
   argentina.gob.ar, la URL se reemplaza y pasa a (a).
 
+**(d) Guía oficial de otro país, por la excepción del criterio 5.** Ninguna guía oficial
+argentina trae pautas de alimentación para la dislipemia. La GPC cardiovascular (10) la
+trata con fármacos, y de alimentación solo trae el plan reducido en sal (p. 19).
+- **Condiciones de uso:** el documento no declara licencia ni restricciones. Los
+  [términos del portal del MSP](https://www.gub.uy/ministerio-salud-publica/terminos-y-condiciones-de-uso)
+  dicen: "Salvo indicación en contrario, la información contenida en el Portal será
+  considerada de carácter público" (verificado el 07/12/2026). Se registra así, sin
+  asimilarla a una licencia abierta, y se cita con obra, organismo, año y página.
+- **Versión:** el MSP publica dos archivos de la misma guía. Entra el corregido (archivo del
+  09/02/2026), que tiene las mismas páginas y capítulos que el original y un texto
+  prácticamente igual. Hay otra copia en el sitio del Fondo Nacional de Recursos, con otra
+  diagramación (101 páginas), que no se usa.
+- **Lo que entra:** el cap. 7 completo, con las recomendaciones graduadas (p. 60) y las
+  notas de alimentos de cada recomendación (pp. 61 y 62). Quedan fuera los capítulos de
+  fármacos, el de actividad física (cap. 8) y las situaciones especiales (embarazo, personas
+  mayores, ERC), que esperan las poblaciones pendientes.
+- **Encaja con la GAPA:** el patrón es de tipo mediterráneo con alimentos rioplatenses
+  (pulpas magras, aceites en crudo, legumbres, pescados de la región), y no contradice los
+  mensajes de la GAPA.
+
 ### Archivo, integridad y extracción
 
 | ID | Ruta local (en `datos-rag/corpus-v1/`) | Bytes | SHA-256 | Extracción en corpus-v1 | Páginas imagen dentro del rango |
@@ -193,10 +232,13 @@ publica una "Vía clínica" de una página, de 2024, sin pautas de alimentación
 | 13 | `02_fuentes_por_revisar/pdf/13_guia_de_practica_clinica_sobre_diagnostico_y_tratamiento_de_la_enfermedad_celiaca_en_el_primer_.pdf` | 1494056 | `0c93afef9d5da61cec5c55b370412f044d404364743d8accdc5868392e73fa88` | texto | — |
 | 14 | `02_fuentes_por_revisar/pdf/14_guia_de_recomendaciones_para_un_menu_libre_de_gluten_seguro_segunda_edicion.pdf` | 3498595 | `ec0a584a673029c8229c3cdc59c9c30fbc908a300b5129272a99e23696c5a664` | texto | — |
 | 15 | `02_fuentes_por_revisar/pdf/15_guia_nacional_de_manejo_de_la_enfermedad_renal_cronica_en_adultos_en_el_primer_nivel_de_atencio.pdf` | 2831770 | `270dff5366585797fb2a3d141c93a606653413bf778b35822bb8af8bc1d8e864` | texto | — |
+| 31 | `../fuentes-t46/dislipemias-uy-2024.pdf` (fuera de corpus-v1) | 1096176 | `d796f95f45f6d4673a9e7d9995bcd13f82d22f6d7e7c38d383216b30622a6fdd` | sin extraer (tiene capa de texto) | — |
 
-- **Fechas.** Los 12 archivos se recuperaron el 27/10/2026, con el paquete corpus-v1, y se
-  incorporan al corpus v2 el 07/12/2026. Ese día se volvieron a calcular los 12 SHA-256, y
-  coinciden con los del inventario del paquete (`04_metadatos/bibliografia.json`).
+- **Fechas.**
+  - Los 12 archivos de corpus-v1 se recuperaron el 27/10/2026, con el paquete, y se
+    incorporan al corpus v2 el 07/12/2026. Ese día se volvieron a calcular sus SHA-256, y
+    coinciden con los del inventario del paquete (`04_metadatos/bibliografia.json`).
+  - La guía de dislipemias (31) se bajó y se incorporó el 07/12/2026.
 - **Extracción.** La de corpus-v1 (`pdftotext`, y Tesseract en el Manual) es provisoria.
   DA-55 la reemplaza por Docling.
 - **OCR.** Ninguna página con OCR entra sin revisión a mano (DA-55, punto 9). Las páginas
@@ -270,17 +312,19 @@ MSAL tiene dos, y se bajaron el 07/12/2026 a `datos-rag/fuentes-t46/`:
 
 ### Patologías frecuentes sin guía oficial argentina
 
-El 07/12/2026 se buscaron guías oficiales para dos patologías de alta prevalencia que se
-asocian con la obesidad y la DM2:
+El 07/12/2026 se buscaron guías oficiales para tres patologías de alta prevalencia:
 
 | Patología | Qué se encontró | Resultado |
 |---|---|---|
-| Hígado graso (MASLD, antes HGNA) | Sin guía del MSAL. Hay una [guía de MASLD de la Sociedad Argentina de Hepatología](https://sahe.org.ar/wp-content/uploads/2026/03/Guia-MASLD-SAHE-edicion-final-con-Vancouver.pdf) (SAHE, archivo de 03/2026) y una guía de la AAEEH de 2019 | No entra: son de sociedades científicas (criterio 1). Un paciente con hígado graso recibe las pautas generales y, si tiene obesidad o DM2, las de esos alcances |
-| Dislipemia | Sin guía del MSAL dedicada. La trata la GPC de prevención cardiovascular (10), que ya entra con alcance `cardiovascular`, y el consenso de la SAC (11, excluido). Hay una [guía nacional de dislipemias del MSP de Uruguay](https://www.gub.uy/ministerio-salud-publica/sites/ministerio-salud-publica/files/documentos/publicaciones/MSP_GUIA_%20REC_ABORDAJE_DISLIPEMIAS_ADULTO.pdf) (archivo de 2024) | No entra nada nuevo. La uruguaya es de otra jurisdicción (criterio 5), aunque es la candidata más cercana si la guía 10 queda corta |
-| Diabetes tipo 1 | Sin GPC nacional para adultos | Ver [`diabetes` es solo tipo 2](#documentos-del-corpus-v2) |
+| Dislipemia | Sin guía del MSAL dedicada. La GPC de prevención cardiovascular (10) la trata con fármacos, y el consenso de la SAC (11) está excluido. Hay una guía nacional oficial de Uruguay, con un capítulo de alimentación | **Entra** la de Uruguay (31), con alcance `cardiovascular`, por la excepción del criterio 5. Ver nota (d) |
+| Hígado graso (MASLD, antes HGNA) | Sin guía del MSAL ni de la OPS o la OMS. Hay una [guía de MASLD de la Sociedad Argentina de Hepatología](https://sahe.org.ar/wp-content/uploads/2026/03/Guia-MASLD-SAHE-edicion-final-con-Vancouver.pdf) (SAHE, archivo de 03/2026), una de la AAEEH de 2019 y otras de sociedades extranjeras (AEEH 2026, WGO) | No entra ningún documento: son de sociedades científicas (criterio 1). Igual se cubre: su pauta de alimentación (dieta saludable, descenso de peso, sin alcohol) está en la GAPA y en OBE, y la tabla mapea la patología a `general` |
+| Diabetes tipo 1 | Sin GPC nacional vigente para adultos. Las únicas guías oficiales con capítulo de alimentación son viejas o de otra jurisdicción: la *Guía de diagnóstico y tratamiento en diabetes* (Res. MSAL 58/2003; su capítulo de tipo 1 es de infancia y adolescencia), la *Guía Clínica Diabetes Mellitus Tipo 1* del MINSAL de Chile (2013, con derechos reservados y reproducción permitida solo para difusión y capacitación). El material reciente del MSAL es educativo o pediátrico: el *Manual de educación diabetológica* (21) y cuadernillos para familias | No entra ninguna: ninguna es una guía vigente para adultos que cumpla los criterios 1, 3 y 5. La tipo 1 se mapea solo a `general` (ver [`diabetes` es solo tipo 2](#documentos-del-corpus-v2)) |
 
-Las dos URL de la tabla respondían como PDF el 07/12/2026. No se descargaron ni se
-calcularon sus hashes, porque no entran.
+- **Diabetes tipo 1 es la que más falta hace.** Su alimentación depende de la insulina (el
+  conteo de hidratos), y NutrIA no planifica cantidades (RF-35). Hasta que haya una
+  fuente, la pauta la pone el profesional.
+- **Se reconsideran** si el MSAL publica una guía, o si la nutricionista indica una fuente
+  oficial en T65.
 
 ### Fuentes de `02_fuentes_por_revisar`
 
@@ -297,7 +341,7 @@ calcularon sus hashes, porque no entran.
 | 11 | Consenso de prevención cardiovascular, SAC 2023 | No | Excluida: es de una sociedad científica y no acredita condiciones de uso |
 | 18 | Pautas nutricionales en el embarazo y la lactancia, Uruguay 2024 | No | Excluida por ahora: ver [Poblaciones pendientes](#poblaciones-pendientes-personas-mayores-embarazo-y-lactancia) |
 | 19 | Manual de alimentación para personas mayores (MSAL, sin fecha editorial) | No | Excluida por ahora: ver [Poblaciones pendientes](#poblaciones-pendientes-personas-mayores-embarazo-y-lactancia) |
-| 21 | Manual de educación diabetológica (MSAL 2025) | No | Candidata: es oficial y vigente. Se revisa si T49 encuentra pautas DM2 sin cubrir |
+| 21 | Manual de educación diabetológica (MSAL 2025) | No | Excluida: es oficial y vigente, pero es un manual para armar programas de educación (contenidos, carga horaria, evaluación), sin pautas de alimentación (criterio 4). Se revisó también para la diabetes tipo 1: solo la nombra |
 | 27–30 | Recetarios (MSAL, Santa Fe, INTA) | No | Excluidos del RAG: alimentan el catálogo y la generación de recetas (T69) |
 
 ### Resto del inventario de corpus-v1
@@ -372,8 +416,7 @@ corpus sin que nadie las pida.
 | Embarazo y lactancia | Nutrición y embarazo, MSAL 2012 (17); Pautas de atención nutricional en el embarazo y la lactancia, MSP Uruguay 2024 (18); Protocolo nacional de diabetes gestacional, MSAL 2023 (página de GPC, sección Diabetes) | La argentina es de 2012 y su vigencia no está confirmada; la uruguaya es de otra jurisdicción. Hay que buscar si el MSAL tiene material más reciente |
 | Personas mayores | Manual de alimentación para personas mayores, MSAL (19, sin fecha editorial; el archivo es de 2023) | La página de GPC del MSAL no tiene sección de personas mayores. ESPEN (20) tiene derechos reservados |
 
-Es trabajo de una tarea aparte, con alcance en los tres repos. Este inventario la deja
-anotada.
+Es trabajo de T79, con alcance en los tres repos, junto con los objetivos nuevos.
 
 ## Validación con la nutricionista
 
@@ -386,8 +429,9 @@ presenta:
    - hipertensión: HTA breve;
    - celiaquía: CEL y ALG;
    - bajar de peso: OBE breve;
-   - cardiovascular: CV;
-   - renal: ERC.
+   - cardiovascular: CV y DLP (Uruguay);
+   - renal: ERC;
+   - sin fuente propia: diabetes tipo 1 y hígado graso, que usan solo las generales.
 2. **Las preguntas:**
    - ¿Falta alguna guía que use en la práctica para estas patologías o para bajar de peso?
    - ¿Alguna de las elegidas está desactualizada o no la usaría?
@@ -395,10 +439,9 @@ presenta:
      (26), aunque no sean guías oficiales argentinas?
    - ¿Hace falta la versión extensa de la GPC de HTA, o alcanza con la breve?
    - ¿Hace falta el Manual de educación diabetológica (21)?
-   - ¿Atiende pacientes con diabetes tipo 1? ¿Conviene separar `Diabetes` en tipo 1 y tipo
-     2 en el catálogo? ¿Qué fuente usa para la tipo 1?
-   - ¿Qué fuente usa para el hígado graso y la dislipemia? ¿Alcanza la guía SAHE o la
-     uruguaya de dislipemias, o la GPC cardiovascular?
+   - ¿Qué fuente usa para la diabetes tipo 1?
+   - ¿Le sirve la guía uruguaya de dislipemias (31), o usa otra?
+   - ¿Qué fuente usa para el hígado graso? ¿Alcanzan las pautas generales y las de OBE?
    - ¿Qué patologías y objetivos ve más en el consultorio? Ordena las prioridades de las
      próximas versiones del corpus.
    - ¿Qué fuente usa para la alimentación en EPOC y asma?

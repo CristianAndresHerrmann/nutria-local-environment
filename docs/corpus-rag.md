@@ -242,7 +242,7 @@ trata con fármacos, y de alimentación solo trae el plan reducido en sal (p. 19
 - **Extracción.** La de corpus-v1 (`pdftotext`, y Tesseract en el Manual) es provisoria.
   DA-55 la reemplaza por Docling.
 - **OCR.** Ninguna página con OCR entra sin revisión a mano (DA-55, punto 9). Las páginas
-  imagen de la tabla, y el Manual entero, necesitan esa revisión en la card de extracción.
+  imagen de la tabla, y el Manual entero, necesitan esa revisión en T82.
   Ya hay lecturas a mano de OBE pp. 30, 31 y 33 (T57) y de la tabla de estación del Manual
   (DA-54).
 - **Páginas citadas.** Toda página que citan las pautas, las reglas, el catálogo y las

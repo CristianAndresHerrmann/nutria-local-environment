@@ -53,7 +53,10 @@ menos memoria en la VM de staging; sin un tope de tamaño fijo), embeddings loca
 `intfloat/multilingual-e5-small` (384 dimensiones) en `onnxruntime` + `tokenizers`, sin
 `sentence-transformers`, contra `pgvector` en la base separada `nutria_rag`. La ingesta
 escribe con el rol dueño (`RAG_INGEST_DATABASE_URL`) y el servicio en marcha lee con un rol
-de solo lectura (`RAG_DATABASE_URL`). La recuperación arma la consulta solo con datos estructurados
+de solo lectura (`RAG_DATABASE_URL`). El esquema de `nutria_rag` es SQL versionado en
+`app/rag/sql/` (un archivo nuevo por cambio, nunca editar uno aplicado), y se aplica con
+`npm run rag:esquema`; las pruebas contra la base llevan el marcador `integracion` y se
+corren con `npm run test:ia:integracion`. La recuperación arma la consulta solo con datos estructurados
 (patologías, `goal_category`, tipos de comida), nunca con texto libre del paciente. La
 recuperación usa `PGVectorStore` de `langchain-postgres` sobre la tabla propia
 `fragmento`; la llamada al modelo de lenguaje y las plantillas no usan LangChain. Las citas

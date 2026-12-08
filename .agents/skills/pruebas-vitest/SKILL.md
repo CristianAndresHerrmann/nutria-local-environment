@@ -70,7 +70,9 @@ Los archivos de test son CommonJS como el resto del repo y usan `describe`/`it`/
 ## Integración contra Postgres
 
 Implementada con `vitest.integration.config.js` y `scripts/run-integration-tests.js`.
-El comando raíz levanta solo Postgres y ejecuta la suite en Docker con `--build`.
+El comando raíz levanta solo Postgres, deja al día los roles y las bases
+(`db:bases`) y ejecuta la suite en Docker con `--build`, con el rol del backend (sin
+superusuario, DA-57).
 Deriva `nutria_test` desde `DATABASE_URL`, o usa `TEST_DATABASE_URL` explícita solo
 si apunta a `nutria_test` y schema `public`. La validación ocurre antes del reset;
 la limpieza comprueba también el destino real de la conexión.

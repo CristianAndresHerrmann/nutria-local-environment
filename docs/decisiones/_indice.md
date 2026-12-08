@@ -17,6 +17,7 @@ El resumen con numeración DA para los informes de avance está en
 | [Docker Compose en el backend, referenciando los repos hermanos](compose-en-backend-con-repos-hermanos.md) | T3 |
 | [Imagen `pgvector/pgvector:pg16` desde el inicio](imagen-pgvector-desde-el-inicio.md) — *modificada* | T3 |
 | [Versiones fijadas de Node y Python](versiones-de-node-y-python.md) | T12 |
+| [Rol propio del backend en Postgres, sin superusuario](rol-propio-del-backend-en-postgres.md) | T47 |
 
 ## Datos
 

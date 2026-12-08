@@ -58,7 +58,12 @@ cp nutria-ia/.env.example nutria-ia/.env
 ```
 
 En `nutria-backend/.env` completar `POSTGRES_USER`, `POSTGRES_PASSWORD`,
-`POSTGRES_DB` y `JWT_SECRET` con valores cualquiera para uso local. Los `.env` del
+`POSTGRES_DB`, `BACKEND_DB_USER` (por ejemplo `nutria_app`), `BACKEND_DB_PASSWORD`,
+`RAG_DB_PASSWORD`, `RAG_DB_LECTURA_PASSWORD` y `JWT_SECRET` con valores cualquiera
+para uso local. Las contraseñas de la base van solo con letras, dígitos, `-` y `_`.
+`POSTGRES_USER` es el administrador de Postgres: el backend usa su propio rol, y el
+corpus del RAG tiene su base y sus roles (README de `nutria-backend`, sección "Bases
+y roles de Postgres"). Los `.env` del
 frontend y de IA sirven tal cual vienen.
 
 **3. Registrar los dominios locales** en el archivo `hosts`, una sola vez por
@@ -79,8 +84,9 @@ administrador); en Linux/macOS, `/etc/hosts`:
 npm run up
 ```
 
-La primera vez construye las imágenes (tarda unos minutos). Las migraciones se
-aplican solas al arrancar el backend.
+La primera vez construye las imágenes (tarda unos minutos). Antes de levantar, crea
+o deja al día los roles y las bases (`db:bases`) y el esquema de la base del corpus
+(`rag:esquema`). Las migraciones se aplican solas al arrancar el backend.
 
 **5. Cargar los datos de prueba:**
 
@@ -133,7 +139,7 @@ Docker": corre con el Node del host porque solo invoca `git`.
 
 | Comando | Qué hace |
 |---|---|
-| `npm run up` | Levanta todo el stack (`proxy`, `frontend`, `backend`, `ia`, `postgres`, `pgadmin`) rebuildeando imágenes. El frontend queda con hot reload, también al reiniciarlo desde Docker Desktop. |
+| `npm run up` | Corre `rag:esquema` (roles, bases y esquema del corpus) y levanta todo el stack (`proxy`, `frontend`, `backend`, `ia`, `postgres`, `pgadmin`) rebuildeando imágenes. El frontend queda con hot reload, también al reiniciarlo desde Docker Desktop. |
 | `npm run dev` | Levanta el stack en primer plano y agrega Compose Watch para reiniciar el backend al editar `src` y reconstruir imágenes al cambiar dependencias. El hot reload del frontend funciona también sin este comando. Ctrl+C detiene el stack. |
 | `npm run down` | Baja el stack. Los datos de Postgres quedan en el volumen. |
 | `npm run ps` | Estado de los contenedores. |
@@ -147,7 +153,8 @@ Docker": corre con el Node del host porque solo invoca `git`.
 | `npm run test:backend` | Vitest del backend. |
 | `npm run test:backend:integration` | Integración del backend contra Postgres real. Levanta `postgres`, recrea solo `nutria_test` con las migraciones y corre los tests en serie, con fixtures ficticias. |
 | `npm run test:backend:coverage` | Ídem + cobertura: tabla en terminal y reporte en `nutria-backend/coverage/index.html` (y `lcov.info`). |
-| `npm run test:ia` | `pytest` del servicio de IA, en el servicio `ia-test` del compose (etapa `test` del Dockerfile de `nutria-ia`, con `requirements-dev.txt`). |
+| `npm run test:ia` | `pytest` del servicio de IA, en el servicio `ia-test` del compose (etapa `test` del Dockerfile de `nutria-ia`, con `requirements-dev.txt`). Sin las pruebas de `integracion`. |
+| `npm run test:ia:integracion` | Pruebas de `nutria-ia` contra el Postgres del compose: roles y esquema de la base del corpus. Antes corre `rag:esquema`. |
 | `npm run test:frontend` | Vitest del frontend. |
 
 La integración usa las credenciales y el servidor de `DATABASE_URL`, cambiando la
@@ -183,6 +190,7 @@ ambos repos deben incorporar la actualización coordinada antes de desplegar.
 
 | Comando | Qué hace |
 |---|---|
+| `npm run rag:esquema` | Corre `db:bases` y aplica el esquema versionado de la base del corpus (`nutria-ia/app/rag/sql/`) con su rol dueño. Idempotente |
 | `npm run corpus:extraer` | Extrae con Docling las páginas del corpus a `datos-rag/<versión>/crudo/`, y deja la imagen y el borrador de cada página con OCR en `revision/`. `-- --documento MAN` extrae uno solo; `-- --forzar` rehace lo que no cambió |
 | `npm run corpus:procesar` | Limpia, aplica las correcciones del OCR, valida y escribe `datos-rag/<versión>/procesado/`. `-- --reporte` solo informa |
 
@@ -197,19 +205,21 @@ sección "Corpus del RAG".
 
 ### Base de datos
 
-Todos levantan `postgres` si no está y esperan a que responda antes de conectar.
+Todos corren antes `db:bases`, que levanta `postgres` si no está, espera a que
+responda y deja al día los roles y las bases.
 
 Con el stack levantado (`npm run up`), la base también se puede ver desde el navegador en http://db.local.nutria.com (pgAdmin, sin login; ver README de `nutria-backend/` para los virtual hosts).
 
 | Comando | Qué hace |
 |---|---|
+| `npm run db:bases` | Crea o deja al día los roles y las bases con el administrador (`nutria-backend/postgres/bases-y-roles.sql`): el rol del backend, dueño de la base operativa, y la base del corpus `nutria_rag` con sus dos roles y la extensión `vector`. Idempotente. |
 | `npm run db:migrate` | Aplica las migraciones pendientes (`prisma migrate deploy`). No crea migraciones. |
 | `npm run db:migrate:dev -- --name <verbo_entidad_cambio>` | Genera una migración nueva a partir de `schema.prisma` y la aplica. Queda en `nutria-backend/prisma/migrations/`. Ver skill `prisma-migraciones` para el nombre. |
 | `npm run db:seed` | Corre `nutria-backend/scripts/seed.js` (datos ficticios). |
 | `npm run db:create-admin` | Crea o pone al día la cuenta de administrador con `ADMIN_EMAIL` y `ADMIN_PASSWORD` del `.env` de `nutria-backend/`. Idempotente. |
 | `npm run db:reset` | **Destructivo.** Borra la base local, aplica todas las migraciones desde cero y corre el seed. Es la "verificación desde cero" del skill `prisma-migraciones`. |
 | `npm run db:studio` | Prisma Studio en http://localhost:5555 (Ctrl+C para cerrarlo). |
-| `npm run db:shell` | `psql` conectado a la base del stack. |
+| `npm run db:shell` | `psql` conectado a la base del stack, con el administrador. |
 
 ### Reconstruir la base
 
@@ -226,6 +236,10 @@ Con el stack levantado (`npm run up`), la base también se puede ver desde el na
   privados. Las demás cuentas (las del panel de administración y la del administrador)
   no se tocan. `db:reset` sí las borra: después de un reset hay que volver a correr
   `npm run db:create-admin`.
+- **La base del corpus no se toca:** `db:reset` solo recrea el esquema de la base
+  operativa, y `nutria_rag` queda como estaba. Para regenerarla desde cero: `DROP
+  DATABASE nutria_rag;` en `npm run db:shell`, y después `npm run rag:esquema` y la
+  ingesta del corpus.
 
 ### Shell dentro de un contenedor
 

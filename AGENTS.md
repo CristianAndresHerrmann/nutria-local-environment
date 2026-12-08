@@ -63,7 +63,10 @@ referencia en ramas y commits.
   local como en staging (sin base administrada). El corpus del RAG va en una base
   separada, `nutria_rag`, en el mismo Postgres, con roles propios que usa solo el
   servicio de IA: uno dueño para la ingesta y otro de solo lectura para el servicio en
-  marcha (DA-13, DA-55). El backend no se conecta a ella.
+  marcha (DA-13, DA-55). El backend no se conecta a ella: usa un rol propio sin
+  superusuario, dueño de la base operativa (DA-57). `POSTGRES_USER` es el
+  administrador y solo lo usan el script de roles y bases (`npm run db:bases`),
+  `psql` y pgAdmin.
 - **IA generativa:** OpenAI API con GPT-6 Luna, razonamiento `low` (DA-12, ver
   `docs/decisiones/proveedor-de-ia.md`). Gemini 3.8 Flash queda como alternativa
   detrás del mismo adaptador, por configuración (`AI_PROVIDER`, `AI_MODEL`).

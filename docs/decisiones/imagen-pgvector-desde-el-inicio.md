@@ -6,6 +6,9 @@
 > en la base operativa sino en una base separada, `nutria_rag`, en el mismo Postgres y con
 > un rol propio (DA-13). La extensión se activa ahí con un script SQL idempotente, no con
 > una migración de Prisma, y el esquema lo mantiene `nutria-ia`. La imagen no cambia.
+>
+> **Actualizada por DA-57 ([rol-propio-del-backend-en-postgres.md](rol-propio-del-backend-en-postgres.md)):**
+> el backend ya no se conecta con el superusuario del contenedor, sino con un rol propio.
 
 ## Contexto
 

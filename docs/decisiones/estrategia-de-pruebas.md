@@ -169,7 +169,7 @@ Cada una entra cuando existe lo que prueba.
 |---|---|
 | Versionado de prompts (`nutria-ia`) | Un snapshot de cada prompt con su versión: si el texto cambia sin cambiar la versión, falla. Mantiene la trazabilidad de los prompts |
 | Trazas sin datos personales (`nutria-ia`) | Lo mismo que la prueba de envío al proveedor, aplicado a lo que se guarda como traza |
-| Embeddings (`nutria-ia`) | 384 dimensiones y el mismo vector para el mismo texto. Una dimensión distinta de la columna de pgvector rompe la búsqueda sin un error claro |
+| Embeddings (`nutria-ia`) | 384 dimensiones y el mismo vector para el mismo texto. Una dimensión distinta de la columna de pgvector rompe la búsqueda sin un error claro. Implementada en T48 (`tests/test_embeddings.py`, con el modelo de la imagen) |
 | Evaluaciones del modelo real (`nutria-ia`) | Un set fijo de casos ficticios contra el proveedor, corrido a mano y no en cada cambio. Mide la calidad de las propuestas y alimenta la meta del 95% |
 | Accesibilidad | Con axe dentro de Playwright, sobre las pantallas de los flujos E2E |
 | Migraciones con datos | Cuando una migración transforme datos existentes, probarla sobre una base con datos |

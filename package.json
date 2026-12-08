@@ -25,6 +25,7 @@
 
     "db:bases": "docker compose -f nutria-backend/docker-compose.yml run --rm postgres-setup",
     "rag:esquema": "npm run db:bases && docker compose -f nutria-backend/docker-compose.yml run --build --rm ia-rag python -m app.rag.esquema",
+    "rag:ingesta": "npm run rag:esquema && docker compose -f nutria-backend/docker-compose.yml run --build --rm -v ./datos-rag:/datos-rag:ro ia-rag python -m app.rag.ingesta",
 
     "db:migrate": "npm run db:bases && docker compose -f nutria-backend/docker-compose.yml run --build --rm --no-deps backend npx prisma migrate deploy",
     "db:migrate:dev": "npm run db:bases && docker compose -f nutria-backend/docker-compose.yml run --build --rm --no-deps -v ./nutria-backend/prisma:/app/prisma backend npx prisma migrate dev",

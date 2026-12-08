@@ -74,3 +74,51 @@ Ningún paso borra datos. Mientras se resuelve, se puede volver a la versión an
 La versión anterior se conecta con el administrador. Como es superusuario, puede usar la
 base aunque haya cambiado de dueño. Si hiciera falta, el respaldo del paso 1 se restaura
 con `pg_restore --clean`.
+
+## Antes del pase que trae T48: el modelo de embeddings en ARM
+
+**Pendiente.** Desde T48, la imagen de `nutria-ia` trae el modelo de embeddings
+(`intfloat/multilingual-e5-small` en ONNX Runtime). La VM es ARM. El build para
+`linux/arm64` anda (`docker buildx`, 942 MB), pero en local no se pudo correr el modelo:
+bajo la emulación QEMU de Docker Desktop, importar `onnxruntime` termina en un
+segmentation fault del emulador. Falta comprobarlo en ARM real antes del despliegue de
+T78.
+
+La prueba no toca el stack: copia la imagen a la VM y la corre en un contenedor suelto,
+sin base, sin red hacia otros servicios y sin reemplazar nada de lo que corre. Se puede
+hacer mientras staging sigue congelado.
+
+1. **Construir la imagen arm64** (en local, desde `nutria/`, con la rama de T48 o con
+   `development` después del merge). Si ya está `nutria-ia:t48-arm64`, saltear:
+   ```bash
+   docker buildx build --platform linux/arm64 --target runtime -t nutria-ia:t48-arm64 --load nutria-ia
+   ```
+2. **Lugar en la VM.** La imagen ocupa unos 940 MB:
+   ```bash
+   ssh <vm> 'df -h / && docker system df'
+   ```
+   `<vm>` es el acceso SSH personal a la VM, no la clave del CD, que solo puede correr
+   `deploy-staging.sh`.
+3. **Copiar la imagen** (en local; con gzip viaja bastante menos que 940 MB):
+   ```bash
+   docker save nutria-ia:t48-arm64 | gzip | ssh <vm> 'gunzip | docker load'
+   ```
+4. **Vectorizar un texto en la VM:**
+   ```bash
+   ssh <vm> 'docker run --rm --network none nutria-ia:t48-arm64 python -c "
+   import platform, numpy as np
+   from app.rag.embeddings import E5Embeddings, MODELO_EMBEDDINGS
+   v = E5Embeddings().embed_documents([\"Comer verduras todos los días.\"])[0]
+   print(platform.machine(), MODELO_EMBEDDINGS, len(v), round(float(np.linalg.norm(v)), 4))"'
+   ```
+   Tiene que imprimir
+   `aarch64 intfloat/multilingual-e5-small@614241f 384 1.0`, en segundos. Un
+   segmentation fault o un error de `onnxruntime` es el problema que esta prueba busca, y
+   frena T78 hasta resolverlo.
+5. **Borrar la imagen de la VM:**
+   ```bash
+   ssh <vm> 'docker image rm nutria-ia:t48-arm64'
+   ```
+
+Con el resultado anotado (en la card de T78 o acá), esta sección se puede reemplazar por
+el resultado.

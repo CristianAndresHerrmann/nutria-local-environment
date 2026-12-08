@@ -193,9 +193,10 @@ ambos repos deben incorporar la actualización coordinada antes de desplegar.
 | `npm run rag:esquema` | Corre `db:bases` y aplica el esquema versionado de la base del corpus (`nutria-ia/app/rag/sql/`) con su rol dueño. Idempotente |
 | `npm run corpus:extraer` | Extrae con Docling las páginas del corpus a `datos-rag/<versión>/crudo/`, y deja la imagen y el borrador de cada página con OCR en `revision/`. `-- --documento MAN` extrae uno solo; `-- --forzar` rehace lo que no cambió |
 | `npm run corpus:procesar` | Limpia, aplica las correcciones del OCR, valida y escribe `datos-rag/<versión>/procesado/`. `-- --reporte` solo informa |
+| `npm run rag:ingesta` | Corre `rag:esquema` y carga en `nutria_rag` el corpus procesado de la versión vigente, con `datos-rag/` en solo lectura: verifica los hashes, fragmenta, vectoriza y reemplaza la versión anterior en una transacción. `-- --version corpus-vN` ingiere otra. Una vez por versión del corpus |
 
 El procedimiento, y dónde van las correcciones, está en el README de `nutria-ia`,
-sección "Corpus del RAG".
+secciones "Corpus del RAG" e "Ingesta del corpus".
 
 ### Medición de la generación
 
@@ -238,8 +239,8 @@ Con el stack levantado (`npm run up`), la base también se puede ver desde el na
   `npm run db:create-admin`.
 - **La base del corpus no se toca:** `db:reset` solo recrea el esquema de la base
   operativa, y `nutria_rag` queda como estaba. Para regenerarla desde cero: `DROP
-  DATABASE nutria_rag;` en `npm run db:shell`, y después `npm run rag:esquema` y la
-  ingesta del corpus.
+  DATABASE nutria_rag;` en `npm run db:shell`, y después `npm run rag:ingesta`, que
+  aplica el esquema y carga el corpus.
 
 ### Shell dentro de un contenedor
 

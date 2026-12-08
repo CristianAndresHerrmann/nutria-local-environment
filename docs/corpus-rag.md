@@ -271,12 +271,15 @@ trata con fármacos, y de alimentación solo trae el plan reducido en sal (p. 19
 
 Los PDF no se versionan: `datos-rag/` está en el `.gitignore` de la raíz. Algunos tienen
 licencia NC, y el repositorio podría hacerse público. El repo guarda solo este inventario,
-con la URL y el hash de cada archivo. La ingesta (T48):
+con la URL y el hash de cada archivo.
 
-1. toma cada PDF de su ruta local en `datos-rag/`;
-2. si no está, lo baja de la URL del PDF de la tabla de origen;
-3. verifica el SHA-256 contra esta tabla, y si no coincide, no lo ingiere. Un hash distinto
-   es otra versión del documento, y se revisa antes de actualizar el inventario.
+1. La extracción (`npm run corpus:extraer`, T82) toma cada PDF de su ruta local en
+   `datos-rag/` y verifica su SHA-256 contra esta tabla. Si no coincide, no lo extrae: un
+   hash distinto es otra versión del documento, y se revisa antes de actualizar el
+   inventario. Si el PDF no está, se baja de la URL del PDF de la tabla de origen.
+2. La ingesta (`npm run rag:ingesta`, T48) no lee los PDF: lee el corpus procesado y
+   verifica el SHA-256 de cada archivo contra su manifiesto. A la VM de staging se copia
+   solo ese corpus procesado.
 
 Las fuentes 06 y 07 no se pueden bajar de IRIS de forma automática (nota b). Se bajan de la
 URL de NCBI Bookshelf de la tabla.

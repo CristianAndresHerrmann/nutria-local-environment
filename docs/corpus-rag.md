@@ -239,15 +239,33 @@ trata con fármacos, y de alimentación solo trae el plan reducido en sal (p. 19
     incorporan al corpus v2 el 07/12/2026. Ese día se volvieron a calcular sus SHA-256, y
     coinciden con los del inventario del paquete (`04_metadatos/bibliografia.json`).
   - La guía de dislipemias (31) se bajó y se incorporó el 07/12/2026.
-- **Extracción.** La de corpus-v1 (`pdftotext`, y Tesseract en el Manual) es provisoria.
-  DA-55 la reemplaza por Docling.
-- **OCR.** Ninguna página con OCR entra sin revisión a mano (DA-55, punto 9). Las páginas
-  imagen de la tabla, y el Manual entero, necesitan esa revisión en T82.
-  Ya hay lecturas a mano de OBE pp. 30, 31 y 33 (T57) y de la tabla de estación del Manual
-  (DA-54).
+- **Extracción.** La de corpus-v1 (`pdftotext`, y Tesseract en el Manual) quedó
+  reemplazada por la de Docling (DA-55), hecha en T82: el corpus procesado está en
+  `datos-rag/corpus-v2/procesado/`. Cómo se corre y qué deja cada paso: README de
+  `nutria-ia`, sección "Corpus del RAG". El manifiesto de la herramienta
+  (`nutria-ia/corpus/corpus-v2.yaml`) copia este inventario: si cambia uno, cambia el otro.
+- **OCR.** Ninguna página con OCR entra sin revisión a mano (DA-55, punto 9). En T82 se
+  revisaron las 116 páginas con OCR (las de la tabla y el Manual entero): cada una tiene su
+  archivo de corrección en `datos-rag/corpus-v2/correcciones/`, transcripto desde la imagen
+  de la página. Las lecturas a mano previas de OBE pp. 30, 31 y 33 (T57) y de la tabla de
+  estación del Manual (DA-54) coinciden con las correcciones, salvo una coma: DA-54 escribe
+  "pomelo, pera" y el original no la tiene.
+- **Control de la transcripción.** El 08/12/2026 se contrastaron contra la imagen una muestra
+  de 53 páginas corregidas y las tablas de las 73 páginas de texto sin corrección, sin
+  observaciones. La muestra incluye las páginas con OCR y con figuras de fuera del Manual,
+  la GAPA p. 103, las páginas citadas del Manual y 10 páginas del Manual al azar.
+- **Figuras con texto.** Algunas páginas de texto tienen tablas o diagramas pegados como
+  imagen, que Docling sin OCR no lee: OBE pp. 17, 18 y 36 a 41 (causas secundarias,
+  fármacos, complicaciones y las tablas de ejercicio), ALG pp. 9, 17 y 27 (puntos claves,
+  diagrama de flujo y solución de alcohol), HTA p. 15 (bebidas estándar) y la infografía de
+  los principios rectores de 05 (pp. 14 y 15). También tienen su corrección, como las de
+  OCR. La tabla 27 de la GAPA (p. 103), que Docling mezcló con sus notas, está corregida.
+- **Páginas en blanco.** CEL pp. 22, 32, 36 y 42 son dorsos en blanco: entran vacías.
 - **Páginas citadas.** Toda página que citan las pautas, las reglas, el catálogo y las
-  decisiones (58 citas distintas) cae dentro de los rangos incluidos. Con la conversión de
-  página impresa a `pagina_pdf`, eso incluye las del Manual.
+  decisiones (59 páginas distintas) cae dentro de los rangos incluidos. Con la conversión de
+  página impresa a `pagina_pdf`, eso incluye las del Manual. El manifiesto de `nutria-ia`
+  guarda un fragmento de cada una, y el corpus procesado no se escribe si una no lo
+  contiene.
 
 ## Distribución de los PDF
 

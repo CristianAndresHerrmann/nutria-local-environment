@@ -179,6 +179,16 @@ levantar servidores ni llamar al proveedor. Las copias se actualizan a propósit
 las suites no las regeneran ni ocultan una divergencia. Al cambiar el contrato,
 ambos repos deben incorporar la actualización coordinada antes de desplegar.
 
+### Corpus del RAG
+
+| Comando | Qué hace |
+|---|---|
+| `npm run corpus:extraer` | Extrae con Docling las páginas del corpus a `datos-rag/<versión>/crudo/`, y deja la imagen y el borrador de cada página con OCR en `revision/`. `-- --documento MAN` extrae uno solo; `-- --forzar` rehace lo que no cambió |
+| `npm run corpus:procesar` | Limpia, aplica las correcciones del OCR, valida y escribe `datos-rag/<versión>/procesado/`. `-- --reporte` solo informa |
+
+El procedimiento, y dónde van las correcciones, está en el README de `nutria-ia`,
+sección "Corpus del RAG".
+
 ### Medición de la generación
 
 | Comando | Qué hace |

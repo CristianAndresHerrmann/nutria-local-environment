@@ -154,7 +154,7 @@ Docker": corre con el Node del host porque solo invoca `git`.
 | `npm run test:backend:integration` | Integración del backend contra Postgres real. Levanta `postgres`, recrea solo `nutria_test` con las migraciones y corre los tests en serie, con fixtures ficticias. |
 | `npm run test:backend:coverage` | Ídem + cobertura: tabla en terminal y reporte en `nutria-backend/coverage/index.html` (y `lcov.info`). |
 | `npm run test:ia` | `pytest` del servicio de IA, en el servicio `ia-test` del compose (etapa `test` del Dockerfile de `nutria-ia`, con `requirements-dev.txt`). Sin las pruebas de `integracion`. |
-| `npm run test:ia:integracion` | Pruebas de `nutria-ia` contra el Postgres del compose: roles y esquema de la base del corpus. Antes corre `rag:esquema`. |
+| `npm run test:ia:integracion` | Pruebas de `nutria-ia` contra el Postgres del compose: roles y esquema de la base del corpus, ingesta y recuperación. Antes corre `rag:esquema`. |
 | `npm run test:frontend` | Vitest del frontend. |
 
 La integración usa las credenciales y el servidor de `DATABASE_URL`, cambiando la
@@ -194,9 +194,10 @@ ambos repos deben incorporar la actualización coordinada antes de desplegar.
 | `npm run corpus:extraer` | Extrae con Docling las páginas del corpus a `datos-rag/<versión>/crudo/`, y deja la imagen y el borrador de cada página con OCR en `revision/`. `-- --documento MAN` extrae uno solo; `-- --forzar` rehace lo que no cambió |
 | `npm run corpus:procesar` | Limpia, aplica las correcciones del OCR, valida y escribe `datos-rag/<versión>/procesado/`. `-- --reporte` solo informa |
 | `npm run rag:ingesta` | Corre `rag:esquema` y carga en `nutria_rag` el corpus procesado de la versión vigente, con `datos-rag/` en solo lectura: verifica los hashes, fragmenta, vectoriza y reemplaza la versión anterior en una transacción. `-- --version corpus-vN` ingiere otra. Una vez por versión del corpus |
+| `npm run rag:calibrar` | Corre `rag:esquema` y mide el recall de la recuperación contra las pautas de T57 con el corpus ingerido, barriendo sus parámetros. Escribe el resultado en `docs/mediciones-de-recuperacion/`. `-- --label <nombre>` cambia el nombre del archivo |
 
 El procedimiento, y dónde van las correcciones, está en el README de `nutria-ia`,
-secciones "Corpus del RAG" e "Ingesta del corpus".
+secciones "Corpus del RAG", "Ingesta del corpus" y "Calibración de la recuperación".
 
 ### Medición de la generación
 

@@ -79,6 +79,7 @@ El resumen con numeración DA para los informes de avance está en
 | [Lo que se ofrece a la IA: sin grupos amplios ni recetas con bajas, y aviso de receta fuera de su comida](restricciones-de-lo-ofrecido-a-la-ia.md) | T54 |
 | [Diseño del RAG: pautas con cita, consulta estructurada y corpus en una base separada](diseno-del-rag.md) | T45 |
 | [Composición del corpus v2: guías oficiales por alcance, con páginas y condiciones de uso](composicion-del-corpus-v2.md) | T46 |
+| [Calibración de la recuperación del RAG: parámetros, y qué mejoras no entran](calibracion-de-la-recuperacion.md) | T49 |
 
 ## Frontend
 

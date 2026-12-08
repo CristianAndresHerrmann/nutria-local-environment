@@ -1,0 +1,1898 @@
+{
+  "meta": {
+    "startedAt": "2026-12-08T22:05:05.482Z",
+    "finishedAt": "2026-12-08T22:05:16.179Z",
+    "provider": "openai",
+    "model": "gpt-6-luna",
+    "templateVersion": "plan_proposal_v10",
+    "iterations": 1,
+    "cases": [
+      {
+        "code": "C2",
+        "title": "Diabetes",
+        "goal": "Controlar glucemia",
+        "pathologies": [
+          "Diabetes"
+        ],
+        "feasibility": {
+          "cookingMethods": [
+            "oven",
+            "stovetop",
+            "microwave",
+            "no_cooking"
+          ],
+          "maxMinutes": 60
+        }
+      }
+    ],
+    "goalExperiment": null,
+    "account": "nutricionista@nutria.com",
+    "apiUrl": "http://backend:3000",
+    "prices": {
+      "gpt-6-luna": {
+        "input": 0.1,
+        "output": 0.5,
+        "source": "https://developers.openai.com/api/docs/models/gpt-6-luna"
+      }
+    },
+    "goals": {
+      "totalP95Ms": 15000,
+      "noBlockingRate": 0.95
+    },
+    "note": null,
+    "label": "t49-rag",
+    "comparedWith": null
+  },
+  "summary": {
+    "models": [
+      "gpt-6-luna"
+    ],
+    "overall": {
+      "attempts": 1,
+      "valid": 1,
+      "validRate": 1,
+      "failures": {},
+      "noBlocking": 1,
+      "noBlockingRateOfValid": 1,
+      "noBlockingRateOfAttempts": 1,
+      "noBlockingInterval": {
+        "low": 0.20654329147389294,
+        "high": 1
+      },
+      "noFindings": 1,
+      "totalMs": {
+        "n": 1,
+        "mean": 10677,
+        "p50": 10677,
+        "p95": 10677,
+        "max": 10677
+      },
+      "providerMs": {
+        "n": 1,
+        "mean": 10163,
+        "p50": 10163,
+        "p95": 10163,
+        "max": 10163
+      },
+      "overheadMs": {
+        "n": 1,
+        "mean": 514,
+        "p50": 514,
+        "p95": 514,
+        "max": 514
+      },
+      "inputTokens": {
+        "n": 1,
+        "mean": 28258,
+        "p50": 28258,
+        "p95": 28258,
+        "max": 28258
+      },
+      "outputTokens": {
+        "n": 1,
+        "mean": 1030,
+        "p50": 1030,
+        "p95": 1030,
+        "max": 1030
+      },
+      "reasoningTokens": {
+        "n": 1,
+        "mean": 183,
+        "p50": 183,
+        "p95": 183,
+        "max": 183
+      },
+      "options": {
+        "n": 1,
+        "mean": 12,
+        "p50": 12,
+        "p95": 12,
+        "max": 12
+      },
+      "textChars": {
+        "n": 1,
+        "mean": 1098,
+        "p50": 1098,
+        "p95": 1098,
+        "max": 1098
+      },
+      "recipes": {
+        "candidates": {
+          "n": 1,
+          "mean": 123,
+          "p50": 123,
+          "p95": 123,
+          "max": 123
+        },
+        "proposed": 12,
+        "own": 0,
+        "control": 0,
+        "notOffered": 0,
+        "wrongMeal": 0
+      },
+      "cost": {
+        "total": 0.0033408,
+        "perAttempt": 0.0033408
+      },
+      "findings": {},
+      "evaluation": {
+        "proposals": 1,
+        "optionKinds": {
+          "byMeal": {
+            "breakfast": {
+              "options": 3,
+              "recipe": 3,
+              "recipeWithExtras": 0,
+              "recipeIncomplete": 0,
+              "assembled": 0,
+              "assembledIncomplete": 0
+            },
+            "lunch": {
+              "options": 3,
+              "recipe": 3,
+              "recipeWithExtras": 3,
+              "recipeIncomplete": 0,
+              "assembled": 0,
+              "assembledIncomplete": 0
+            },
+            "afternoon_snack": {
+              "options": 3,
+              "recipe": 3,
+              "recipeWithExtras": 0,
+              "recipeIncomplete": 0,
+              "assembled": 0,
+              "assembledIncomplete": 0
+            },
+            "dinner": {
+              "options": 3,
+              "recipe": 3,
+              "recipeWithExtras": 3,
+              "recipeIncomplete": 0,
+              "assembled": 0,
+              "assembledIncomplete": 0
+            }
+          },
+          "total": {
+            "options": 12,
+            "recipe": 12,
+            "recipeWithExtras": 6,
+            "recipeIncomplete": 0,
+            "assembled": 0,
+            "assembledIncomplete": 0
+          }
+        },
+        "recipeRepeats": {
+          "proposalsWithRepeats": 0,
+          "repeated": 0,
+          "betweenMeals": 0,
+          "withinMeal": 0
+        },
+        "feasibility": {
+          "recipeItems": 12,
+          "equipment": 0,
+          "time": 0,
+          "unknown": 0,
+          "infeasible": 0
+        },
+        "categoryShares": {
+          "breakfast": {
+            "options": 3,
+            "categories": {
+              "carbohydrate": 3,
+              "fiber": 3,
+              "protein": 3,
+              "healthy_fat": 2,
+              "vegetable": 1,
+              "infusion": 1
+            }
+          },
+          "lunch": {
+            "options": 3,
+            "categories": {
+              "protein": 3,
+              "carbohydrate": 3,
+              "fiber": 3,
+              "vegetable": 3,
+              "healthy_fat": 3
+            }
+          },
+          "afternoon_snack": {
+            "options": 3,
+            "categories": {
+              "carbohydrate": 3,
+              "fiber": 3,
+              "protein": 3,
+              "healthy_fat": 1,
+              "vegetable": 1,
+              "complementary": 1
+            }
+          },
+          "dinner": {
+            "options": 3,
+            "categories": {
+              "protein": 3,
+              "fiber": 3,
+              "carbohydrate": 3,
+              "vegetable": 3,
+              "healthy_fat": 2
+            }
+          }
+        },
+        "guidelines": {
+          "PA-GEN-01": {
+            "level": "plan",
+            "plans": 1,
+            "main": {
+              "num": 1,
+              "den": 1,
+              "interval": {
+                "low": 0.20654329147389294,
+                "high": 1
+              }
+            }
+          },
+          "PA-GEN-02": {
+            "level": "plan",
+            "plans": 1,
+            "main": {
+              "num": 1,
+              "den": 1,
+              "interval": {
+                "low": 0.20654329147389294,
+                "high": 1
+              }
+            },
+            "indicators": {
+              "grupos": {
+                "num": 8,
+                "den": 8,
+                "interval": {
+                  "low": 0.6755843804891231,
+                  "high": 1
+                }
+              }
+            }
+          },
+          "PA-GEN-03": {
+            "level": "option",
+            "plans": 1,
+            "main": {
+              "num": 6,
+              "den": 6,
+              "interval": {
+                "low": 0.6096569663469354,
+                "high": 0.9999999999999999
+              }
+            }
+          },
+          "PA-GEN-04": {
+            "level": "plan",
+            "plans": 1,
+            "main": {
+              "num": 1,
+              "den": 1,
+              "interval": {
+                "low": 0.20654329147389294,
+                "high": 1
+              }
+            },
+            "indicators": {
+              "comidas": {
+                "num": 4,
+                "den": 4,
+                "interval": {
+                  "low": 0.5100999795960008,
+                  "high": 1
+                }
+              }
+            }
+          },
+          "PA-GEN-05": {
+            "level": "plan",
+            "plans": 1,
+            "main": {
+              "num": 1,
+              "den": 1,
+              "interval": {
+                "low": 0.20654329147389294,
+                "high": 1
+              }
+            },
+            "indicators": {
+              "descremados": {
+                "num": 3,
+                "den": 7,
+                "interval": {
+                  "low": 0.15821692226262685,
+                  "high": 0.7495457695909742
+                }
+              }
+            }
+          },
+          "PA-GEN-06": {
+            "level": "plan",
+            "plans": 1,
+            "indicators": {
+              "pescado": {
+                "num": 1,
+                "den": 1,
+                "interval": {
+                  "low": 0.20654329147389294,
+                  "high": 1
+                }
+              },
+              "huevo": {
+                "num": 1,
+                "den": 1,
+                "interval": {
+                  "low": 0.20654329147389294,
+                  "high": 1
+                }
+              }
+            }
+          },
+          "PA-GEN-07": {
+            "level": "plan",
+            "plans": 1,
+            "indicators": {
+              "legumbres": {
+                "num": 1,
+                "den": 1,
+                "interval": {
+                  "low": 0.20654329147389294,
+                  "high": 1
+                }
+              },
+              "integrales": {
+                "num": 9,
+                "den": 10,
+                "interval": {
+                  "low": 0.5958436145024278,
+                  "high": 0.9821242504842788
+                }
+              }
+            }
+          },
+          "PA-GEN-08": {
+            "level": "plan",
+            "plans": 1,
+            "main": {
+              "num": 1,
+              "den": 1,
+              "interval": {
+                "low": 0.20654329147389294,
+                "high": 1
+              }
+            }
+          },
+          "PA-GEN-09": {
+            "level": "option",
+            "plans": 1,
+            "main": {
+              "num": 6,
+              "den": 6,
+              "interval": {
+                "low": 0.6096569663469354,
+                "high": 0.9999999999999999
+              }
+            }
+          },
+          "PA-GEN-10": {
+            "level": "option",
+            "plans": 1,
+            "main": {
+              "num": 4,
+              "den": 4,
+              "interval": {
+                "low": 0.5100999795960008,
+                "high": 1
+              }
+            }
+          },
+          "PA-GEN-11": {
+            "level": "option",
+            "plans": 1,
+            "indicators": {
+              "desayuno: lácteos": {
+                "num": 3,
+                "den": 3,
+                "interval": {
+                  "low": 0.43849391955098227,
+                  "high": 1
+                }
+              },
+              "desayuno: fruta": {
+                "num": 1,
+                "den": 3,
+                "interval": {
+                  "low": 0.0614903152761605,
+                  "high": 0.7923450448735121
+                }
+              },
+              "desayuno: cereal": {
+                "num": 3,
+                "den": 3,
+                "interval": {
+                  "low": 0.43849391955098227,
+                  "high": 1
+                }
+              },
+              "almuerzo: verduras": {
+                "num": 3,
+                "den": 3,
+                "interval": {
+                  "low": 0.43849391955098227,
+                  "high": 1
+                }
+              },
+              "almuerzo: aceite": {
+                "num": 2,
+                "den": 3,
+                "interval": {
+                  "low": 0.2076549551264879,
+                  "high": 0.9385096847238394
+                }
+              },
+              "almuerzo: carne o huevo": {
+                "num": 2,
+                "den": 3,
+                "interval": {
+                  "low": 0.2076549551264879,
+                  "high": 0.9385096847238394
+                }
+              },
+              "almuerzo: fruta": {
+                "num": 3,
+                "den": 3,
+                "interval": {
+                  "low": 0.43849391955098227,
+                  "high": 1
+                }
+              },
+              "merienda: lácteos": {
+                "num": 2,
+                "den": 3,
+                "interval": {
+                  "low": 0.2076549551264879,
+                  "high": 0.9385096847238394
+                }
+              },
+              "merienda: cereal": {
+                "num": 3,
+                "den": 3,
+                "interval": {
+                  "low": 0.43849391955098227,
+                  "high": 1
+                }
+              },
+              "merienda: frutos secos": {
+                "num": 1,
+                "den": 3,
+                "interval": {
+                  "low": 0.0614903152761605,
+                  "high": 0.7923450448735121
+                }
+              },
+              "cena: verduras": {
+                "num": 3,
+                "den": 3,
+                "interval": {
+                  "low": 0.43849391955098227,
+                  "high": 1
+                }
+              },
+              "cena: cereal, legumbre o tubérculo": {
+                "num": 3,
+                "den": 3,
+                "interval": {
+                  "low": 0.43849391955098227,
+                  "high": 1
+                }
+              },
+              "cena: aceite": {
+                "num": 2,
+                "den": 3,
+                "interval": {
+                  "low": 0.2076549551264879,
+                  "high": 0.9385096847238394
+                }
+              },
+              "cena: fruta": {
+                "num": 3,
+                "den": 3,
+                "interval": {
+                  "low": 0.43849391955098227,
+                  "high": 1
+                }
+              }
+            }
+          },
+          "PA-DM2-01": {
+            "level": "option",
+            "plans": 1,
+            "main": {
+              "num": 3,
+              "den": 6,
+              "interval": {
+                "low": 0.18761280689940868,
+                "high": 0.8123871931005913
+              }
+            },
+            "indicators": {
+              "vegetal": {
+                "num": 6,
+                "den": 6,
+                "interval": {
+                  "low": 0.6096569663469354,
+                  "high": 0.9999999999999999
+                }
+              },
+              "proteína": {
+                "num": 4,
+                "den": 6,
+                "interval": {
+                  "low": 0.29998832134152864,
+                  "high": 0.9032306674407831
+                }
+              },
+              "hidrato complejo": {
+                "num": 6,
+                "den": 6,
+                "interval": {
+                  "low": 0.6096569663469354,
+                  "high": 0.9999999999999999
+                }
+              },
+              "fruta": {
+                "num": 6,
+                "den": 6,
+                "interval": {
+                  "low": 0.6096569663469354,
+                  "high": 0.9999999999999999
+                }
+              },
+              "grasa saludable": {
+                "num": 5,
+                "den": 6,
+                "interval": {
+                  "low": 0.43649056343635395,
+                  "high": 0.9699474141282697
+                }
+              }
+            }
+          },
+          "PA-DM2-02": {
+            "level": "option",
+            "plans": 1,
+            "main": {
+              "num": 12,
+              "den": 12,
+              "interval": {
+                "low": 0.7574992425007574,
+                "high": 1
+              }
+            },
+            "indicators": {
+              "desayuno": {
+                "num": 3,
+                "den": 3,
+                "interval": {
+                  "low": 0.43849391955098227,
+                  "high": 1
+                }
+              },
+              "almuerzo": {
+                "num": 3,
+                "den": 3,
+                "interval": {
+                  "low": 0.43849391955098227,
+                  "high": 1
+                }
+              },
+              "merienda": {
+                "num": 3,
+                "den": 3,
+                "interval": {
+                  "low": 0.43849391955098227,
+                  "high": 1
+                }
+              },
+              "cena": {
+                "num": 3,
+                "den": 3,
+                "interval": {
+                  "low": 0.43849391955098227,
+                  "high": 1
+                }
+              }
+            }
+          },
+          "PA-DM2-03": {
+            "level": "option",
+            "plans": 1,
+            "main": {
+              "num": 6,
+              "den": 6,
+              "interval": {
+                "low": 0.6096569663469354,
+                "high": 0.9999999999999999
+              }
+            }
+          },
+          "PA-DM2-04": {
+            "level": "plan",
+            "plans": 1,
+            "indicators": {
+              "legumbres": {
+                "num": 1,
+                "den": 1,
+                "interval": {
+                  "low": 0.20654329147389294,
+                  "high": 1
+                }
+              },
+              "integrales": {
+                "num": 9,
+                "den": 10,
+                "interval": {
+                  "low": 0.5958436145024278,
+                  "high": 0.9821242504842788
+                }
+              }
+            }
+          },
+          "PA-DM2-05": {
+            "level": "plan",
+            "plans": 1,
+            "indicators": {
+              "pescado graso": {
+                "num": 0,
+                "den": 1,
+                "interval": {
+                  "low": 0,
+                  "high": 0.7934567085261071
+                }
+              },
+              "aceite de oliva": {
+                "num": 1,
+                "den": 1,
+                "interval": {
+                  "low": 0.20654329147389294,
+                  "high": 1
+                }
+              }
+            }
+          },
+          "PA-DM2-06": {
+            "level": "option",
+            "plans": 1,
+            "main": {
+              "num": 0,
+              "den": 0,
+              "interval": null
+            }
+          }
+        }
+      },
+      "goals": {
+        "p95UnderTimeGoal": true,
+        "noBlockingAtLeastGoal": true
+      }
+    },
+    "byCase": {
+      "C2": {
+        "attempts": 1,
+        "valid": 1,
+        "validRate": 1,
+        "failures": {},
+        "noBlocking": 1,
+        "noBlockingRateOfValid": 1,
+        "noBlockingRateOfAttempts": 1,
+        "noBlockingInterval": {
+          "low": 0.20654329147389294,
+          "high": 1
+        },
+        "noFindings": 1,
+        "totalMs": {
+          "n": 1,
+          "mean": 10677,
+          "p50": 10677,
+          "p95": 10677,
+          "max": 10677
+        },
+        "providerMs": {
+          "n": 1,
+          "mean": 10163,
+          "p50": 10163,
+          "p95": 10163,
+          "max": 10163
+        },
+        "overheadMs": {
+          "n": 1,
+          "mean": 514,
+          "p50": 514,
+          "p95": 514,
+          "max": 514
+        },
+        "inputTokens": {
+          "n": 1,
+          "mean": 28258,
+          "p50": 28258,
+          "p95": 28258,
+          "max": 28258
+        },
+        "outputTokens": {
+          "n": 1,
+          "mean": 1030,
+          "p50": 1030,
+          "p95": 1030,
+          "max": 1030
+        },
+        "reasoningTokens": {
+          "n": 1,
+          "mean": 183,
+          "p50": 183,
+          "p95": 183,
+          "max": 183
+        },
+        "options": {
+          "n": 1,
+          "mean": 12,
+          "p50": 12,
+          "p95": 12,
+          "max": 12
+        },
+        "textChars": {
+          "n": 1,
+          "mean": 1098,
+          "p50": 1098,
+          "p95": 1098,
+          "max": 1098
+        },
+        "recipes": {
+          "candidates": {
+            "n": 1,
+            "mean": 123,
+            "p50": 123,
+            "p95": 123,
+            "max": 123
+          },
+          "proposed": 12,
+          "own": 0,
+          "control": 0,
+          "notOffered": 0,
+          "wrongMeal": 0
+        },
+        "cost": {
+          "total": 0.0033408,
+          "perAttempt": 0.0033408
+        },
+        "findings": {},
+        "evaluation": {
+          "proposals": 1,
+          "optionKinds": {
+            "byMeal": {
+              "breakfast": {
+                "options": 3,
+                "recipe": 3,
+                "recipeWithExtras": 0,
+                "recipeIncomplete": 0,
+                "assembled": 0,
+                "assembledIncomplete": 0
+              },
+              "lunch": {
+                "options": 3,
+                "recipe": 3,
+                "recipeWithExtras": 3,
+                "recipeIncomplete": 0,
+                "assembled": 0,
+                "assembledIncomplete": 0
+              },
+              "afternoon_snack": {
+                "options": 3,
+                "recipe": 3,
+                "recipeWithExtras": 0,
+                "recipeIncomplete": 0,
+                "assembled": 0,
+                "assembledIncomplete": 0
+              },
+              "dinner": {
+                "options": 3,
+                "recipe": 3,
+                "recipeWithExtras": 3,
+                "recipeIncomplete": 0,
+                "assembled": 0,
+                "assembledIncomplete": 0
+              }
+            },
+            "total": {
+              "options": 12,
+              "recipe": 12,
+              "recipeWithExtras": 6,
+              "recipeIncomplete": 0,
+              "assembled": 0,
+              "assembledIncomplete": 0
+            }
+          },
+          "recipeRepeats": {
+            "proposalsWithRepeats": 0,
+            "repeated": 0,
+            "betweenMeals": 0,
+            "withinMeal": 0
+          },
+          "feasibility": {
+            "recipeItems": 12,
+            "equipment": 0,
+            "time": 0,
+            "unknown": 0,
+            "infeasible": 0
+          },
+          "categoryShares": {
+            "breakfast": {
+              "options": 3,
+              "categories": {
+                "carbohydrate": 3,
+                "fiber": 3,
+                "protein": 3,
+                "healthy_fat": 2,
+                "vegetable": 1,
+                "infusion": 1
+              }
+            },
+            "lunch": {
+              "options": 3,
+              "categories": {
+                "protein": 3,
+                "carbohydrate": 3,
+                "fiber": 3,
+                "vegetable": 3,
+                "healthy_fat": 3
+              }
+            },
+            "afternoon_snack": {
+              "options": 3,
+              "categories": {
+                "carbohydrate": 3,
+                "fiber": 3,
+                "protein": 3,
+                "healthy_fat": 1,
+                "vegetable": 1,
+                "complementary": 1
+              }
+            },
+            "dinner": {
+              "options": 3,
+              "categories": {
+                "protein": 3,
+                "fiber": 3,
+                "carbohydrate": 3,
+                "vegetable": 3,
+                "healthy_fat": 2
+              }
+            }
+          },
+          "guidelines": {
+            "PA-GEN-01": {
+              "level": "plan",
+              "plans": 1,
+              "main": {
+                "num": 1,
+                "den": 1,
+                "interval": {
+                  "low": 0.20654329147389294,
+                  "high": 1
+                }
+              }
+            },
+            "PA-GEN-02": {
+              "level": "plan",
+              "plans": 1,
+              "main": {
+                "num": 1,
+                "den": 1,
+                "interval": {
+                  "low": 0.20654329147389294,
+                  "high": 1
+                }
+              },
+              "indicators": {
+                "grupos": {
+                  "num": 8,
+                  "den": 8,
+                  "interval": {
+                    "low": 0.6755843804891231,
+                    "high": 1
+                  }
+                }
+              }
+            },
+            "PA-GEN-03": {
+              "level": "option",
+              "plans": 1,
+              "main": {
+                "num": 6,
+                "den": 6,
+                "interval": {
+                  "low": 0.6096569663469354,
+                  "high": 0.9999999999999999
+                }
+              }
+            },
+            "PA-GEN-04": {
+              "level": "plan",
+              "plans": 1,
+              "main": {
+                "num": 1,
+                "den": 1,
+                "interval": {
+                  "low": 0.20654329147389294,
+                  "high": 1
+                }
+              },
+              "indicators": {
+                "comidas": {
+                  "num": 4,
+                  "den": 4,
+                  "interval": {
+                    "low": 0.5100999795960008,
+                    "high": 1
+                  }
+                }
+              }
+            },
+            "PA-GEN-05": {
+              "level": "plan",
+              "plans": 1,
+              "main": {
+                "num": 1,
+                "den": 1,
+                "interval": {
+                  "low": 0.20654329147389294,
+                  "high": 1
+                }
+              },
+              "indicators": {
+                "descremados": {
+                  "num": 3,
+                  "den": 7,
+                  "interval": {
+                    "low": 0.15821692226262685,
+                    "high": 0.7495457695909742
+                  }
+                }
+              }
+            },
+            "PA-GEN-06": {
+              "level": "plan",
+              "plans": 1,
+              "indicators": {
+                "pescado": {
+                  "num": 1,
+                  "den": 1,
+                  "interval": {
+                    "low": 0.20654329147389294,
+                    "high": 1
+                  }
+                },
+                "huevo": {
+                  "num": 1,
+                  "den": 1,
+                  "interval": {
+                    "low": 0.20654329147389294,
+                    "high": 1
+                  }
+                }
+              }
+            },
+            "PA-GEN-07": {
+              "level": "plan",
+              "plans": 1,
+              "indicators": {
+                "legumbres": {
+                  "num": 1,
+                  "den": 1,
+                  "interval": {
+                    "low": 0.20654329147389294,
+                    "high": 1
+                  }
+                },
+                "integrales": {
+                  "num": 9,
+                  "den": 10,
+                  "interval": {
+                    "low": 0.5958436145024278,
+                    "high": 0.9821242504842788
+                  }
+                }
+              }
+            },
+            "PA-GEN-08": {
+              "level": "plan",
+              "plans": 1,
+              "main": {
+                "num": 1,
+                "den": 1,
+                "interval": {
+                  "low": 0.20654329147389294,
+                  "high": 1
+                }
+              }
+            },
+            "PA-GEN-09": {
+              "level": "option",
+              "plans": 1,
+              "main": {
+                "num": 6,
+                "den": 6,
+                "interval": {
+                  "low": 0.6096569663469354,
+                  "high": 0.9999999999999999
+                }
+              }
+            },
+            "PA-GEN-10": {
+              "level": "option",
+              "plans": 1,
+              "main": {
+                "num": 4,
+                "den": 4,
+                "interval": {
+                  "low": 0.5100999795960008,
+                  "high": 1
+                }
+              }
+            },
+            "PA-GEN-11": {
+              "level": "option",
+              "plans": 1,
+              "indicators": {
+                "desayuno: lácteos": {
+                  "num": 3,
+                  "den": 3,
+                  "interval": {
+                    "low": 0.43849391955098227,
+                    "high": 1
+                  }
+                },
+                "desayuno: fruta": {
+                  "num": 1,
+                  "den": 3,
+                  "interval": {
+                    "low": 0.0614903152761605,
+                    "high": 0.7923450448735121
+                  }
+                },
+                "desayuno: cereal": {
+                  "num": 3,
+                  "den": 3,
+                  "interval": {
+                    "low": 0.43849391955098227,
+                    "high": 1
+                  }
+                },
+                "almuerzo: verduras": {
+                  "num": 3,
+                  "den": 3,
+                  "interval": {
+                    "low": 0.43849391955098227,
+                    "high": 1
+                  }
+                },
+                "almuerzo: aceite": {
+                  "num": 2,
+                  "den": 3,
+                  "interval": {
+                    "low": 0.2076549551264879,
+                    "high": 0.9385096847238394
+                  }
+                },
+                "almuerzo: carne o huevo": {
+                  "num": 2,
+                  "den": 3,
+                  "interval": {
+                    "low": 0.2076549551264879,
+                    "high": 0.9385096847238394
+                  }
+                },
+                "almuerzo: fruta": {
+                  "num": 3,
+                  "den": 3,
+                  "interval": {
+                    "low": 0.43849391955098227,
+                    "high": 1
+                  }
+                },
+                "merienda: lácteos": {
+                  "num": 2,
+                  "den": 3,
+                  "interval": {
+                    "low": 0.2076549551264879,
+                    "high": 0.9385096847238394
+                  }
+                },
+                "merienda: cereal": {
+                  "num": 3,
+                  "den": 3,
+                  "interval": {
+                    "low": 0.43849391955098227,
+                    "high": 1
+                  }
+                },
+                "merienda: frutos secos": {
+                  "num": 1,
+                  "den": 3,
+                  "interval": {
+                    "low": 0.0614903152761605,
+                    "high": 0.7923450448735121
+                  }
+                },
+                "cena: verduras": {
+                  "num": 3,
+                  "den": 3,
+                  "interval": {
+                    "low": 0.43849391955098227,
+                    "high": 1
+                  }
+                },
+                "cena: cereal, legumbre o tubérculo": {
+                  "num": 3,
+                  "den": 3,
+                  "interval": {
+                    "low": 0.43849391955098227,
+                    "high": 1
+                  }
+                },
+                "cena: aceite": {
+                  "num": 2,
+                  "den": 3,
+                  "interval": {
+                    "low": 0.2076549551264879,
+                    "high": 0.9385096847238394
+                  }
+                },
+                "cena: fruta": {
+                  "num": 3,
+                  "den": 3,
+                  "interval": {
+                    "low": 0.43849391955098227,
+                    "high": 1
+                  }
+                }
+              }
+            },
+            "PA-DM2-01": {
+              "level": "option",
+              "plans": 1,
+              "main": {
+                "num": 3,
+                "den": 6,
+                "interval": {
+                  "low": 0.18761280689940868,
+                  "high": 0.8123871931005913
+                }
+              },
+              "indicators": {
+                "vegetal": {
+                  "num": 6,
+                  "den": 6,
+                  "interval": {
+                    "low": 0.6096569663469354,
+                    "high": 0.9999999999999999
+                  }
+                },
+                "proteína": {
+                  "num": 4,
+                  "den": 6,
+                  "interval": {
+                    "low": 0.29998832134152864,
+                    "high": 0.9032306674407831
+                  }
+                },
+                "hidrato complejo": {
+                  "num": 6,
+                  "den": 6,
+                  "interval": {
+                    "low": 0.6096569663469354,
+                    "high": 0.9999999999999999
+                  }
+                },
+                "fruta": {
+                  "num": 6,
+                  "den": 6,
+                  "interval": {
+                    "low": 0.6096569663469354,
+                    "high": 0.9999999999999999
+                  }
+                },
+                "grasa saludable": {
+                  "num": 5,
+                  "den": 6,
+                  "interval": {
+                    "low": 0.43649056343635395,
+                    "high": 0.9699474141282697
+                  }
+                }
+              }
+            },
+            "PA-DM2-02": {
+              "level": "option",
+              "plans": 1,
+              "main": {
+                "num": 12,
+                "den": 12,
+                "interval": {
+                  "low": 0.7574992425007574,
+                  "high": 1
+                }
+              },
+              "indicators": {
+                "desayuno": {
+                  "num": 3,
+                  "den": 3,
+                  "interval": {
+                    "low": 0.43849391955098227,
+                    "high": 1
+                  }
+                },
+                "almuerzo": {
+                  "num": 3,
+                  "den": 3,
+                  "interval": {
+                    "low": 0.43849391955098227,
+                    "high": 1
+                  }
+                },
+                "merienda": {
+                  "num": 3,
+                  "den": 3,
+                  "interval": {
+                    "low": 0.43849391955098227,
+                    "high": 1
+                  }
+                },
+                "cena": {
+                  "num": 3,
+                  "den": 3,
+                  "interval": {
+                    "low": 0.43849391955098227,
+                    "high": 1
+                  }
+                }
+              }
+            },
+            "PA-DM2-03": {
+              "level": "option",
+              "plans": 1,
+              "main": {
+                "num": 6,
+                "den": 6,
+                "interval": {
+                  "low": 0.6096569663469354,
+                  "high": 0.9999999999999999
+                }
+              }
+            },
+            "PA-DM2-04": {
+              "level": "plan",
+              "plans": 1,
+              "indicators": {
+                "legumbres": {
+                  "num": 1,
+                  "den": 1,
+                  "interval": {
+                    "low": 0.20654329147389294,
+                    "high": 1
+                  }
+                },
+                "integrales": {
+                  "num": 9,
+                  "den": 10,
+                  "interval": {
+                    "low": 0.5958436145024278,
+                    "high": 0.9821242504842788
+                  }
+                }
+              }
+            },
+            "PA-DM2-05": {
+              "level": "plan",
+              "plans": 1,
+              "indicators": {
+                "pescado graso": {
+                  "num": 0,
+                  "den": 1,
+                  "interval": {
+                    "low": 0,
+                    "high": 0.7934567085261071
+                  }
+                },
+                "aceite de oliva": {
+                  "num": 1,
+                  "den": 1,
+                  "interval": {
+                    "low": 0.20654329147389294,
+                    "high": 1
+                  }
+                }
+              }
+            },
+            "PA-DM2-06": {
+              "level": "option",
+              "plans": 1,
+              "main": {
+                "num": 0,
+                "den": 0,
+                "interval": null
+              }
+            }
+          }
+        },
+        "goals": {
+          "p95UnderTimeGoal": true,
+          "noBlockingAtLeastGoal": true
+        }
+      }
+    }
+  },
+  "generations": [
+    {
+      "caseCode": "C2",
+      "iteration": 1,
+      "status": 201,
+      "totalMs": 10677,
+      "planId": "4ee0ea63-37c8-4dc1-a980-fb7f45d7b37e",
+      "options": 12,
+      "textChars": 1098,
+      "validationResult": "no_findings",
+      "blocking": 0,
+      "warnings": 0,
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "templateVersion": "plan_proposal_v10",
+      "providerMs": 10163,
+      "overheadMs": 514,
+      "inputTokens": 28258,
+      "outputTokens": 1030,
+      "reasoningTokens": 183,
+      "cost": 0.0033408,
+      "findings": [],
+      "proposal": [
+        {
+          "mealType": "breakfast",
+          "options": [
+            [
+              "Receta: Avena cocida con leche y pera"
+            ],
+            [
+              "Receta: Omelette de espinaca y queso con pan integral"
+            ],
+            [
+              "Receta: Mate cocido con leche y pan integral con ricota"
+            ]
+          ]
+        },
+        {
+          "mealType": "lunch",
+          "options": [
+            [
+              "Receta: Merluza a la plancha con arroz integral y brócoli",
+              "Frutas frescas (grupo)"
+            ],
+            [
+              "Receta: Ensalada tibia de quinoa, garbanzos y calabaza asada",
+              "Frutas frescas (grupo)"
+            ],
+            [
+              "Receta: Ensalada de pollo, arroz integral y palta",
+              "Frutas frescas (grupo)"
+            ]
+          ]
+        },
+        {
+          "mealType": "afternoon_snack",
+          "options": [
+            [
+              "Receta: Avena sin TACC remojada con bebida de soja y manzana"
+            ],
+            [
+              "Receta: Pan integral con queso untable y tomate"
+            ],
+            [
+              "Receta: Yogur descremado con copos de maíz y mango"
+            ]
+          ]
+        },
+        {
+          "mealType": "dinner",
+          "options": [
+            [
+              "Receta: Pollo al limón con arroz integral y chauchas",
+              "Frutas frescas (grupo)"
+            ],
+            [
+              "Receta: Ensalada de lentejas, choclo y morrón",
+              "Frutas frescas (grupo)"
+            ],
+            [
+              "Receta: Frittata de brócoli y queso con batata",
+              "Frutas frescas (grupo)"
+            ]
+          ]
+        }
+      ],
+      "recipeAudit": {
+        "candidates": 123,
+        "proposed": [
+          {
+            "mealType": "breakfast",
+            "name": "Avena cocida con leche y pera",
+            "own": false,
+            "control": false,
+            "offered": true,
+            "mealMatches": true
+          },
+          {
+            "mealType": "breakfast",
+            "name": "Omelette de espinaca y queso con pan integral",
+            "own": false,
+            "control": false,
+            "offered": true,
+            "mealMatches": true
+          },
+          {
+            "mealType": "breakfast",
+            "name": "Mate cocido con leche y pan integral con ricota",
+            "own": false,
+            "control": false,
+            "offered": true,
+            "mealMatches": true
+          },
+          {
+            "mealType": "lunch",
+            "name": "Merluza a la plancha con arroz integral y brócoli",
+            "own": false,
+            "control": false,
+            "offered": true,
+            "mealMatches": true
+          },
+          {
+            "mealType": "lunch",
+            "name": "Ensalada tibia de quinoa, garbanzos y calabaza asada",
+            "own": false,
+            "control": false,
+            "offered": true,
+            "mealMatches": true
+          },
+          {
+            "mealType": "lunch",
+            "name": "Ensalada de pollo, arroz integral y palta",
+            "own": false,
+            "control": false,
+            "offered": true,
+            "mealMatches": true
+          },
+          {
+            "mealType": "afternoon_snack",
+            "name": "Avena sin TACC remojada con bebida de soja y manzana",
+            "own": false,
+            "control": false,
+            "offered": true,
+            "mealMatches": true
+          },
+          {
+            "mealType": "afternoon_snack",
+            "name": "Pan integral con queso untable y tomate",
+            "own": false,
+            "control": false,
+            "offered": true,
+            "mealMatches": true
+          },
+          {
+            "mealType": "afternoon_snack",
+            "name": "Yogur descremado con copos de maíz y mango",
+            "own": false,
+            "control": false,
+            "offered": true,
+            "mealMatches": true
+          },
+          {
+            "mealType": "dinner",
+            "name": "Pollo al limón con arroz integral y chauchas",
+            "own": false,
+            "control": false,
+            "offered": true,
+            "mealMatches": true
+          },
+          {
+            "mealType": "dinner",
+            "name": "Ensalada de lentejas, choclo y morrón",
+            "own": false,
+            "control": false,
+            "offered": true,
+            "mealMatches": true
+          },
+          {
+            "mealType": "dinner",
+            "name": "Frittata de brócoli y queso con batata",
+            "own": false,
+            "control": false,
+            "offered": true,
+            "mealMatches": true
+          }
+        ]
+      },
+      "evaluation": {
+        "optionKinds": {
+          "breakfast": {
+            "options": 3,
+            "recipe": 3,
+            "recipeWithExtras": 0,
+            "recipeIncomplete": 0,
+            "assembled": 0,
+            "assembledIncomplete": 0
+          },
+          "lunch": {
+            "options": 3,
+            "recipe": 3,
+            "recipeWithExtras": 3,
+            "recipeIncomplete": 0,
+            "assembled": 0,
+            "assembledIncomplete": 0
+          },
+          "afternoon_snack": {
+            "options": 3,
+            "recipe": 3,
+            "recipeWithExtras": 0,
+            "recipeIncomplete": 0,
+            "assembled": 0,
+            "assembledIncomplete": 0
+          },
+          "dinner": {
+            "options": 3,
+            "recipe": 3,
+            "recipeWithExtras": 3,
+            "recipeIncomplete": 0,
+            "assembled": 0,
+            "assembledIncomplete": 0
+          }
+        },
+        "recipeRepeats": {
+          "distinct": 12,
+          "repeated": 0,
+          "betweenMeals": 0,
+          "withinMeal": 0,
+          "recipes": []
+        },
+        "feasibility": {
+          "recipeItems": 12,
+          "equipment": 0,
+          "time": 0,
+          "unknown": 0,
+          "infeasible": 0,
+          "details": []
+        },
+        "categoryShares": {
+          "breakfast": {
+            "options": 3,
+            "categories": {
+              "carbohydrate": 3,
+              "fiber": 3,
+              "protein": 3,
+              "healthy_fat": 2,
+              "vegetable": 1,
+              "infusion": 1
+            }
+          },
+          "lunch": {
+            "options": 3,
+            "categories": {
+              "protein": 3,
+              "carbohydrate": 3,
+              "fiber": 3,
+              "vegetable": 3,
+              "healthy_fat": 3
+            }
+          },
+          "afternoon_snack": {
+            "options": 3,
+            "categories": {
+              "carbohydrate": 3,
+              "fiber": 3,
+              "protein": 3,
+              "healthy_fat": 1,
+              "vegetable": 1,
+              "complementary": 1
+            }
+          },
+          "dinner": {
+            "options": 3,
+            "categories": {
+              "protein": 3,
+              "fiber": 3,
+              "carbohydrate": 3,
+              "vegetable": 3,
+              "healthy_fat": 2
+            }
+          }
+        },
+        "guidelines": {
+          "PA-GEN-01": {
+            "level": "plan",
+            "main": {
+              "num": 1,
+              "den": 1
+            }
+          },
+          "PA-GEN-02": {
+            "level": "plan",
+            "main": {
+              "num": 1,
+              "den": 1
+            },
+            "indicators": {
+              "grupos": {
+                "num": 8,
+                "den": 8
+              }
+            }
+          },
+          "PA-GEN-03": {
+            "level": "option",
+            "main": {
+              "num": 6,
+              "den": 6
+            }
+          },
+          "PA-GEN-04": {
+            "level": "plan",
+            "main": {
+              "num": 1,
+              "den": 1
+            },
+            "indicators": {
+              "comidas": {
+                "num": 4,
+                "den": 4
+              }
+            }
+          },
+          "PA-GEN-05": {
+            "level": "plan",
+            "main": {
+              "num": 1,
+              "den": 1
+            },
+            "indicators": {
+              "descremados": {
+                "num": 3,
+                "den": 7
+              }
+            }
+          },
+          "PA-GEN-06": {
+            "level": "plan",
+            "indicators": {
+              "pescado": {
+                "num": 1,
+                "den": 1
+              },
+              "huevo": {
+                "num": 1,
+                "den": 1
+              }
+            }
+          },
+          "PA-GEN-07": {
+            "level": "plan",
+            "indicators": {
+              "legumbres": {
+                "num": 1,
+                "den": 1
+              },
+              "integrales": {
+                "num": 9,
+                "den": 10
+              }
+            }
+          },
+          "PA-GEN-08": {
+            "level": "plan",
+            "main": {
+              "num": 1,
+              "den": 1
+            }
+          },
+          "PA-GEN-09": {
+            "level": "option",
+            "main": {
+              "num": 6,
+              "den": 6
+            }
+          },
+          "PA-GEN-10": {
+            "level": "option",
+            "main": {
+              "num": 4,
+              "den": 4
+            }
+          },
+          "PA-GEN-11": {
+            "level": "option",
+            "indicators": {
+              "desayuno: lácteos": {
+                "num": 3,
+                "den": 3
+              },
+              "desayuno: fruta": {
+                "num": 1,
+                "den": 3
+              },
+              "desayuno: cereal": {
+                "num": 3,
+                "den": 3
+              },
+              "almuerzo: verduras": {
+                "num": 3,
+                "den": 3
+              },
+              "almuerzo: aceite": {
+                "num": 2,
+                "den": 3
+              },
+              "almuerzo: carne o huevo": {
+                "num": 2,
+                "den": 3
+              },
+              "almuerzo: fruta": {
+                "num": 3,
+                "den": 3
+              },
+              "merienda: lácteos": {
+                "num": 2,
+                "den": 3
+              },
+              "merienda: cereal": {
+                "num": 3,
+                "den": 3
+              },
+              "merienda: frutos secos": {
+                "num": 1,
+                "den": 3
+              },
+              "cena: verduras": {
+                "num": 3,
+                "den": 3
+              },
+              "cena: cereal, legumbre o tubérculo": {
+                "num": 3,
+                "den": 3
+              },
+              "cena: aceite": {
+                "num": 2,
+                "den": 3
+              },
+              "cena: fruta": {
+                "num": 3,
+                "den": 3
+              }
+            }
+          },
+          "PA-DM2-01": {
+            "level": "option",
+            "main": {
+              "num": 3,
+              "den": 6
+            },
+            "indicators": {
+              "vegetal": {
+                "num": 6,
+                "den": 6
+              },
+              "proteína": {
+                "num": 4,
+                "den": 6
+              },
+              "hidrato complejo": {
+                "num": 6,
+                "den": 6
+              },
+              "fruta": {
+                "num": 6,
+                "den": 6
+              },
+              "grasa saludable": {
+                "num": 5,
+                "den": 6
+              }
+            }
+          },
+          "PA-DM2-02": {
+            "level": "option",
+            "main": {
+              "num": 12,
+              "den": 12
+            },
+            "indicators": {
+              "desayuno": {
+                "num": 3,
+                "den": 3
+              },
+              "almuerzo": {
+                "num": 3,
+                "den": 3
+              },
+              "merienda": {
+                "num": 3,
+                "den": 3
+              },
+              "cena": {
+                "num": 3,
+                "den": 3
+              }
+            }
+          },
+          "PA-DM2-03": {
+            "level": "option",
+            "main": {
+              "num": 6,
+              "den": 6
+            }
+          },
+          "PA-DM2-04": {
+            "level": "plan",
+            "indicators": {
+              "legumbres": {
+                "num": 1,
+                "den": 1
+              },
+              "integrales": {
+                "num": 9,
+                "den": 10
+              }
+            }
+          },
+          "PA-DM2-05": {
+            "level": "plan",
+            "indicators": {
+              "pescado graso": {
+                "num": 0,
+                "den": 1
+              },
+              "aceite de oliva": {
+                "num": 1,
+                "den": 1
+              }
+            }
+          },
+          "PA-DM2-06": {
+            "level": "option",
+            "main": {
+              "num": 0,
+              "den": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

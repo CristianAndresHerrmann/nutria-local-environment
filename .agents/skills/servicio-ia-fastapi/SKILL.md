@@ -63,7 +63,10 @@ corren con `npm run test:ia:integracion`. La ingesta (`app/rag/ingesta.py`) se c
 recuperación usa `PGVectorStore` de `langchain-postgres` sobre la tabla propia
 `fragmento`; la llamada al modelo de lenguaje y las plantillas no usan LangChain. Las citas
 nombran un fragmento enviado y los números de sus oraciones (la IA no copia texto), y se
-validan contra los fragmentos enviados. Diseño completo en
-`docs/decisiones/diseno-del-rag.md` (DA-55). En staging el
+validan contra los fragmentos enviados. La recuperación vive en `app/services/recuperacion/`
+(consultas y tabla de alcances, almacén, recuperador con sus `Parametros`); si falla, la
+generación sigue sin bibliografía (`retrieval.status` `unavailable`). Un cambio de consultas,
+parámetros o fragmentado se mide con `npm run rag:calibrar` antes de adoptarlo. Diseño
+completo en `docs/decisiones/diseno-del-rag.md` (DA-55). En staging el
 servicio no tiene ruta pública: solo lo alcanza el backend por la red interna de
 Docker (`docker-compose.staging.yml` de `nutria-backend`) — nunca expuesto público.

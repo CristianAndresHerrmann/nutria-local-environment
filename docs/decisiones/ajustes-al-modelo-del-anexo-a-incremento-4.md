@@ -1,7 +1,7 @@
 # Ajustes al modelo de datos del Anexo A — Incremento 4
 
 **Fecha:** 09/12/2026
-**Tarea relacionada:** T63
+**Tarea relacionada:** T63, T72
 
 ## Contexto
 
@@ -80,11 +80,41 @@ no se modifica. `replaceDraft`, `replaceFindings` y `approve` filtran por
 La tabla del Incremento 3 citaba RF-42, RF-48 y RF-49 para estas fechas. El requerimiento
 que pide registrarlas es RF-53.
 
+### Modificaciones del profesional (T72)
+
+La migración `agrega_modificaciones_del_profesional` incorpora
+`GENERACION_IA.modificaciones_profesional` con las reglas de DA-62
+(`modificaciones-del-profesional.md`), con dos ajustes:
+
+- **Tabla propia del plan, no un atributo de GENERACION_IA.** Un plan copiado de otro
+  (RF-42) no tiene generación, y su aprobación también se registra, contra el plan de
+  origen. `plan_modification` tiene una fila por plan aprobado (`UNIQUE plan_id`) y la
+  generación es opcional (`ai_generation_id`). Las dos FK son `CASCADE`, como las citas:
+  borrar un paciente borra sus planes y sus registros.
+- **La propuesta resuelta, en GENERACION_IA.** `ai_generation.proposal` (jsonb) guarda la
+  propuesta tal como se creó el borrador, que es la línea base de la comparación. El
+  Anexo A no la prevé, porque suponía que la respuesta guardada alcanzaba para comparar.
+  La respuesta cruda trae los códigos cortos del contexto, que no se pueden volver a
+  resolver. Es traza: el plan sigue en sus tablas relacionales.
+
+| Constraint | Regla |
+|---|---|
+| `ai_generation_proposal_chk` | La propuesta solo en una generación exitosa. |
+| `plan_modification_baseline_chk` | `ai_generation_id` presente si y solo si la línea base es la propuesta de la generación. |
+| `plan_modification_counts_chk` | Conteos y detalle presentes si y solo si hay línea base; no negativos; conservados + quitados + reemplazados = ítems de la línea base. |
+
+Que el plan esté aprobado, y que la generación sea la del mismo plan, lo controlan el
+servicio y el repositorio: el registro se escribe solo dentro de `approve`.
+
+| Anexo A | Columna | Modelo en Prisma |
+|---|---|---|
+| GENERACION_IA.modificaciones_profesional | tabla `plan_modification`: `baseline`, conteos de ítems, `edited_text_fields`, `removed_citation_count`, `findings` y `summary` | `PlanModification` (relación `Plan.modification`, `AiGeneration.modifications`) |
+| — | `ai_generation.proposal` | `AiGeneration.proposal` |
+
 ### Lo que sigue diferido
 
 | Atributo | Destino |
 |---|---|
-| GENERACION_IA.modificaciones_profesional | T72: el registro de las modificaciones previas a la aprobación (RF-41), en la transacción de la aprobación. |
 | PLAN.validado_en, PLAN.consulta_id, PLAN.nota_interna | Sin cambios respecto del Incremento 3. |
 
 ## Consecuencias
@@ -94,3 +124,6 @@ que pide registrarlas es RF-53.
   `UNIQUE` y la FK compuesta tienen pruebas de integración contra Postgres en
   `plan.repository.int.test.js`, incluido el borrado en cascada de un paciente con planes
   vinculados.
+- Los `CHECK` de T72 y el `UNIQUE` del registro también tienen pruebas de integración en
+  `plan.repository.int.test.js`. Una aprobación que no puede escribir su registro no deja
+  el plan aprobado.

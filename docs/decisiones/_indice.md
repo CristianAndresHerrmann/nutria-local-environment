@@ -84,6 +84,7 @@ El resumen con numeración DA para los informes de avance está en
 | [Evaluación del RAG: queda activo, con la plantilla v11](evaluacion-del-rag.md) | T51 |
 | [Catálogo alineado con las pautas y candidatas ordenadas según el paciente](catalogo-alineado-con-las-pautas.md) | T51 |
 | [Aprobación, inmutabilidad y versionado del plan](aprobacion-y-versionado-del-plan.md) | T63 |
+| [Modificaciones del profesional antes de aprobar: diferencia contra la propuesta guardada](modificaciones-del-profesional.md) | T72 |
 
 ## Frontend
 

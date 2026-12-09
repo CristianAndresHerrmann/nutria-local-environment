@@ -22,30 +22,29 @@ La medida es el recall contra la matriz de T57 (`docs/pautas-de-adecuacion.md`):
   las guías generales.
 
 Lo mide `npm run rag:calibrar` (`nutria-ia/app/rag/calibracion.py`) con el corpus-v2
-ingerido (1.597 fragmentos) y el recuperador real. Barre 330 combinaciones de k (2 a 4),
-reparto entre la guía propia y las generales, umbral (0 y de 0,86 a 0,90), `lambda_mult`
-(0,3 a 1) y búsqueda híbrida. Las variantes de fragmentado y de contexto se miden con el
-mismo recuperador sobre un almacén en memoria, que con el corpus ingerido da el mismo
-resultado que la base. Los resultados quedan en `docs/mediciones-de-recuperacion/`.
+ingerido y el recuperador real. Barre 330 combinaciones de k (2 a 4), reparto entre la guía
+propia y las generales, umbral (0 y de 0,86 a 0,90), `lambda_mult` (0,3 a 1) y búsqueda
+híbrida. Las variantes de fragmentado y de contexto se miden con el mismo recuperador sobre
+un almacén en memoria, que con el corpus ingerido da el mismo resultado que la base. Los
+resultados quedan en `docs/mediciones-de-recuperacion/`.
 
 ## Alternativas consideradas
 
-Con el fragmentado de T48:
+**Primera calibración, con el corpus tal como lo dejó T82** (1.597 fragmentos):
 
 | Configuración | Recall | Útiles | GEN |
 |---|---|---|---|
-| Sin reparto: las 4 por consulta compiten entre la guía propia y las generales, MMR 0,5 | 9/13 | — | — |
-| **3 de la guía propia y 1 de las generales, umbral 0,88, MMR 0,7** | **12/13** | **11** | **10/22** |
+| Sin reparto: las 4 por consulta compiten entre la guía propia y las generales (umbral 0,88, MMR 0,7) | 9/13 | 7 | 13/22 |
+| 3 de la guía propia y 1 de las generales, umbral 0,88, MMR 0,7 | 12/13 | 11 | 10/22 |
 | Solo la guía propia, sin MMR | 13/13 | 13 | 0/22 |
 | Búsqueda híbrida, la mejor de 66 combinaciones | 10/13 | 10 | 0/22 |
 
 Sin reparto, los fragmentos de las guías generales tienen similitudes parecidas a los de la
-guía de la patología y la desplazan. La híbrida fusiona por RRF, sin MMR: frente a la densa
-sin MMR con el mismo k, reparto y umbral, suma una pauta solo con 2 fragmentos de la guía
-propia por consulta (de 9 a 10), empata en 11 combinaciones y pierde en 36. Sin generales y sin MMR se cubren las 13 pautas, pero
-el plan pierde las guías alimentarias generales.
+guía de la patología y la desplazan. Sin generales se cubren las 13 pautas, pero el plan
+pierde las guías alimentarias generales. La híbrida fusiona por RRF, sin MMR, y nunca pasó
+de 10/13.
 
-Variantes medidas con los parámetros elegidos:
+Variantes medidas en esa primera calibración, con los parámetros elegidos:
 
 | Variante | Fragmentos | Recall | Útiles | GEN |
 |---|---|---|---|---|
@@ -59,17 +58,33 @@ Variantes medidas con los parámetros elegidos:
 - El HybridChunker solo mejora cuando sus fragmentos son más grandes, y el fragmentado de
   T48 al mismo tamaño da lo mismo: la mejora viene del tamaño, no del fragmentador.
 - El contexto por fragmento costó US$ 0,198 y bajó el recall.
-- La pauta que falta con la configuración elegida, PA-OBE-01, aparece con fragmentos más
-  grandes. Sobre 13 pautas, una pauta es una diferencia dentro del ruido, y fragmentos más
-  grandes suman tokens al prompt.
+- La pauta que faltaba, PA-OBE-01, aparecía con fragmentos más grandes. Sobre 13 pautas era
+  una diferencia dentro del ruido, y fragmentos más grandes suman tokens al prompt y pasan
+  más seguido el límite de 512 tokens del modelo.
+
+**Testimonios de OBE.** Las pruebas con el proveedor real mostraron fragmentos de la guía de
+obesidad ocupados por testimonios de pacientes: la guía intercala 43, y no son pautas. El
+procesamiento del corpus ahora los saca (`bloques_excluidos` en el manifiesto) y el corpus
+ingerido queda en 1.583 fragmentos. Con eso, la calibración repetida da:
+
+| Configuración (corpus sin testimonios) | Recall | Útiles | GEN |
+|---|---|---|---|
+| Sin reparto (umbral 0,88, MMR 0,7) | 11/13 | 8 | 13/22 |
+| **3 de la guía propia y 1 de las generales, umbral 0,88, MMR 0,7** | **13/13** | **13** | **10/22** |
+| Solo la guía propia, MMR 0,7 | 13/13 | 15 | 0/22 |
+| Búsqueda híbrida, la mejor de 66 combinaciones | 10/13 | 9 | 0/22 |
+
+La híbrida sigue sin pasar de 10/13: frente a la densa sin MMR con el mismo k, reparto y
+umbral, pierde en 61 de 66 combinaciones.
 
 ## Decisión
 
 - **Parámetros** (`Parametros` en `nutria-ia/app/services/recuperacion/recuperador.py`):
   4 fragmentos por consulta (3 de la guía propia y 1 de las generales), 10 en total, umbral
   de similitud coseno 0,88, MMR con `fetch_k` 20 y `lambda_mult` 0,7, sin búsqueda híbrida.
-  Con e5-small las similitudes del corpus caen entre 0,86 y 0,91, así que el umbral es
-  estrecho a propósito.
+  Cubre las 13 pautas DM2 y OBE. Con e5-small las similitudes del corpus caen entre 0,86 y
+  0,91, así que el umbral es estrecho a propósito.
+- **Testimonios de OBE:** fuera del corpus procesado.
 - **Búsqueda híbrida:** queda implementada (RRF con el `tsvector` del idioma de cada fila,
   porque la de `langchain-postgres` usa un solo idioma y reemplaza la distancia por el
   puntaje RRF) y apagada: nunca pasó de 10/13.
@@ -81,9 +96,12 @@ Variantes medidas con los parámetros elegidos:
 
 - Un cambio de consultas, parámetros o fragmentado se mide con `npm run rag:calibrar`
   contra la última medición registrada antes de adoptarlo.
-- Con más pautas en la matriz (HTA, CEL), la diferencia de una pauta entre tamaños de
-  fragmento se puede volver a medir con menos ruido.
+- Con más pautas en la matriz (HTA, CEL), el tamaño del fragmento se puede volver a medir
+  con menos ruido.
+- Un bloque de una guía que no es contenido (testimonios, notas editoriales) va en
+  `bloques_excluidos` del manifiesto, y el corpus se vuelve a ingerir y calibrar.
 - **Completa DA-55 (punto 6):** k, umbral, MMR y el reparto entre guía propia y generales
   quedan fijados; la búsqueda híbrida, el contexto por fragmento y el HybridChunker se
   midieron y no entran.
+- **Actualiza DA-56:** el corpus-v2 procesado excluye los testimonios de OBE.
 - **Trazabilidad:** DA-41 (matriz de T57), DA-55, DA-56; RNF-07.

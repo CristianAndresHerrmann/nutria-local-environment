@@ -260,6 +260,10 @@ trata con fármacos, y de alimentación solo trae el plan reducido en sal (p. 19
   diagrama de flujo y solución de alcohol), HTA p. 15 (bebidas estándar) y la infografía de
   los principios rectores de 05 (pp. 14 y 15). También tienen su corrección, como las de
   OCR. La tabla 27 de la GAPA (p. 103), que Docling mezcló con sus notas, está corregida.
+- **Testimonios de OBE.** La guía de obesidad intercala 43 testimonios de pacientes ("…",
+  Persona de género…). No son pautas, y en las pruebas de T49 ocupaban fragmentos de la
+  recuperación. El procesamiento los saca (`bloques_excluidos` en el manifiesto), también de
+  las páginas corregidas.
 - **Páginas en blanco.** CEL pp. 22, 32, 36 y 42 son dorsos en blanco: entran vacías.
 - **Páginas citadas.** Toda página que citan las pautas, las reglas, el catálogo y las
   decisiones (59 páginas distintas) cae dentro de los rangos incluidos. Con la conversión de

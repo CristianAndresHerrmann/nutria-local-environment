@@ -16,7 +16,7 @@ incluir. Son cosas distintas y viven en lugares distintos:
 | Qué expresan | Lo que no puede o no debería estar en el plan | Lo que conviene que esté |
 | Quién las aplica | El motor determinístico, en cada guardado | La evaluación de T58, sobre planes ya generados |
 | Efecto en el editor | Hallazgo `blocking` o `warning` | Ninguno: no bloquean ni advierten |
-| Cómo llegan a la IA | Por el catálogo permitido (DA-31, DA-40) | Por el RAG, desde el corpus (T45, DA-13). Este documento no se copia al prompt |
+| Cómo llegan a la IA | Por el catálogo permitido (DA-31, DA-40) | Por el RAG, desde el corpus (T45, DA-13), y por el orden de las recetas candidatas: primero las que aportan a las pautas del paciente (DA-60). Este documento no se copia al prompt |
 
 - **La seguridad sigue en el motor (riesgo 15).** Una pauta nunca habilita algo que una
   regla restringe, y un alimento `prohibited` nunca cuenta como cumplimiento.
@@ -122,8 +122,9 @@ El catálogo no marca si un alimento es integral, descremado o magro. Se aproxim
 | Criterio | Definición |
 |---|---|
 | CM-04 Integral | Un alimento de Cereales y derivados con categoría `fiber`, salvo Cebada perlada (el perlado le quita el salvado), Granola (suele tener azúcar agregada), Salvado de avena y Salvado de trigo (son un agregado, no una porción de cereal). Hoy: Pan integral, Pan lactal integral, Pan de salvado, Harina integral, Fideos integrales, Arroz integral, Avena arrollada, Avena sin TACC, Trigo burgol, Quinoa, Amaranto, Galletitas integrales y Galletitas de salvado. |
-| CM-05 Descremado o magro | Un lácteo con "descremada" o "descremado" en el nombre, más la Ricota, que es magra aunque sea entera: Leche descremada, Leche parcialmente descremada, Yogur descremado, Queso untable descremado, Ricota y Ricota descremada. Un ítem de grupo ("un lácteo") queda sin determinar: sale del denominador. |
+| CM-05 Descremado o magro | Un lácteo con "descremada" o "descremado" en el nombre, más la Ricota, que es magra aunque sea entera: Leche descremada, Leche parcialmente descremada, Yogur descremado, Queso untable descremado, Queso fresco descremado (T51), Ricota y Ricota descremada. Un ítem de grupo ("un lácteo") queda sin determinar: sale del denominador. |
 | CM-06 Carnes rojas y cortes magros | Carnes rojas: el subgrupo Carnes (vacuna, cerdo y cordero). Cortes magros: Carne vacuna magra, Carne picada magra, Lomo de cerdo e Hígado vacuno. |
+| CM-11 Queso blando (T51) | Los de alta o muy alta humedad: Queso fresco, Queso fresco descremado, Queso untable, Queso untable descremado, Ricota, Ricota descremada, Queso port salut y Mozzarella. No blando: Queso de máquina. Sin determinar, fuera del denominador: Queso rallado (CM-10) y Queso de cabra (los hay blandos y duros). La clasificación es V: queda para T65. |
 
 ### A quién se aplica
 
@@ -151,6 +152,33 @@ Se aplican a todos los pacientes. Las fuentes de patología y de objetivo remite
 | PA-GEN-09 | Desayunos y meriendas con varios grupos | Opción; desayuno y merienda | La opción tiene ítems de al menos 2 de estos grupos: Frutas, Cereales y derivados, Lácteos, Frutos secos y semillas. | MAN p. 22 (PDF 21): "En desayunos o meriendas se pueden incluir diferentes grupos de alimentos", y enumera frutas, pan o cereales, leche, yogur o queso, frutas secas y semillas. | S (el umbral de 2, V) |
 | PA-GEN-10 | El cereal acompañado en el almuerzo y la cena | Opción; almuerzo y cena | Si la opción tiene un ítem de Cereales y derivados, tiene también uno de Verduras, Legumbres, o de Carnes, Aves, Pescados, Mariscos o Huevos. Una opción sin cereal no cuenta. | MAN p. 23 (PDF 22): "Los cereales (pastas, arroz, polenta, quinoa, fideos, otros) se pueden combinar con verduras o con legumbres" y "o con el grupo de las carnes o huevo." | S |
 | PA-GEN-11 | Día de ejemplo por comida | Opción; las cuatro comidas | Un indicador por componente:<br>- Desayuno: Lácteos, Frutas frescas, Cereales y derivados.<br>- Almuerzo: Verduras, Aceites, carnes o Huevos, Frutas frescas.<br>- Merienda: Lácteos, Cereales y derivados, Frutos secos y semillas.<br>- Cena: Verduras; Cereales y derivados, Legumbres o Tubérculos y choclo; Aceites; Frutas frescas. | MAN p. 20 (PDF 19), desayuno: "1 porción de leche, yogur o queso", "1 fruta fresca", "1 porción de pan o cereales". Almuerzo: "1 porción de verduras", "1 porción de aceite", "1 porción de carne o huevo", "1 fruta fresca". MAN p. 21 (PDF 20), merienda: "1 porción de frutas secas". Cena: "1 porción de cereales, legumbres, pastas, papa, batata, choclo". | S (es un ejemplo; ver pendientes) |
+
+### Preferencias por aspecto (T51)
+
+En cada aspecto, la GAPA prefiere una opción frente a otra ("preferentemente", "antes que",
+"limitar"). PA-GEN-05 (descremados) y PA-GEN-07 (integrales) ya lo miden. Estas cinco miden
+el resto, para todos los pacientes. La fuente no da un umbral, así que solo informan, sin
+cumplimiento: en PA-GEN-12 a 14 conviene un valor alto, y en PA-GEN-15 y 16, uno bajo. Se
+cuentan los ítems con hallazgo bloqueante, porque están en el plan. Un ítem de grupo queda
+sin determinar.
+
+| ID | Pauta | Nivel y comidas | Indicador | Cita | Origen |
+|---|---|---|---|---|---|
+| PA-GEN-12 | Grasas saludables antes que grasas sólidas | Plan; las cuatro comidas | De los alimentos de Aceites, Frutas oleosas, Frutos secos y semillas, Grasas sólidas y cremas, y Mayonesa (como ítem o ingrediente), el porcentaje que es de los tres primeros. | GAPA p. 26: "Limitar el consumo de manteca, margarina, grasa animal y crema de leche." GAPA p. 27: "Consumir aceite crudo como condimento, frutas secas o semillas." GAPA p. 167: "Alimentos grasos (mayonesa, crema, manteca, grasas sólidas)", dentro del consumo opcional. | S (Frutas oleosas como saludables, V, igual que PA-DM2-01) |
+| PA-GEN-13 | Cortes magros de carnes rojas | Plan; las cuatro comidas | De los alimentos de carnes rojas, el porcentaje de cortes magros (CM-06). | GAPA p. 27: "Al consumir carnes quitarle la grasa visible". GAPA p. 227: "Limitá el consumo de carnes grasosas, fiambres y embutidos." | S (la lista de CM-06, V) |
+| PA-GEN-14 | Quesos blandos antes que duros | Plan; las cuatro comidas | De los alimentos de Quesos, el porcentaje de blandos (CM-11). | GAPA p. 27: "Elegir quesos blandos antes que duros y aquellos que tengan menor contenido de grasas y sal." | S (la clasificación, V) |
+| PA-GEN-15 | Limitar el consumo opcional | Opción; las cuatro comidas | Porcentaje de opciones con un alimento de esta lista, como ítem o ingrediente. Además, uno por tipo:<br>- Grasas sólidas o mayonesa: Grasas sólidas y cremas (Manteca, Crema de leche, Margarina) y Mayonesa.<br>- Azúcar y dulces: Azúcar, Azúcar mascabo y Dulces y confituras, sin Cacao amargo en polvo.<br>- Galletitas dulces y pastelería: Galletitas dulces simples y Bizcochos de grasa. | GAPA p. 26: "Limitar el consumo de golosinas, amasados de pastelería y productos de copetín", "Limitar el consumo de bebidas azucaradas y la cantidad de azúcar agregada a infusiones" y "Limitar el consumo de manteca, margarina, grasa animal y crema de leche." GAPA p. 167, consumo opcional: "Azúcares libres (azúcar, dulces, mermeladas, etc.)" y "alfajores, galletitas dulces, chocolates, golosinas". | S (la lista del catálogo, V) |
+| PA-GEN-16 | Reducir la sal y las fuentes de sodio | Opción; las cuatro comidas, y almuerzo y cena | Porcentaje de opciones con Sal fina, Caldo en cubo o un alimento de Fiambres y embutidos, como ítem o ingrediente. Además, el porcentaje de opciones de almuerzo y cena con un condimento de Sal, especias y hierbas, sin Sal fina ni Sal con bajo contenido de sodio. | GAPA p. 26: "Cocinar sin sal, limitar el agregado en las comidas y evitar el salero en la mesa." "Para reemplazar la sal utilizar condimentos de todo tipo (pimienta, perejil, ají, pimentón, orégano, etc.)." "Los fiambres, embutidos y otros alimentos procesados (como caldos, sopas y conservas) contienen elevada cantidad de sodio". | S (la lista del catálogo, V) |
+
+Lo que no se mide, y por qué:
+- **La fritura** (GAPA p. 27: "Optar por otras formas de cocción antes que la fritura"): la
+  receta guarda el equipo (horno, hornalla, microondas o sin cocción), no la forma de
+  cocción.
+- **Las bebidas azucaradas**: el catálogo no las tiene.
+- **Las conservas**: la GAPA pide leer la etiqueta, no evitarlas, y los pescados en lata son
+  pescado graso (PA-DM2-05).
+- **Salsa de soja y Miel**: la GAPA no las nombra. Kétchup, Mostaza y Salsa de soja sí están
+  en PA-OBE-07, por la guía de obesidad.
 
 PA-GEN-03 se superpone con R-03, que ya advierte si falta `vegetable` en el almuerzo o la
 cena. La pauta mide lo mismo, pero en la evaluación y no en el editor. PA-GEN-11 incluye la
@@ -239,7 +267,8 @@ base para la educación alimentaria en personas con obesidad".
   y es opcional, y la fruta es "de postre".
 - **PA-OBE-06 y R-04.** R-04 pide lácteo y cereal (DA-29). La pauta suma la fruta, como
   PA-GEN-11, y prefiere cereales integrales o sin azúcar.
-- **PA-OBE-07 es la única pauta que mide lo que conviene dejar afuera.** No es una regla.
+- **PA-OBE-07 mide lo que conviene dejar afuera, con umbral.** PA-GEN-15 mide algo parecido
+  para todos, con la lista de la GAPA y sin umbral. No es una regla.
   El objetivo no es una condición del paciente (CM-08) y el catálogo no tiene la patología
   Obesidad, así que el motor no advierte. La lista no incluye lo que el catálogo no tiene:
   golosinas, bebidas azucaradas, productos de copetín, carnes procesadas, helados y salsa

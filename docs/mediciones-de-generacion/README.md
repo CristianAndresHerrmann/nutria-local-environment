@@ -28,7 +28,12 @@ npm run measure:generation -- --label razonamiento-none   # sufijo en el nombre 
 npm run measure:generation -- --cases C6 --goal "Bajar de peso" --goal "Aumentar masa muscular" --goal "Comer más ordenado"
 # Comparar con la corrida anterior (un JSON de esta carpeta)
 npm run measure:generation -- --label t59-plantilla-v5 --compare 2026-11-13-openai-gpt-6-luna-paso1-linea-de-base-8-casos.json
+# Comparar dos corridas guardadas, sin generar
+npm run measure:generation -- --from 2026-12-08-openai-gpt-6-luna-t51-rag-v10.json --compare 2026-11-07-openai-gpt-6-luna-catalogo-ampliado.json
 ```
+
+Desde Git Bash, anteponer `MSYS_NO_PATHCONV=1` cuando un argumento empieza con `/app/...`.
+Si no, Git Bash lo reescribe como ruta de Windows.
 
 - **`--compare`** imprime, después de las tablas, la diferencia con la corrida anterior en
   cada indicador de calidad y de pautas, sobre los casos que las dos tienen en común. Una
@@ -36,6 +41,12 @@ npm run measure:generation -- --label t59-plantilla-v5 --compare 2026-11-13-open
   se solapan. Es un criterio conservador: con N=10 por caso, solo detecta cambios grandes.
   Para los indicadores por opción el intervalo es optimista, porque las opciones de una misma
   propuesta no son independientes. Lista aparte los cambios por caso que superan el ruido.
+  Desde T51 suma el **IC 95 % de la diferencia** por el método de Newcombe, sobre todos los
+  casos en común. Si no contiene el cero, la diferencia sumada no se explica por el ruido. Es
+  menos exigente que la marca de los intervalos que no se solapan.
+- **`--from`** vuelve a resumir una corrida guardada con las funciones de hoy y la compara con
+  la de `--compare`, sin generar. Sirve, por ejemplo, para comparar contra una línea de base
+  vieja.
 - **El tiempo no se usa para juzgar un cambio.** Depende de la franja horaria del proveedor
   (por ejemplo, un viernes a la noche), así que la comparación lo muestra como informativo. Se
   evalúa en la medición definitiva (T77). Los tokens de entrada sí son comparables.
@@ -173,6 +184,28 @@ Lecturas que conviene tener presentes:
   PA-OBE-07, que mide lo que está en el plan.
 - **Las pautas OBE se aplican solo cuando el objetivo dice "bajar de peso"** (CM-08). Ningún
   caso de T41 lo tiene: se ejercitan en el experimento de objetivo.
+
+### RAG (T51)
+
+Desde T51, cada generación guarda en el JSON:
+- la recuperación de la traza (`retrieval`): estado, motivo, duración, versión del corpus y de
+  la consulta, y los fragmentos con su código, documento, página y similitud;
+- las citas del plan (`citations`), leídas de `plan_citation` porque la API no expone el
+  fragmento ni el documento;
+- los dos textos que pueden citar (`texts`);
+- cuántos textos tienen una marca entre corchetes (`textMarkers`);
+- la causa de una salida inválida (`failureCause`);
+- el diagnóstico por etapa de cada pauta (`stages`).
+
+La [ficha de la evaluación](../decisiones/evaluacion-del-rag.md) explica cómo se leen.
+
+| Tabla o regla | Qué es |
+|---|---|
+| Recuperación unavailable | Una generación con `retrieval.status: unavailable` cuenta como falla de la corrida, aunque el plan se haya guardado (DA-55, punto 5). Va en las fallas como `retrieval_unavailable_<motivo>` y no suma a válidas ni a sin bloqueantes. |
+| Rechazadas por citas | Las salidas inválidas cuyo rechazo vino de las citas (DA-55, punto 2): citas sin fragmentos recuperados, un fragmento que no se envió o una oración que no existe. El script repite el control de `nutria-ia` sobre la respuesta cruda de la traza. Van en las fallas como `invalid_output_citations`; las demás, como `invalid_output_other`. Porcentaje sobre los intentos, con su intervalo. |
+| Recuperación | Por caso: cuántas generaciones terminaron en cada estado (`ok`, `empty`, `disabled`, `unavailable`), el P95 de la recuperación y los fragmentos por generación. La recuperación ocurre antes del cronómetro del proveedor, así que su tiempo está dentro del overhead. |
+| Citas | Propuestas válidas con al menos una cita, citas por propuesta y propuestas con marcas de cita en el texto, como "[citation]". La v10 pide citar solo en el campo `citations` (regla 6), y lo que queda en el texto llega al plan del paciente. Desde la limpieza de marcas de `nutria-ia` (DA-59), la columna cuenta lo que llega al paciente; lo que escribió el modelo queda en `raw_response`. |
+| Diagnóstico por etapa | Por pauta, sumado sobre los casos a los que se aplica. "Llegó su fragmento": en qué % de las propuestas llegó un fragmento de una página de la pauta (`GUIDELINE_SOURCES` en `adequacy-guidelines.js`, las mismas de la calibración). "Se citó": si alguna cita es de esa página; es una aproximación por página. "Cumple cuando llegó / no llegó": el cumplimiento separado por esa condición. Dentro de un caso no es un experimento, porque la consulta es la misma. |
 
 ## Casos
 
@@ -2099,6 +2132,325 @@ reconstruyó el stack (`npm run up`) y se volvió a correr el seed.
 | Plato de diabetes completo (PA-DM2-01) | 60,9 % | 63 % | No |
 | Plato de OBE completo (PA-OBE-05, C8) | 70,5 % | 72,7 % | No |
 | PA-OBE-07 · con consumo opcional (C8) | 0 % | 0 % | No |
+
+## 08/12/2026 — T51: plantilla v10 con RAG (corrida A)
+
+La evaluación del RAG (T51). Hipótesis, diagnóstico y decisión en la
+[ficha](../decisiones/evaluacion-del-rag.md).
+- **Condiciones:** `plan_proposal_v10` con la recuperación sobre el corpus-v2 (1.583
+  fragmentos, `consulta_v1`, parámetros de DA-58), GPT-6 Luna `low`, C1 a C8, N=10. Antes de
+  medir se reconstruyó el stack y se volvió a correr el seed.
+- **Frente a:** T56 (v9 sin RAG). Son dos cambios juntos, la plantilla y el RAG: es la
+  comparación de producto. La corrida B separa lo que aporta el RAG al menú.
+- [JSON](2026-12-08-openai-gpt-6-luna-t51-rag-v10.json), US$ 0,22.
+
+### Resumen
+
+- **Válidas: 74 de 80 (92,5 %). No cumple la meta de 95 % sin bloqueantes** (IC 85–97 %).
+  - 3 fallas son del proveedor: 2 errores de conexión y 1 timeout de 25 s.
+  - 3 son de la plantilla, en C4, C5 y C7. Sin fragmentos, el modelo dejó vacíos el
+    diagnóstico situacional o las recomendaciones contextuales, y el contrato exige texto.
+  - Ninguna salida se rechazó por citas inválidas (0 de 80, IC 0–5 %), y ninguna recuperación
+    dio `unavailable`.
+- **La recuperación solo trae fragmentos en C1, C2, C3 y C8.** En C4 a C7 da `empty` las 10
+  veces. `consulta_v1` arma consultas solo con las patologías del catálogo y con
+  `lose_weight`, y una alergia, una intolerancia o un rechazo no consultan.
+- **GAPA p. 27 no llegó nunca** (0 de 74). Es la página de descremados, integrales,
+  legumbres, pescado y aceite. El único fragmento general de cada propuesta fue la p. 26 o el
+  Manual.
+- **Citas:** las tienen todas las propuestas de los casos con fragmentos, salvo una de C3. El
+  promedio es de 2,4 a 3,3 citas por propuesta. **8 de 74 dejaron una marca en el texto del
+  paciente** (1 en C1, 3 en C2 y 4 en C3), aunque la regla 6 lo prohíbe: "[citation]",
+  "【citation】", "[1]", comentarios como "[citation removed]" y un token interno del
+  proveedor. El script imprimió 6, porque todavía no reconocía los corchetes de ancho completo
+  ni el token; se corrigió después.
+- **Tiempo:**
+  - P50 7,1 s y P95 11,7 s: cumple la meta de ≤ 15 s. El máximo fue 17,8 s, en C2 y C3.
+  - La recuperación tiene un P95 de 101 ms y está dentro del overhead (P95 258 ms).
+  - Tokens de entrada: 24 340 (22 615 en T56). Costo: US$ 0,0029 por intento (0,0027).
+
+### Frente a T56
+
+Solo lo que dice algo sobre las hipótesis. La comparación completa la imprime el script.
+
+| Indicador | T56 | A | IC 95 % de la diferencia | Supera el ruido |
+|---|---|---|---|---|
+| Válidas / sin bloqueantes | 100 % | 92,5 % | −15,4 a −1,4 pp | No |
+| PA-GEN-05 · descremados | 34,5 % | 39,1 % | −1,9 a +10,9 pp | No |
+| PA-GEN-07 · integrales | 55,8 % | 61,6 % | +0,5 a +10,8 pp | No |
+| PA-DM2-01, plato completo (C2) | 63 % | 59,2 % | −22,5 a +15,3 pp | No |
+| PA-DM2-04 · integrales (C2) | 77,8 % | 95,9 % | +7,4 a +29,4 pp | Sí |
+| PA-DM2-05 · pescado graso (C2) | 20 % | 20 % | −34,1 a +34,1 pp | No |
+| PA-HTA-02, condimentos (C3) | 30 % | 88,9 % | +14,5 a +80,2 pp | No |
+| PA-HTA-02 · almuerzo y cena (C3) | 0 % | 13,2 % | +3 a +24,8 pp | No |
+| PA-OBE-01 · integrales (C8) | 59 % | 81,4 % | +8,6 a +35,1 pp | Sí |
+| PA-OBE-02 · con carnes rojas (C8) | 4,5 % | 17,3 % | −0,5 a +25,6 pp | No |
+| PA-OBE-05 · integrales (C8) | 48,7 % | 85,3 % | +15 a +53,6 pp | Sí |
+| PA-OBE-06, desayuno y merienda (C8) | 43,2 % | 53,8 % | −9,1 a +29,3 pp | No |
+
+## 08/12/2026 — T51: plantilla v10 sin RAG (corrida B, atribución)
+
+La misma plantilla que la A con `RAG_ENABLED=false`. Toda generación queda `disabled` y el
+prompt dice que no hay fragmentos. Solo se leen las filas del menú, porque sin fragmentos la
+v10 no permite afirmaciones clínicas (regla 6). `RAG_ENABLED=false` existe solo para medir
+(DA-55). [JSON](2026-12-08-openai-gpt-6-luna-t51-v10-sin-rag.json), US$ 0,21.
+
+### Resumen
+
+- **Válidas: 60 de 80 (75 %),** contra 92,5 % en la A (−28,7 a −6,1 pp; supera el ruido).
+  - Las 20 fallas son de la plantilla: sin fragmentos, el modelo deja vacíos el diagnóstico
+    situacional y las recomendaciones contextuales, a veces también las temáticas.
+  - Pasó sobre todo en C1 (7 de 10) y C2 (5 de 10), los casos con patología: el modelo
+    interpreta "no hagas afirmaciones clínicas" como "no escribas".
+  - Es lo que pasaría con el fallback `unavailable` (DA-55, punto 5).
+- **La atribución del menú no es concluyente.** Con la marca de DA-44 no hay diferencias en
+  el total. Con Newcombe, solo cuatro indicadores de C2 tienen un intervalo que no contiene el
+  cero, y no van todos para el mismo lado:
+  - Con RAG dan mejor legumbres (100 % frente a 40 %), integrales (95,9 % frente a 83,3 %) y
+    grasa saludable (95,9 % frente a 79,2 %).
+  - Sin RAG da mejor la proteína en el plato (91,7 % frente a 63,3 %).
+- **En C1, integrales:** 22,1 % con RAG frente a 48,5 % sin RAG. Supera el ruido, pero en
+  contra del RAG.
+- **Advertencia:** en C1 y C2 la B perdió 7 y 5 propuestas. Lo que queda es una muestra chica
+  y no al azar, y la comparación del menú en esos casos está sesgada.
+- **Costo del RAG frente a la v10 sin RAG:** tokens de entrada 24 340 frente a 23 110
+  (+5 %), US$ 0,0029 frente a 0,0027 por intento, y unos 100 ms de recuperación.
+
+| Indicador | A, con RAG | B, sin RAG | IC 95 % de la diferencia (B − A) |
+|---|---|---|---|
+| PA-HTA-02, condimentos (C3) | 88,9 % | 55,6 % | −63,6 a +7,9 pp |
+| PA-OBE-05 · integrales (C8) | 85,3 % | 69,4 % | −34,1 a +4 pp |
+| PA-OBE-01 · integrales (C8) | 81,4 % | 69,2 % | −25,1 a +1 pp |
+| PA-GEN-05 · descremados | 39,1 % | 41,6 % | −4,6 a +9,6 pp |
+| PA-GEN-07 · integrales | 61,6 % | 62,1 % | −5,1 a +6,2 pp |
+
+## 08/12/2026 — T51: plantilla v11 con RAG (corrida A')
+
+La v11 corrige los dos defectos de la v10 que dejaron ver A y B:
+- **Sin fragmentos, ningún texto queda vacío:** el diagnóstico describe la situación del
+  paciente según el contexto, y las recomendaciones son prácticas, sin indicaciones por
+  patología u objetivo.
+- **Las citas van solo en `citations`:** los textos no llevan marcas ni notas entre corchetes.
+
+Son dos cambios de texto en una sola versión, porque los dos tocan la regla 6 y ninguno cambia
+el menú. Las demás condiciones son las de la A.
+- **Frente a:** A (v10 con RAG).
+- [JSON](2026-12-08-openai-gpt-6-luna-t51-rag-v11.json), US$ 0,23.
+
+### Resumen
+
+- **Válidas y sin bloqueantes: 80 de 80 (100 %, IC 95–100 %). Cumple la meta.** Frente a la A
+  es +7,5 pp, con un intervalo de +1,4 a +15,4 pp; no pasa la marca de DA-44.
+  - Ya no hay textos vacíos: C4 a C7 tienen 10 de 10 válidas.
+  - No hubo fallas del proveedor en esta corrida.
+  - Ninguna salida se rechazó por citas inválidas, y ninguna recuperación dio `unavailable`.
+- **Marcas en el texto: 5 de 80 propuestas** (2 en C1, 2 en C2 y 1 en C3), contra 8 de 74 en
+  la A. Bajan, pero no desaparecen:
+  - "[1]" y "[1, 2]";
+  - "[Not allowed citation mark]";
+  - en C2 #8, una oración entera entre corchetes.
+- **Citas:** en C1 y C2, todas las propuestas; en C3, 9 de 10; en C8, 7 de 10. La media es de
+  2 a 2,8 citas por propuesta en C1 a C3, y de 1,1 en C8.
+- **Tiempo y costo:**
+  - P50 7,8 s y P95 9,9 s. Recuperación con un P95 de 97 ms.
+  - Tokens de entrada 24 381 y de salida 946 (846 en la A): la v11 escribe algo más.
+  - US$ 0,0029 por intento.
+- **Menú:** nada cambia más allá del ruido en el total, salvo los frutos secos de la merienda
+  (16 % → 6,5 %), que la v11 no menciona. En C3, lácteos y frutos secos de la merienda cambian
+  por caso. Dos indicadores bajan sin ser concluyentes:
+  - condimentos en C3, de 88,9 % a 50 % (IC −66,8 a +2,9 pp);
+  - integrales del plato de OBE, de 85,3 % a 66,7 % (IC −38,3 a +2,3 pp).
+
+  Con N=10 esos indicadores se mueven mucho de una corrida a otra, también sin RAG (ver B').
+
+## 08/12/2026 — T51: plantilla v11 sin RAG (corrida B', atribución)
+
+La v11 con `RAG_ENABLED=false`. Sirve para dos cosas:
+- ver si la v11 deja de vaciar los textos cuando no hay fragmentos, que es el fallback
+  `unavailable`;
+- repetir la atribución del menú sin el sesgo de la B, que había perdido 12 propuestas.
+
+[JSON](2026-12-08-openai-gpt-6-luna-t51-v11-sin-rag.json), US$ 0,22.
+
+### Resumen
+
+- **Válidas: 80 de 80 (100 %),** contra 75 % en la B (+15,6 a +35,5 pp; supera el ruido). En
+  C1, de 3 de 10 a 10 de 10. El fallback sin fragmentos ya no rompe la generación.
+- **Tiempo y costo:** P95 8,9 s, tokens de entrada 23 219, US$ 0,0028 por intento.
+- **Atribución sin sesgo (A' contra B', con `--from`).** Las dos corridas tienen 80 de 80
+  válidas, así que la comparación por caso no está sesgada.
+  - Con la marca de DA-44, solo cambian las propuestas con citas (0 % → 45 %).
+  - Con Newcombe, solo un indicador del menú tiene un intervalo que no contiene el cero:
+    integrales del plato de OBE.
+
+| Indicador | B', sin RAG | A', con RAG | IC 95 % de la diferencia (A' − B') | En A y B |
+|---|---|---|---|---|
+| PA-OBE-05 · integrales (C8) | 40 % | 66,7 % | +2,4 a +46,9 pp | 69,4 % → 85,3 % |
+| PA-OBE-01 · integrales (C8) | 65,3 % | 79,2 % | −0,7 a +27,5 pp | 69,2 % → 81,4 % |
+| PA-DM2-04 · integrales (C2) | 85,5 % | 92,8 % | −3,5 a +18,2 pp | 83,3 % → 95,9 % |
+| PA-HTA-02, condimentos (C3) | 30 % | 50 % | −20,2 a +52,6 pp | 55,6 % → 88,9 % |
+| PA-OBE-02 · con carnes rojas (C8) | 2,5 % | 14,3 % | −1,1 a +25,5 pp | 4,8 % → 17,3 % |
+| PA-GEN-07 · integrales, C1 | 33,9 % | 27,6 % | — | 48,5 % → 22,1 % |
+| PA-GEN-05 · descremados | 38,5 % | 40,2 % | −5,2 a +8,5 pp | 41,6 % → 39,1 % |
+
+  La última columna repite la misma comparación con la v10: sin RAG → con RAG. Las direcciones
+  coinciden en los dos pares. Eso es lo que sostiene la atribución, más que cada intervalo por
+  separado.
+- **Costo del RAG con la v11:** +1 162 tokens de entrada (+5 %), US$ 0,0001 por intento y unos
+  100 ms de recuperación.
+
+## 09/12/2026 — T51: catálogo con lácteos descremados (cambio 1)
+
+Yogur natural y queso fresco pasan a descremados en 12 recetas comunes y 2 propias de la
+nutricionista 1, con el alimento común nuevo *Queso fresco descremado*. Resto, como A'.
+- **Frente a:** A'.
+- [JSON](2026-12-09-openai-gpt-6-luna-t51-catalogo-1-descremados.json), US$ 0,23.
+
+### Resumen
+
+- **Descremados: de 40,2 % a 66,6 %** (+19,6 a +32,8 pp), supera el ruido en el total y en C1,
+  C2, C3, C6 y C8.
+- 80 de 80 válidas. C5 (intolerancia a la leche) no recibe leche con lactosa.
+- Detalle y veredicto en `decisiones/catalogo-alineado-con-las-pautas.md`.
+
+## 09/12/2026 — T51: integrales sin TACC con un alimento propio (cambio 2)
+
+La nutricionista 1 suma el alimento propio *Galletas de arroz integral* y tres recetas propias
+de desayuno y merienda sin TACC.
+- **Frente a:** cambio 1.
+- [JSON](2026-12-09-openai-gpt-6-luna-t51-catalogo-2-integrales-sin-tacc.json), US$ 0,23.
+
+### Resumen
+
+- **Integrales: de 56,6 % a 68,1 %** (+6,2 a +16,8 pp), supera el ruido; en C1, de 25,8 % a
+  44,9 %. PA-CEL-02 se mantiene (98,3 %).
+- El alimento propio se usa solo dentro de las recetas propias.
+- *Amaranto inflado con yogur y banana* queda en 68 de 80 propuestas: desplaza desayunos con
+  huevo en C2 y C6. La causa es el orden de las candidatas (ver la corrida siguiente).
+- Desde esta corrida se miden PA-GEN-12 a 16 (validez por aspecto); las anteriores se
+  reevaluaron a partir de las propuestas guardadas.
+
+## 09/12/2026 — T51: candidatas en orden alfabético inverso (prueba del sesgo de posición)
+
+Solo cambia el orden de las recetas candidatas: alfabético inverso. Catálogo del cambio 2. Fue
+un cambio temporal del código, revertido después de la corrida.
+- **Frente a:** cambio 2.
+- [JSON](2026-12-09-openai-gpt-6-luna-t51-orden-inverso.json), US$ 0,23.
+
+### Resumen
+
+- **Hay sesgo de posición:** los usos por cuarto alfabético se invierten (desayuno: 142 / 20 /
+  20 / 0 → 20 / 19 / 52 / 108), y *Amaranto…* baja de 68 a 10 propuestas.
+- **Integrales: de 68,1 % a 54,3 %**, supera el ruido, solo por el orden.
+- La validez por aspecto no cambia.
+
+## 09/12/2026 — T51: candidatas ordenadas según el paciente (DA-60)
+
+El backend ordena las recetas candidatas por comida y, dentro de cada una, por las pautas de
+las patologías y el objetivo del paciente (y las reglas que moderan), sus preferencias y las
+pautas generales, con desempate al azar. Catálogo del cambio 2.
+- **Frente a:** cambio 2. Pasa a ser la corrida anterior del próximo cambio.
+- [JSON](2026-12-09-openai-gpt-6-luna-t51-orden-por-paciente.json), US$ 0,23.
+
+### Resumen
+
+- 80 de 80 válidas, 100 % sin bloqueantes, P95 10,9 s.
+- **Superan el ruido:**
+  - sin ningún hallazgo en C1, de 0 % a 90 %; en el total, de 76,3 % a 91,3 %;
+  - condimentos en C3 (PA-HTA-02), de 40 % a 100 %;
+  - descremados, de 71,1 % a 81,5 %;
+  - C2 con huevo y con los 8 grupos, de 30 % a 100 %.
+- Pescado graso en C2, de 20 % a 40 %, sin superar el ruido. Desayunos completos de OBE, de
+  66,7 % a 50 %, sin superar el ruido.
+- Recetas distintas, de 61 a 69. Dentro de un paciente, las primeras se repiten.
+- La validez por aspecto se mantiene: grasas 100 %, cortes magros 100 %, quesos blandos 99,5 %,
+  consumo opcional 0 %.
+
+## 09/12/2026 — T51: recetas con pescado graso (cambio 3)
+
+Dos recetas comunes (caballa con papa y huevo; sardinas con papas) y dos propias de la
+nutricionista 1 (quinoa con caballa; caballa al horno con batata), con el orden según el
+paciente.
+- **Frente a:** orden según el paciente. Pasa a ser la corrida anterior del próximo cambio.
+- [JSON](2026-12-09-openai-gpt-6-luna-t51-catalogo-3-pescado-graso.json), US$ 0,23.
+
+### Resumen
+
+- 80 de 80 válidas, 100 % sin bloqueantes, P95 10,1 s.
+- **Pescado graso en C2: de 40 % a 90 %** (IC de la diferencia +8,2 a +74,6 pp; no pasa la
+  marca de DA-44 por el solapamiento de Wilson con N=10).
+- Las recetas propias son las elegidas (18 y 10 propuestas, en 6 casos); las comunes, ninguna.
+- Nada más cambia más allá del ruido. La validez por aspecto se mantiene.
+
+## 09/12/2026 — T51: la sección de cada fragmento en el prompt (`plan_proposal_v12`)
+
+La v11 con la sección de la guía en el encabezado de cada fragmento, y una regla: no se cita ni
+se usa una indicación que la guía limita a un grupo si el contexto no muestra que el paciente
+pertenezca a él. Mismo catálogo que el cambio 3. Detalle en `docs/decisiones/evaluacion-del-rag.md`.
+- **Frente a:** cambio 3. Pasa a ser la corrida anterior del próximo cambio.
+- [JSON](2026-12-09-openai-gpt-6-luna-t51-v12-seccion.json), US$ 0,24. Desde esta corrida,
+  cada fragmento guarda su sección.
+
+### Resumen
+
+- 79 de 80 válidas (98,8 %). La falla es de C7, sin fragmentos: un `description` vacío.
+  P95 10,8 s.
+- **La cita de DM2 p. 254 (pacientes con insulina o sulfonilureas) en C2: de 3 de 10 a 0.**
+  Las demás citas de C2 se mantienen (10 de 10 propuestas con cita).
+- Tokens de entrada: +89 en todos los casos por la regla, y entre +163 y +228 en total en los
+  casos con fragmentos. El costo por intento no cambia.
+- Ningún indicador cambia más allá del ruido. Bajan dentro del ruido el pescado graso en C2
+  (90 % → 60 %) y PA-HTA-02 en almuerzo y cena de C3 (14 % → 0 %).
+
+## 09/12/2026 — T51: condimentos en las recetas de almuerzo y cena (cambio 4)
+
+Una hierba o especia en cada una de las 60 recetas de almuerzo y cena que no tenían: 37
+comunes y 23 propias de la nutricionista 1. Plantilla v12. Detalle en
+`docs/decisiones/catalogo-alineado-con-las-pautas.md`.
+- **Frente a:** v12. Pasa a ser la corrida anterior del próximo cambio.
+- [JSON](2026-12-09-openai-gpt-6-luna-t51-catalogo-4-condimentos.json), US$ 0,24.
+
+### Resumen
+
+- 80 de 80 válidas, 100 % sin bloqueantes, P95 9,2 s.
+- **Almuerzo y cena con condimentos (PA-GEN-16): de 13,6 % a 80,9 %**, más allá del ruido en
+  el total y en 7 de los 8 casos (en C2, C4, C5, C6 y C8, 98 % o más).
+- C3 queda en 6,5 %: arma almuerzo y cena casi sin recetas (3 de 46 opciones).
+- Nada más cambia más allá del ruido. La validez por aspecto se mantiene. Recetas distintas:
+  73.
+
+## 09/12/2026 — T51: fruta en el desayuno (`plan_proposal_v13`)
+
+La v12 con una fruta fresca como ítem en cada opción del desayuno que no la tenga (PA-GEN-11,
+MAN p. 20), con las excepciones de la fruta de postre. Catálogo del cambio 4. Detalle en
+`docs/decisiones/catalogo-alineado-con-las-pautas.md`.
+- **Frente a:** cambio 4. Pasa a ser la corrida anterior del próximo cambio.
+- [JSON](2026-12-09-openai-gpt-6-luna-t51-v13-fruta-desayuno.json), US$ 0,24.
+
+### Resumen
+
+- 80 de 80 válidas, 100 % sin bloqueantes, P95 10,2 s.
+- **Fruta en el desayuno: de 65,2 % a 99 %**, más allá del ruido en el total y en 5 casos.
+- **C8, desayuno y merienda completos (PA-OBE-06): de 48,3 % a 71,2 %** (no pasa la marca de
+  DA-44). La merienda de C8 lleva fruta en 12 de 26 opciones.
+- C5 arma con alimentos 10 de 103 opciones (100 % con receta antes), sobre todo meriendas; son
+  válidas. Fruta redundante en 6 de 204 desayunos.
+
+## 09/12/2026 — T51: comidas armadas como dice el fragmento (`plan_proposal_v14`, no se adopta)
+
+La v13 con la regla 18 ampliada: si un fragmento dice qué grupos lleva una comida, cada opción
+se arma con todos esos grupos, salvo lo optativo. Buscaba la fruta en la merienda de C8 (OBE
+p. 33). Detalle en `docs/decisiones/catalogo-alineado-con-las-pautas.md`.
+- **Frente a:** v13. **No pasa a ser la corrida anterior:** la v13 sigue vigente.
+- [JSON](2026-12-09-openai-gpt-6-luna-t51-v14-comidas-del-fragmento.json), US$ 0,24.
+
+### Resumen
+
+- 80 de 80 válidas, 100 % sin bloqueantes, P95 10,3 s.
+- **La merienda de C8 no cambia:** 12 de 27 opciones con fruta. PA-OBE-06 en C8 queda en
+  64,8 % (71,2 % antes), dentro del ruido.
+- El plato suma proteína dentro del ruido: PA-OBE-05 y PA-DM2-01, de 63,5 % a 74,1 %.
+- Nada cambia más allá del ruido.
 
 ## Cómo comparar
 

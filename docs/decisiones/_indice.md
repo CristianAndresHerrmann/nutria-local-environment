@@ -80,6 +80,8 @@ El resumen con numeración DA para los informes de avance está en
 | [Diseño del RAG: pautas con cita, consulta estructurada y corpus en una base separada](diseno-del-rag.md) | T45 |
 | [Composición del corpus v2: guías oficiales por alcance, con páginas y condiciones de uso](composicion-del-corpus-v2.md) | T46 |
 | [Calibración de la recuperación del RAG: parámetros, y qué mejoras no entran](calibracion-de-la-recuperacion.md) | T49 |
+| [Evaluación del RAG: queda activo, con la plantilla v11](evaluacion-del-rag.md) | T51 |
+| [Catálogo alineado con las pautas y candidatas ordenadas según el paciente](catalogo-alineado-con-las-pautas.md) | T51 |
 
 ## Frontend
 

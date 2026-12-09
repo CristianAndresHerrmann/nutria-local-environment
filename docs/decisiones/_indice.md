@@ -27,6 +27,7 @@ El resumen con numeración DA para los informes de avance está en
 | [Ajustes al modelo de datos del Anexo A](ajustes-al-modelo-del-anexo-a.md) | T4 |
 | [Ajustes al modelo de datos del Anexo A — Incremento 2](ajustes-al-modelo-del-anexo-a-incremento-2.md) | T14 |
 | [Ajustes al modelo de datos del Anexo A — Incremento 3](ajustes-al-modelo-del-anexo-a-incremento-3.md) | T32 |
+| [Ajustes al modelo de datos del Anexo A — Incremento 4](ajustes-al-modelo-del-anexo-a-incremento-4.md) | T63 |
 | [Catálogos comunes a todos los nutricionistas; recetas propias](catalogos-comunes-entre-nutricionistas.md) | T14 |
 | [Catálogos curados por un administrador; alimentos privados por nutricionista](abm-de-catalogos-comunes.md) | T15 |
 | [Curado del catálogo desde el panel del administrador](curado-del-catalogo-por-el-administrador.md) | T25 |
@@ -82,6 +83,7 @@ El resumen con numeración DA para los informes de avance está en
 | [Calibración de la recuperación del RAG: parámetros, y qué mejoras no entran](calibracion-de-la-recuperacion.md) | T49 |
 | [Evaluación del RAG: queda activo, con la plantilla v11](evaluacion-del-rag.md) | T51 |
 | [Catálogo alineado con las pautas y candidatas ordenadas según el paciente](catalogo-alineado-con-las-pautas.md) | T51 |
+| [Aprobación, inmutabilidad y versionado del plan](aprobacion-y-versionado-del-plan.md) | T63 |
 
 ## Frontend
 

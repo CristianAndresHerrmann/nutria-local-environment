@@ -97,8 +97,8 @@ Se implementa lo del Incremento 3 con los ajustes siguientes.
 
 | Atributo | Destino |
 |---|---|
-| PLAN.plan_anterior_id, version, fecha_aprobacion, fecha_primera_exportacion | Incremento 4: versionado, vínculo entre planes, aprobación y exportación (RF-42, RF-48, RF-49). |
-| PLAN.confirmacion_datos_faltantes_en | Incremento 4: la confirmación se pide antes de aprobar (RF-45, DA-22). |
+| PLAN.plan_anterior_id, version, fecha_aprobacion, fecha_primera_exportacion | Incremento 4: versionado, vínculo entre planes, aprobación y exportación (RF-42, RF-48, RF-49). Incorporados en T63 (DA-61); ver `ajustes-al-modelo-del-anexo-a-incremento-4.md`. |
+| PLAN.confirmacion_datos_faltantes_en | Incremento 4: la confirmación se pide antes de aprobar (RF-45, DA-22). Incorporado en T63 (DA-61). |
 | PLAN.validado_en | Con el motor de reglas (T37), si el editor necesita mostrar cuándo se validó. |
 | PLAN.consulta_id, PLAN.nota_interna | Sin requerimiento del Incremento 3 que los use; se agregan si una tarea los necesita. |
 | PLAN_COMIDA.orden | No hace falta: el orden es el del enum `meal_type`. |
@@ -163,7 +163,7 @@ Las reglas que cruzan tablas no entran en un `CHECK` y quedan a cargo de los ser
 
 | Enum del Anexo A | Valores |
 |---|---|
-| PLAN.estado | borrador → `draft` (aprobado, en el Incremento 4) |
+| PLAN.estado | borrador → `draft` (aprobado → `approved`, agregado en T63) |
 | PLAN_COMIDA.tipo | El enum `meal_type` existente: desayuno → `breakfast`, almuerzo → `lunch`, merienda → `afternoon_snack`, cena → `dinner` |
 | OPCION_ITEM.tipo (nuevo) | `food`, `food_group`, `recipe`, `unrecognized` |
 | REGLA_CLINICA.severidad | prohibido → `prohibited`, a_moderar → `moderate` |

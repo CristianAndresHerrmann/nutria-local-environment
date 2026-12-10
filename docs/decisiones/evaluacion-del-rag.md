@@ -325,13 +325,13 @@ edita cada texto. Pero los cinco son defectos de calidad que el paciente puede v
 ### Mejoras evaluadas
 
 Se evaluó el impacto de cada una antes de probarla. Se aplican de a una, cada una medida contra
-la corrida vigente (DA-44), según lo que se decida. **La primera y la tercera están
-aplicadas** (la tercera, como la sección en el prompt: ver más abajo). La segunda, no.
+la corrida vigente (DA-44), según lo que se decida. **Las tres están aplicadas**: la tercera,
+como la sección en el prompt (ver más abajo), y la segunda en T79 (DA-63).
 
 | Mejora | Qué corrige | Impacto esperado | Costo y riesgo |
 |---|---|---|---|
 | **Limpiar las marcas del texto** en `nutria-ia`, después de validar la salida, con `raw_response` intacto en la traza. **Aplicada** (`app/services/citation_marks.py`) | Las marcas que llegan al texto del paciente | Con el código de `nutria-ia` sobre los textos guardados de las corridas: A pasa de 8 a 0 propuestas con marcas, A' de 5 a 1. La que queda es una oración entera entre corchetes, que no es una marca y se deja. No cambia el menú ni las citas | Sin costo de generación. Se prueba con tests y con los JSON ya guardados, sin corrida nueva. Riesgo: borrar un corchete legítimo; las expresiones se acotan a números, el token del proveedor, los corchetes de ancho completo y las notas sobre citas |
-| **Consultas generales** (`consulta_v2`) para los casos sin patología ni objetivo con guía | C4 a C7 sin bibliografía, y GAPA p. 27 que nunca llega | Textos con cita en la mitad de los casos, y probablemente en la mayoría de los pacientes reales. El efecto sobre el menú es incierto: GAPA p. 26 llega y no mueve las GEN, y de p. 27 no hay datos | +3.000 tokens de entrada en esos casos y unos 100 ms. Necesita `rag:calibrar` y una corrida (US$ 0,23, 15 min). Puede tener efectos en contra, como el de C1 |
+| **Consultas generales** (`consulta_v2`) para los casos sin patología ni objetivo con guía. **Aplicada** en T79 (DA-63), para todo paciente y con una consulta por cada restricción. Corrida `t79-consulta-v2` (09/12/2026): recuperación `ok` en 80 de 80 y propuestas con citas de 34 a 64 de 80, sin cambios en la validez más allá del ruido | C4 a C7 sin bibliografía, y GAPA p. 27 que nunca llega | Textos con cita en la mitad de los casos, y probablemente en la mayoría de los pacientes reales. El efecto sobre el menú es incierto: GAPA p. 26 llega y no mueve las GEN, y de p. 27 no hay datos | +3.000 tokens de entrada en esos casos y unos 100 ms. Necesita `rag:calibrar` y una corrida (US$ 0,23, 15 min). Puede tener efectos en contra, como el de C1 |
 | **Mostrar la sección del fragmento en el prompt** (o excluir las secciones de medicación). **Aplicada** como la sección en el prompt (`plan_proposal_v12`) | La cita de DM2 p. 254 aplicada a todo paciente con DM2 | Con la sección, la IA ve el sujeto de la oración. Afecta a 6 a 8 de cada 10 propuestas de diabetes. Excluir las secciones de medicación saca 9 fragmentos de DM2 y 6 tablas de HTA que no sirven sin el dato del fármaco | Con la sección: plantilla v12, cambio en `RetrievedFragment` y una corrida. Con la exclusión: un cambio del manifiesto y reingesta, `rag:calibrar` y una corrida |
 
 ### La sección del fragmento en el prompt (v12)

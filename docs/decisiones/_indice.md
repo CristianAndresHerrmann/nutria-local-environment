@@ -49,7 +49,7 @@ El resumen con numeración DA para los informes de avance está en
 | [Fruta fresca de postre como ítem en almuerzo y cena (plantilla v6)](fruta-de-postre-como-item.md) | Plan de mejora, paso 3 |
 | [Composición esperada, categorías de los grupos e ingredientes de las recetas en el contexto de la IA (plantilla v7)](composicion-esperada-e-ingredientes-a-la-ia.md) | T60 |
 | [Equipamiento y minutos por día para cocinar, estructurados (plantilla v8)](equipamiento-y-tiempo-de-cocina-estructurados.md) | T62 |
-| [Categoría del objetivo del paciente](categoria-de-objetivo-del-paciente.md) | T61 |
+| [Categoría del objetivo del paciente](categoria-de-objetivo-del-paciente.md) — *modificada* | T61 |
 | [El tiempo de la receta como referencia, no como límite (plantilla v9)](tiempo-de-la-receta-como-referencia.md) | T62 |
 | [Categorías del catálogo contrastadas con la GAPA](categorias-del-catalogo-frente-a-la-gapa.md) | T56 |
 
@@ -85,6 +85,9 @@ El resumen con numeración DA para los informes de avance está en
 | [Catálogo alineado con las pautas y candidatas ordenadas según el paciente](catalogo-alineado-con-las-pautas.md) | T51 |
 | [Aprobación, inmutabilidad y versionado del plan](aprobacion-y-versionado-del-plan.md) | T63 |
 | [Modificaciones del profesional antes de aprobar: diferencia contra la propuesta guardada](modificaciones-del-profesional.md) | T72 |
+| [Consultas de base y de restricciones en la recuperación del RAG (`consulta_v2`)](consultas-de-base-de-la-recuperacion.md) | T79 |
+| [Objetivos múltiples y población del paciente en la recuperación (`consulta_v3`)](objetivos-multiples-y-poblacion-del-paciente.md) | T79 |
+| [Composición del corpus v3: guías de embarazo, lactancia y personas mayores](composicion-del-corpus-v3.md) | T79 |
 
 ## Frontend
 

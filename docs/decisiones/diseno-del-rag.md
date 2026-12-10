@@ -435,26 +435,37 @@ profesional ve la obra, la página y las oraciones citadas.
 - **Datos de entrada, solo estructurados:**
   - las condiciones de tipo `pathology` (`conditions[].name`, nombres del catálogo de
     patologías que cura el administrador);
-  - la categoría de objetivo (`goal_category`, DA-49): `lose_weight` consulta, y `other` no;
+  - las categorías de objetivo (`goal_categories`, DA-49 y DA-64);
+  - la población (`population`, DA-64): franja de edad y estado fisiológico vigente, que
+    calcula el backend sin enviar fechas;
+  - los nombres de catálogo del alimento o grupo de las alergias, intolerancias y rechazos
+    (DA-63);
   - los tipos de comida pedidos (`meal_types`).
 - **Nunca** se usan `goal` (texto libre), las observaciones, los textos de cocina, de
-  trabajo, de hábitos o de comidas fuera del hogar, ni las alergias, intolerancias,
-  rechazos o preferencias.
-- **Varias consultas fijas por patología y por categoría de objetivo,** una por aspecto
-  (qué priorizar, qué limitar, cómo repartir las comidas). Son frases en español
-  versionadas en el código (`consulta_v1`), llevan el prefijo `query: ` y nombran las
+  trabajo, de hábitos o de comidas fuera del hogar, ni las preferencias.
+- **Varias consultas fijas por patología, población y categoría de objetivo,** una por
+  aspecto (qué priorizar, qué limitar, cómo repartir las comidas). Son frases en español
+  versionadas en el código (`consulta_v3`), llevan el prefijo `query: ` y nombran las
   comidas pedidas. Por ejemplo: "alimentos que conviene priorizar en el desayuno, almuerzo,
-  merienda y cena de una persona con {patología}". Sin patologías ni objetivo consultable,
-  no hay consulta (`status: empty`).
+  merienda y cena de una persona con {patología}". Mejorar hábitos y "otro" no suman
+  consultas propias.
+- **Una consulta por restricción** (a lo sumo 3): qué alimentos reemplazan a {nombre} para
+  cubrir sus nutrientes, solo en los generales (DA-63).
+- **Consultas de base, para todo paciente** (DA-63): las 4 de una alimentación saludable,
+  solo en los generales, con un cupo propio en el resultado (`cupo_base`). La lista de
+  consultas nunca está vacía. El orden es patologías, poblaciones, objetivos, restricciones
+  y base.
 - **Filtro por documento.**
   - Cada documento del corpus lleva un alcance: una patología, un objetivo o "general".
   - Una tabla fija en el código relaciona los nombres de las patologías del catálogo y la
-    categoría de objetivo con esos alcances.
+    categoría de objetivo con esos alcances, y otra hace lo mismo con la población (DA-64).
+    Lo que no tiene guía en el corpus busca solo en las generales.
   - La consulta de una patología busca en sus guías y en las generales. Una patología que la
     tabla no conoce busca en todo el corpus.
 - **Recuperación:**
   - hasta 4 fragmentos por consulta y 10 en total, por similitud coseno, con un umbral
-    mínimo;
+    mínimo; las consultas del paciente se intercalan por puesto y las de base completan su
+    cupo (DA-63);
   - sin fragmentos repetidos;
   - con MMR, para que no lleguen fragmentos casi iguales de páginas vecinas.
 - **Búsqueda exacta, sin índice ANN.** Son unos pocos miles de vectores, y una búsqueda

@@ -2452,6 +2452,70 @@ p. 33). Detalle en `docs/decisiones/catalogo-alineado-con-las-pautas.md`.
 - El plato suma proteína dentro del ruido: PA-OBE-05 y PA-DM2-01, de 63,5 % a 74,1 %.
 - Nada cambia más allá del ruido.
 
+## 09/12/2026 — T79: consultas de base y de restricciones (`consulta_v2`)
+
+La recuperación consulta también las pautas de una alimentación saludable para todo paciente,
+con un cupo propio de 5 fragmentos, y una consulta por cada alergia, intolerancia o rechazo
+con el nombre de catálogo. Plantilla v13 y corpus v2 sin cambios. Detalle en
+`docs/decisiones/consultas-de-base-de-la-recuperacion.md` (DA-63).
+- **Frente a:** v13. Pasa a ser la corrida anterior del próximo cambio.
+- [JSON](2026-12-09-openai-gpt-6-luna-t79-consulta-v2.json), US$ 0,26.
+- **Hipótesis, escrita antes de correr:** C4 a C7 pasan a `ok` con citas, y C1 a C3 y C8 no
+  empeoran.
+
+### Resumen
+
+- 80 de 80 válidas, 100 % sin bloqueantes, P95 8,9 s.
+- **Recuperación `ok` en 80 de 80 (40 antes):** C4 a C7, sin patología ni bajar de peso,
+  quedaban en `empty`. Ahora reciben 10 fragmentos.
+- **Propuestas con citas, de 34 a 64 de 80:** C5, C6 y C7 pasan de 0 a 8, 6 y 9 de 10, más
+  allá del ruido. C4 (alergia al huevo, masa muscular) llega a 3 de 10, dentro del ruido.
+  C1 a C3 y C8 quedan igual o suben (C8, de 6 a 8).
+- Ningún indicador de validez ni de las pautas cambia más allá del ruido.
+- La recuperación pasa de 80 a 142 ms de P95, con las 4 consultas de base más. El tiempo
+  total no sube.
+- **Veredicto:** se cumple la hipótesis, salvo las citas de C4, que quedan bajas. Se adopta.
+
+## 10/12/2026 — T79: objetivos múltiples, poblaciones y corpus v3 (`consulta_v3`)
+
+El paciente lleva varias categorías de objetivo y la población (franja de edad y embarazo o
+lactancia), calculada por el backend sin fechas. La recuperación suma una consulta por
+población y por objetivo. El corpus v3 suma las guías de embarazo, lactancia y personas
+mayores. Plantilla v13 sin cambios. Casos nuevos C9 a C12. Detalle en
+`docs/decisiones/objetivos-multiples-y-poblacion-del-paciente.md` (DA-64) y
+`docs/decisiones/composicion-del-corpus-v3.md` (DA-65).
+- **Frente a:** `consulta_v2`, en C1 a C8. C9 a C12 quedan como línea de base. Pasa a ser la
+  corrida anterior del próximo cambio.
+- [JSON](2026-12-09-openai-gpt-6-luna-t79-poblaciones-corpus-v3.json), US$ 0,39.
+- **Hipótesis, escrita antes de correr:** C1 a C8 no empeoran, y C9 a C11 recuperan y citan
+  la guía de su población.
+- C3 (67 años) y C7 (12 años) también cambian de consulta: suman la de persona mayor y la de
+  adolescente.
+
+### Resumen
+
+- 120 de 120 válidas, 100 % sin bloqueantes (IC 97–100 %), P95 9,6 s. Recuperación `ok` en
+  120 de 120, con 186 ms de P95.
+- **Las guías de población llegan y se citan:**
+
+  | Caso | Población | Fragmentos de su guía (media) | Citas a su guía (10 propuestas) | Con citas |
+  |---|---|---|---|---|
+  | C9 | persona mayor | 3 (doc. 19) | 4 | 7 de 10 |
+  | C10 | embarazo | 5 (docs. 17 y 18) | 30 | 10 de 10 |
+  | C11 | lactancia | 2 (doc. 18L) | 17 | 10 de 10 |
+  | C12 | adolescente, deporte | — (sin guía propia) | — | 5 de 10 |
+  | C3 | persona mayor | 3 (doc. 19) | 1 | 10 de 10 |
+
+- C1 a C8: ningún indicador cambia más allá del ruido. Propuestas con citas de 80 % a 72,5 %
+  (IC de la diferencia −20,4 a +5,7 pp). Sin ningún hallazgo, de 93,8 % a 92,5 %. Ningún caso
+  cambia más allá del ruido.
+- C9 a C11 salen sin ningún hallazgo. C12 tiene 1 advertencia de composición en 10
+  propuestas: el 12,5 % de sus opciones armadas quedan incompletas (4,1 % en C3, 0 % en el
+  resto).
+- La guía de lactancia trae menos fragmentos que las otras, como en la calibración.
+- **Veredicto:** se cumple la hipótesis. Se adopta. La adecuación de los planes a cada
+  población no tiene pautas T57: la juzga la nutricionista en T65.
+
 ## Cómo comparar
 
 Para que una corrida nueva sea comparable con estas:

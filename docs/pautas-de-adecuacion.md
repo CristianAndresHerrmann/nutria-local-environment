@@ -131,7 +131,7 @@ El catálogo no marca si un alimento es integral, descremado o magro. Se aproxim
 | Criterio | Definición |
 |---|---|
 | CM-07 Patología | Una pauta de patología se aplica si el paciente tiene esa patología como condición. |
-| CM-08 Objetivo | Desde T61, el paciente tiene una categoría de objetivo (`goalCategory`), además del texto libre: `lose_weight` (Bajar de peso) u `other`. Una pauta de objetivo se aplica según la categoría: las OBE, con `lose_weight`. Solo hay categorías para objetivos con pautas documentadas; sumar una requiere sus pautas con fuente. Un paciente sin categoría cae al criterio de T58: "bajar de peso" en el texto (V). |
+| CM-08 Objetivo | Desde T79 (DA-64), el paciente tiene categorías de objetivo con selección múltiple (`goalCategories`), además del texto libre: Bajar de peso, Mantener el peso, Subir de peso, Aumentar masa muscular, Rendimiento deportivo, Mejorar hábitos u ordenar las comidas, y Otro. Bajar, mantener y subir de peso son excluyentes. Una pauta de objetivo se aplica según la categoría: las OBE, con `lose_weight`. Las demás categorías no tienen pautas documentadas y no suman ninguna: solo orientan qué consulta la recuperación. Un paciente sin categoría cae al criterio de T58: "bajar de peso" en el texto (V). Antes (T61), una sola categoría entre `lose_weight` y `other`. |
 | CM-09 Población general | Las pautas `GEN` se aplican a todos los pacientes, con la salvedad de CM-03. |
 
 ## Pautas para la población general (GAPA y MAN)
@@ -449,7 +449,9 @@ estructurado (CM-08).
 
 ### CM-08
 
-Se prefiere una lista cerrada con selección múltiple, más un texto libre para los matices:
+Se prefiere una lista cerrada con selección múltiple, más un texto libre para los matices
+(aplicada en T79 con "Rendimiento deportivo" y sin "Mejorar el tránsito intestinal", que es
+un síntoma; ver "Mejorar la digestión"):
 
 - Bajar de peso
 - Mantener el peso

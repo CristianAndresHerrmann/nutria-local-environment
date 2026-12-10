@@ -4,12 +4,19 @@ Qué documentos forman el corpus del RAG, de dónde salen, qué páginas entran 
 condiciones de uso. El servicio de IA recupera fragmentos de estos documentos y los cita
 (DA-55). El corpus no tiene datos de pacientes y no interviene en las reglas clínicas
 (DA-13). Fundamento de la composición en
-[DA-56](decisiones/composicion-del-corpus-v2.md).
+[DA-56](decisiones/composicion-del-corpus-v2.md) y [DA-65](decisiones/composicion-del-corpus-v3.md).
 
 Trazabilidad: Plan 5.6 (casos clínico-nutricionales), riesgos 15 y 18; IA2 DA-13; DA-41,
-DA-55; T46, T57.
+DA-55; T46, T57, T79.
 
-## Versión vigente: `corpus-v2` (07/12/2026)
+## Versión vigente: `corpus-v3` (09/12/2026)
+
+El v2 más las guías de embarazo, lactancia y personas mayores (T79, DA-65), que la consulta
+pide según la población del paciente (DA-64). Son 17 documentos (13 del v2 y 4 entradas
+nuevas) y 521 páginas; la ingesta deja 1.756 fragmentos. Detalle en
+[Poblaciones](#poblaciones-corpus-v3-embarazo-lactancia-y-personas-mayores).
+
+## Versión anterior: `corpus-v2` (07/12/2026)
 
 Parte del paquete del 27/10/2026 (`datos-rag/corpus-v1/`, fuera de git). Ese paquete
 inventarió 30 referencias y armó un corpus inicial de 8 documentos. La v2:
@@ -58,9 +65,9 @@ Un documento entra si cumple todo esto:
 - Artículos y revisiones sistemáticas: no son guías y no se convierten en pautas.
 - Documentos con derechos reservados, licencia ND o sin condiciones conocidas, cuando el
   uso que haría NutrIA (fragmentar y citar) no está cubierto.
-- Guías de poblaciones (personas mayores, embarazo y lactancia) mientras el sistema no tenga
-  el dato del paciente que dispare su consulta (ver
-  [Poblaciones pendientes](#poblaciones-pendientes-personas-mayores-embarazo-y-lactancia)).
+- Guías de una población que el paciente no tenga como dato que dispare su consulta. Desde
+  T79 lo tienen las personas mayores, el embarazo y la lactancia (ver
+  [Poblaciones](#poblaciones-corpus-v3-embarazo-lactancia-y-personas-mayores)).
 - **Nunca datos de pacientes**, ni reales ni ficticios (DA-13).
 
 ### Páginas que entran
@@ -233,6 +240,9 @@ trata con fármacos, y de alimentación solo trae el plan reducido en sal (p. 19
 | 14 | `02_fuentes_por_revisar/pdf/14_guia_de_recomendaciones_para_un_menu_libre_de_gluten_seguro_segunda_edicion.pdf` | 3498595 | `ec0a584a673029c8229c3cdc59c9c30fbc908a300b5129272a99e23696c5a664` | texto | — |
 | 15 | `02_fuentes_por_revisar/pdf/15_guia_nacional_de_manejo_de_la_enfermedad_renal_cronica_en_adultos_en_el_primer_nivel_de_atencio.pdf` | 2831770 | `270dff5366585797fb2a3d141c93a606653413bf778b35822bb8af8bc1d8e864` | texto | — |
 | 31 | `../fuentes-t46/dislipemias-uy-2024.pdf` (fuera de corpus-v1) | 1096176 | `d796f95f45f6d4673a9e7d9995bcd13f82d22f6d7e7c38d383216b30622a6fdd` | sin extraer (tiene capa de texto) | — |
+| 17 | `03_solo_consulta/pdf/17_nutricion_y_embarazo_recomendaciones_en_nutricion_para_los_equipos_de_salud.pdf` (v3) | 672485 | `662177938c5fec482b5660d819c08406b36522a82ed1321df9c4b2e881cf894f` | sin extraer (tiene capa de texto) | 17 (gráfica, fuera del rango) |
+| 18, 18L | `02_fuentes_por_revisar/pdf/18_pautas_de_atencion_nutricional_de_la_mujer_durante_el_embarazo_y_la_lactancia.pdf` (v3) | 3476956 | `ac2b8f2d208b79c466f18caac17d08e4d74b936b2d2711367b86fc673ea75ba7` | texto | — |
+| 19 | `02_fuentes_por_revisar/pdf/19_manual_de_alimentacion_para_personas_mayores_herramientas_para_los_equipos_de_salud_que_acompan.pdf` (v3) | 1961798 | `4f7a89e3e2cb7a1d5b8ec531a3bb551522a7a5da3038e709c2cc36f154817c47` | texto | — (la gráfica de la GAPA de la p. 14 repite el texto de la página) |
 
 - **Fechas.**
   - Los 12 archivos de corpus-v1 se recuperaron el 27/10/2026, con el paquete, y se
@@ -364,8 +374,8 @@ El 07/12/2026 se buscaron guías oficiales para tres patologías de alta prevale
 | 15 | Guía nacional de ERC en el primer nivel, 2022 | No | Entra con alcance `renal`: alimentación reducida en sodio y aporte de proteínas (pp. 17 y 31 a 33). Ver nota (c) |
 | 03 | Guía alimentaria de Uruguay 2022 | No | Excluida: otra jurisdicción, y la GAPA cubre lo mismo |
 | 11 | Consenso de prevención cardiovascular, SAC 2023 | No | Excluida: es de una sociedad científica y no acredita condiciones de uso |
-| 18 | Pautas nutricionales en el embarazo y la lactancia, Uruguay 2024 | No | Excluida por ahora: ver [Poblaciones pendientes](#poblaciones-pendientes-personas-mayores-embarazo-y-lactancia) |
-| 19 | Manual de alimentación para personas mayores (MSAL, sin fecha editorial) | No | Excluida por ahora: ver [Poblaciones pendientes](#poblaciones-pendientes-personas-mayores-embarazo-y-lactancia) |
+| 18 | Pautas nutricionales en el embarazo y la lactancia, Uruguay 2024 | No | Entra en el corpus v3 (DA-65), como dos documentos: 18 (`embarazo`) y 18L (`lactancia`). Ver [Poblaciones](#poblaciones-corpus-v3-embarazo-lactancia-y-personas-mayores) |
+| 19 | Manual de alimentación para personas mayores (MSAL, sin fecha editorial) | No | Entra en el corpus v3 (DA-65), con alcance `personas_mayores`. Ver [Poblaciones](#poblaciones-corpus-v3-embarazo-lactancia-y-personas-mayores) |
 | 21 | Manual de educación diabetológica (MSAL 2025) | No | Excluida: es oficial y vigente, pero es un manual para armar programas de educación (contenidos, carga horaria, evaluación), sin pautas de alimentación (criterio 4). Se revisó también para la diabetes tipo 1: solo la nombra |
 | 27–30 | Recetarios (MSAL, Santa Fe, INTA) | No | Excluidos del RAG: alimentan el catálogo y la generación de recetas (T69) |
 
@@ -375,7 +385,7 @@ El 07/12/2026 se buscaron guías oficiales para tres patologías de alta prevale
 |---|---|---|
 | 04 | Guía alimentaria de Brasil | No se pudo obtener (HTTP 503) y es de otra jurisdicción |
 | 16 | KDIGO 2024 (ERC) | Licencia ND: no permite fragmentarla. La guía nacional (15) cubre la ERC |
-| 17 | Nutrición y embarazo, MSAL 2012 | Excluida por ahora: ver [Poblaciones pendientes](#poblaciones-pendientes-personas-mayores-embarazo-y-lactancia). Vigencia no confirmada |
+| 17 | Nutrición y embarazo, MSAL 2012 | Entra en el corpus v3 (DA-65), con alcance `embarazo`. Vigencia no confirmada: pregunta para T65. Ver [Poblaciones](#poblaciones-corpus-v3-embarazo-lactancia-y-personas-mayores) |
 | 20 | ESPEN, geriatría 2022 | Todos los derechos reservados |
 | 22 | Guía de DM2 de la SAD, 2025 | Sociedad científica, licencia ND. La GPC ministerial de 2019 sigue vigente |
 | 23 | Consenso ADA/EASD 2026 | Sale del corpus: es un consenso de sociedades científicas de otra jurisdicción, no una guía oficial. Pregunta para T65 |
@@ -406,42 +416,34 @@ decidió el 07/12/2026 mantener solo fuentes oficiales. En nutrición deportiva 
 depende mucho del perfil de cada nutricionista. Los objetivos nuevos se tratan en una tarea
 aparte, junto con las poblaciones pendientes.
 
-## Poblaciones pendientes: personas mayores, embarazo y lactancia
+## Poblaciones (corpus v3): embarazo, lactancia y personas mayores
 
-Las guías de estas poblaciones hacen falta en la práctica. No entran en el corpus v2 porque
-hoy no tendrían efecto: la consulta del RAG se arma solo con patologías, objetivo y tipos de
-comida (DA-55, punto 4), y ningún dato del paciente dispara una búsqueda por población.
-Cargadas sin ese disparador, competirían con las demás guías en las búsquedas en todo el
-corpus sin que nadie las pida.
+Entraron en T79 (DA-65), cuando el paciente pasó a tener el dato que dispara la consulta
+(DA-64): la franja de edad, calculada desde la fecha de nacimiento, y el estado fisiológico
+(embarazo o lactancia) con su período. La consulta recibe solo la población vigente en la
+fecha de la generación, sin fechas (RNF-07).
 
-**Lo que hace falta antes, en el alta y la edición del paciente:**
+| ID | Clave | Documento | Organismo y año | Alcance | Páginas (PDF) | Condiciones de uso |
+|---|---|---|---|---|---|---|
+| 17 | EMB | Nutrición y embarazo. Recomendaciones en nutrición para los equipos de salud | MSAL, Dir. Nac. de Maternidad e Infancia, 2012 | `embarazo` | 2, 4 a 9, 11 a 15, 18 | Sin declaración propia; publicado en el portal de salud de Mendoza |
+| 18 | EMBUY | Pautas de atención nutricional de la mujer durante el embarazo y la lactancia | MSP Uruguay, 2024 | `embarazo` | 33-34, 39, 65 a 75 | Información de carácter público (portal del MSP) |
+| 18L | LAC | El mismo documento, sección de lactancia | MSP Uruguay, 2024 | `lactancia` | 108 a 113, 120 a 122 | Ídem |
+| 19 | PM | Manual de alimentación para personas mayores | MSAL, archivo de 2023 | `personas_mayores` | 12 a 27 (parte 2; cada página del PDF son dos impresas) | CC BY 4.0 (términos de argentina.gob.ar) |
 
-- **Embarazo y lactancia.** Hace falta un estado fisiológico del paciente, con su período:
-  - en embarazo, desde cuándo y hasta la fecha probable de parto;
-  - en lactancia, desde el parto y mientras dure.
-  El estado cambia con el tiempo (embarazo, después lactancia, después ninguno), así que el
-  plan tiene que tomar el vigente en la fecha en que se genera, y el profesional tiene que
-  poder actualizarlo al editar el paciente. Hoy el modelo no tiene ningún dato de embarazo
-  ni de lactancia, y tampoco de sexo.
-- **Personas mayores.** La edad ya se puede calcular (`Patient.birthDate`). Falta definir el
-  corte (por ejemplo, 60 o 65 años) y que la consulta la use como franja, nunca como fecha
-  de nacimiento (RNF-07).
-- **Consulta y filtro.** La consulta del servicio de IA tiene que sumar ese dato como
-  disparador, con alcances nuevos (`embarazo`, `lactancia`, `personas_mayores`), y el
-  contrato con el backend tiene que transportarlo. Es un cambio a DA-55 en `nutria-ia` y a
-  `Patient` en `nutria-backend` y `nutria-frontend`, con migración.
-- **Reglas.** Embarazo y lactancia tienen restricciones de seguridad alimentaria (por
-  ejemplo, alimentos con riesgo de listeriosis o toxoplasmosis). Si se quieren controlar,
-  van al motor determinístico como reglas con su ficha (`reglas-clinicas.md`), no al RAG.
-
-**Fuentes a evaluar cuando exista el dato:**
-
-| Población | Candidatas | Observaciones |
-|---|---|---|
-| Embarazo y lactancia | Nutrición y embarazo, MSAL 2012 (17); Pautas de atención nutricional en el embarazo y la lactancia, MSP Uruguay 2024 (18); Protocolo nacional de diabetes gestacional, MSAL 2023 (página de GPC, sección Diabetes) | La argentina es de 2012 y su vigencia no está confirmada; la uruguaya es de otra jurisdicción. Hay que buscar si el MSAL tiene material más reciente |
-| Personas mayores | Manual de alimentación para personas mayores, MSAL (19, sin fecha editorial; el archivo es de 2023) | La página de GPC del MSAL no tiene sección de personas mayores. ESPEN (20) tiene derechos reservados |
-
-Es trabajo de T79, con alcance en los tres repos, junto con los objetivos nuevos.
+- **Páginas:** solo pautas alimentarias. Quedan afuera la antropometría, los requerimientos por
+  nutriente y las dosis de suplementos (17 p. 10; 18 pp. 114 a 119), para que una indicación
+  farmacológica no llegue a toda la población (como DM2 p. 254, DA-59).
+- **Sin fuente oficial en el corpus:** niñez y adolescencia más allá de la GAPA (que es para
+  mayores de 2 años), menores de 2 años, subir y mantener el peso, masa muscular y deporte.
+  Consultan solo los documentos generales. Se evaluaron y no entraron:
+  - "Recomendaciones de alimentación y nutrición para personas mayores" (5 páginas,
+    `fuentes-markdown/pdfs/gpc-16`), que no identifica el ministerio que la emite;
+  - "Nutrición y deporte: mini guía para deportistas" (GCBA, 2025), sin un archivo publicado
+    verificable (la URL responde 404).
+- **Reglas.** Embarazo y lactancia tienen restricciones de inocuidad (por ejemplo, alimentos
+  con riesgo de listeriosis o toxoplasmosis). Si se quieren controlar, van al motor
+  determinístico como reglas con ficha (`reglas-clinicas.md`), no al RAG.
+- **Para T65:** la vigencia de la guía argentina de embarazo (2012) y el corte de 60 años.
 
 ## Validación con la nutricionista
 

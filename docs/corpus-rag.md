@@ -43,21 +43,25 @@ Un documento entra si cumple todo esto:
 
 1. **Es una guía oficial o bibliografía general de un organismo identificable:** el
    Ministerio de Salud de la Nación, ANMAT o un organismo intergubernamental (OMS, FAO).
-   El ministerio de salud de otro país entra solo por la excepción del criterio 5.
+   Desde DA-65 también valen las fuentes oficiales provinciales y las de CABA. El ministerio de
+   salud de otro país entra solo por la excepción del criterio 5.
 2. **Tiene URL oficial y versión** (edición o año) verificadas. Sin URL oficial y versión,
    no se incorpora.
 3. **Tiene sus condiciones de uso registradas:** la licencia o la declaración del
    documento. Si el documento no declara nada, se registra el régimen del sitio que lo
    publica.
-4. **Tiene contenido de alimentación** para la población adulta general, para una patología
-   o para el objetivo "bajar de peso" (`lose_weight`, DA-49). Una guía sin pautas de
-   alimentación no le aporta nada al plan.
+4. **Tiene contenido de alimentación** para la población adulta general, para una patología,
+   para un objetivo del paciente (DA-64; hoy solo "bajar de peso", `lose_weight`, tiene guía)
+   o para una población que el paciente tenga como dato (embarazo, lactancia y personas
+   mayores, DA-65). Una guía sin pautas de alimentación no le aporta nada al plan.
 5. **Respeta la jurisdicción:** si una guía argentina trata el tema, se usa la argentina.
    Una recomendación de otro país no reemplaza a una argentina, y el corpus de 2026 pide no
    mezclarlas. **Excepción:** si ninguna guía oficial argentina trae pautas de alimentación
    para una patología, entra la guía oficial del ministerio de salud de un país de la
-   región, con su propio alcance. Hoy la única es la de dislipemias de Uruguay (31).
-   Cristian aprobó la excepción el 07/12/2026.
+   región, con su propio alcance: es el caso de la de dislipemias de Uruguay (31).
+   Cristian aprobó la excepción el 07/12/2026. Desde DA-65 entra también la guía de embarazo
+   y lactancia de Uruguay (18 y 18L). En embarazo acompaña a la argentina (17), que es de
+   2012 y de vigencia no confirmada.
 
 ### Exclusión
 
@@ -111,8 +115,9 @@ numeran el frente en romanos.
 | 31 | DLP | Guía nacional de recomendaciones para el abordaje de las dislipemias del adulto | Ministerio de Salud Pública de Uruguay | 2024. El archivo es la versión corregida que publica el MSP (02/2026) | `cardiovascular` |
 
 - **Alcance.** Lo usa el filtro por documento de la recuperación (DA-55, punto 4). La
-  consulta de un alcance busca en sus documentos y en los `general`. Una tabla fija en el
-  servicio de IA traduce los datos del paciente a alcances:
+  consulta de un alcance busca en sus documentos y en los `general`. Tablas fijas en el
+  servicio de IA (`app/services/recuperacion/consultas.py`) traducen los datos del paciente
+  a alcances, también los del corpus v3:
 
   | Dato del paciente | Alcance |
   |---|---|
@@ -122,7 +127,14 @@ numeran el frente en romanos.
   | Patología prediabetes (glucemia alterada en ayunas o tolerancia a la glucosa alterada), cuando el administrador la cree | `diabetes` |
   | Patología `Hipertensión` | `hipertension` |
   | Patología `Celiaquía` | `celiaquia` |
-  | `goal_category` = `lose_weight` | `lose_weight` |
+  | `goal_categories` incluye `lose_weight` | `lose_weight` |
+  | `goal_categories` incluye `maintain_weight`, `gain_weight`, `gain_muscle` o `sports_performance` | solo `general` (sin guía propia, DA-65) |
+  | `goal_categories` incluye `improve_habits` u `other` | no suma consultas propias: lo cubren las de base (DA-63) |
+  | `population` incluye `older_adult` | `personas_mayores` |
+  | `population` incluye `pregnancy` | `embarazo` |
+  | `population` incluye `lactation` | `lactancia` |
+  | `population` incluye `child` o `adolescent` | solo `general` (sin guía propia, DA-65) |
+  | Alergia, intolerancia o rechazo, con el nombre de catálogo del alimento o grupo | solo `general` (DA-63) |
   | Patología cardiovascular (dislipemia, cardiopatía), cuando el administrador la cree | `cardiovascular` |
   | Patología hígado graso (MASLD), cuando el administrador la cree | solo `general` (ver abajo) |
   | Patología renal (enfermedad renal crónica), cuando el administrador la cree | `renal` |
@@ -150,7 +162,7 @@ numeran el frente en romanos.
   para la inflamación y la fibrosis), actividad física, y nada de alcohol ni tabaco (cap. de
   tratamiento). Eso ya lo cubren la GAPA y su Manual (`general`).
   - El descenso de peso se cubre con OBE cuando el objetivo es bajar de peso
-    (`goal_category`).
+    (`goal_categories`).
   - No se mapea a `lose_weight` por la patología, porque hay hígado graso sin exceso de peso.
 - **Claves.** Son las de `pautas-de-adecuacion.md` y `reglas-clinicas.md`. CV, ERC y DLP
   son nuevas. DLP lleva el ID 31 porque no estaba en el inventario de corpus-v1 (01 a 30). Las fuentes de la OMS y la FAO no tienen clave, porque ninguna pauta ni regla las
@@ -408,13 +420,14 @@ No se evaluaron. Se anotan para cuando T49 o T65 muestren que hace falta más co
 
 No se incorporan los posicionamientos de ISSN (proteína y ejercicio) ni de ACSM, AND y DC
 (nutrición y rendimiento), que `pautas-de-adecuacion.md` anotaba para "aumentar masa
-muscular". Son de sociedades científicas extranjeras, y ese objetivo no tiene categoría
-(DA-49).
+muscular". Son de sociedades científicas extranjeras. Ese objetivo tiene categoría desde
+DA-64, pero sigue sin guía en el corpus.
 
-**Objetivos sin guía oficial** (masa muscular o deportista, aumentar de peso): Cristian
-decidió el 07/12/2026 mantener solo fuentes oficiales. En nutrición deportiva el criterio
-depende mucho del perfil de cada nutricionista. Los objetivos nuevos se tratan en una tarea
-aparte, junto con las poblaciones pendientes.
+**Objetivos sin guía oficial** (masa muscular o deportista, subir y mantener el peso):
+Cristian decidió el 07/12/2026 mantener solo fuentes oficiales. En nutrición deportiva el
+criterio depende mucho del perfil de cada nutricionista. Los objetivos y las poblaciones
+nuevas entraron en T79 (DA-64 y DA-65). Las fuentes que faltan se buscan para el corpus v4,
+en una tarea aparte.
 
 ## Poblaciones (corpus v3): embarazo, lactancia y personas mayores
 

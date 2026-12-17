@@ -59,9 +59,10 @@ de solo lectura (`RAG_DATABASE_URL`). El esquema de `nutria_rag` es SQL versiona
 corren con `npm run test:ia:integracion`. La ingesta (`app/rag/ingesta.py`) se corre con
 `npm run rag:ingesta`, una vez por versión del corpus; el modelo viene en la imagen
 (`app/rag/embeddings.py`, revisión fijada y SHA-256 en el Dockerfile). La recuperación arma la consulta solo con datos estructurados
-(patologías, `goal_category`, tipos de comida), nunca con texto libre del paciente. La
-recuperación usa `PGVectorStore` de `langchain-postgres` sobre la tabla propia
-`fragmento`; la llamada al modelo de lenguaje y las plantillas no usan LangChain. Las citas
+(patologías, `goal_categories`, `population`, nombres de catálogo de las alergias,
+intolerancias y rechazos, y tipos de comida), nunca con texto libre del paciente, las
+observaciones de las condiciones ni fechas (DA-63, DA-64). La recuperación
+usa `PGVectorStore` de `langchain-postgres` sobre la tabla propia `fragmento`; la llamada al modelo de lenguaje y las plantillas no usan LangChain. Las citas
 nombran un fragmento enviado y los números de sus oraciones (la IA no copia texto), y se
 validan contra los fragmentos enviados. La recuperación vive en `app/services/recuperacion/`
 (consultas y tabla de alcances, almacén, recuperador con sus `Parametros`); si falla, la

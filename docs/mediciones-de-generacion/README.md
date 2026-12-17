@@ -2516,6 +2516,48 @@ mayores. Plantilla v13 sin cambios. Casos nuevos C9 a C12. Detalle en
 - **Veredicto:** se cumple la hipótesis. Se adopta. La adecuación de los planes a cada
   población no tiene pautas T57: la juzga la nutricionista en T65.
 
+## 17/12/2026 — T83: usar la bibliografía en los textos (`plan_proposal_v15`)
+
+La v13 con la regla 6 ampliada: si hay un fragmento pertinente, las recomendaciones contextuales
+incluyen al menos una recomendación de alimentación citada, primero de la guía propia del
+paciente. Corpus v3 y `consulta_v3` sin cambios. Hipótesis, escrita antes de correr, y lectura de
+las citas en `docs/decisiones/uso-de-la-bibliografia-y-lenguaje-de-los-textos.md`.
+- **Frente a:** `t79-poblaciones-corpus-v3`.
+- [JSON](2026-12-17-openai-gpt-6-luna-t83-v15-bibliografia.json), US$ 0,39.
+
+### Resumen
+
+- 120 de 120 válidas, 119 sin bloqueantes (un texto libre en C9), P95 12,8 s.
+- **Planes sin citas: de 30 a 3 de 120,** más allá del ruido. C8, de 4 a 0 de 10, y los 10 citan
+  OBE.
+- Citas que el texto no recoge: de unas 71 de 228 a unas 28 de 304.
+- 2 de 304 citas tienen un respaldo que no alcanza (C5 #10 y C10 #10).
+- Ningún indicador empeora más allá del ruido. Los condimentos en almuerzo y cena de C3 suben de
+  12,5 % a 45 %.
+- Lenguaje de sistema en 57 de 120 planes y "la guía" en 20: no cambian.
+- **Veredicto:** se adopta, con esas dos citas como excepción.
+
+## 17/12/2026 — T83: lenguaje de los textos (`plan_proposal_v16`)
+
+La v15 con las reglas 8 y 9 cambiadas: los textos no nombran el contexto, el catálogo, el registro
+ni la bibliografía. Hipótesis y lectura de las citas en la misma ficha (DA-66).
+- **Frente a:** `t83-v15-bibliografia`. Pasa a ser la corrida anterior del próximo cambio.
+- [JSON](2026-12-17-openai-gpt-6-luna-t83-v16-lenguaje.json), US$ 0,39.
+- Repetición de C3, N=10 por plantilla: [v15](2026-12-17-openai-gpt-6-luna-t83-c3-v15.json) y
+  [v16](2026-12-17-openai-gpt-6-luna-t83-c3-v16.json), US$ 0,05 en total.
+
+### Resumen
+
+- 120 de 120 válidas, 119 sin bloqueantes (un texto libre en C1), 93,3 % sin ningún hallazgo, P95
+  11,3 s.
+- **Lenguaje de sistema: de 57 a 0 de 120 planes. "La guía": de 20 a 0.**
+- Planes sin citas: 2 de 120. Una de 326 citas con un respaldo que no alcanza (C10 #5).
+- Condimentos en almuerzo y cena de C3: de 45 % a 8 %, más allá del ruido. En la repetición dan
+  31 % con la v15 y 29 % con la v16: es variación entre planes.
+- Frente a la v13 (`t79-poblaciones-corpus-v3`), lo único que supera el ruido en el total es
+  propuestas con citas, de 75 % a 98,3 %. Por caso, C11 sube opciones con receta de 91,7 % a 100 %.
+- **Veredicto:** se adopta.
+
 ## Cómo comparar
 
 Para que una corrida nueva sea comparable con estas:

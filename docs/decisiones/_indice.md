@@ -88,6 +88,7 @@ El resumen con numeración DA para los informes de avance está en
 | [Consultas de base y de restricciones en la recuperación del RAG (`consulta_v2`)](consultas-de-base-de-la-recuperacion.md) | T79 |
 | [Objetivos múltiples y población del paciente en la recuperación (`consulta_v3`)](objetivos-multiples-y-poblacion-del-paciente.md) | T79 |
 | [Composición del corpus v3: guías de embarazo, lactancia y personas mayores](composicion-del-corpus-v3.md) | T79 |
+| [Uso de la bibliografía y lenguaje de los textos (plantillas v15 y v16)](uso-de-la-bibliografia-y-lenguaje-de-los-textos.md) | T83 |
 
 ## Frontend
 

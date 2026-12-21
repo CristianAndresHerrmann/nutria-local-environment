@@ -337,6 +337,9 @@ en el corpus para que el RAG lo lleve a la IA como texto, y para el criterio del
 | Frutas y verduras de estación en el PDF (RF-32, DA-54) | S | La tabla del MAN p. 46 es nacional, y el Manual pide usar sus herramientas "adaptadas al medio en el cual se vive". ¿Sirve para la región de las pacientes? |
 | Frutas y verduras de estación en el PDF (RF-32, DA-54) | V | La sección es una orientación general de compra y no se cruza con las condiciones del paciente, así que puede nombrar un alimento que el plan excluye (por ejemplo, el ajo en invierno). ¿Hace falta filtrarla por alergias, intolerancias o reglas de patología? |
 | Frutas y verduras de estación en el PDF (RF-32, DA-54) | V | La estación por defecto sale de la fecha de exportación, con cortes el 21/3, el 21/6, el 21/9 y el 21/12. ¿Son adecuados? |
+| Ilustración del método del plato (RF-33, DA-67) | V | ¿La ilustración es correcta para entregarla con el plan: grupos, proporciones, alimentos dibujados y textos? |
+| Ilustración del método del plato (RF-33, DA-67) | V | Los dos cuartos salen de guías para diabetes tipo 2 y obesidad en adultos (DM2 p. 248, OBE p. 33); la GAPA solo respalda el medio plato de verduras. ¿Sirve igual para todos los pacientes, incluidos niños, embarazo y otras patologías? |
+| Ilustración del método del plato (RF-33, DA-67) | V | Es la misma para todos, así que puede mostrar un alimento que el plan excluye (por ejemplo, el huevo). ¿Alcanza con la aclaración "Los alimentos dibujados son ejemplos: elegí los de tu plan."? |
 
 ## Respuestas tentativas para T65
 

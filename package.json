@@ -5,6 +5,8 @@
   "scripts": {
     "tarea": "node scripts/nueva-tarea.mjs",
 
+    "certs": "node -e \"process.env.TRUST_STORES='system,nss'; require('node:child_process').execFileSync('mkcert', ['-install'], { stdio: 'inherit' })\" && mkcert -cert-file nutria-backend/traefik/certs/local.pem -key-file nutria-backend/traefik/certs/local-key.pem local.nutria.com \"*.local.nutria.com\"",
+
     "up": "npm run rag:esquema && docker compose -f nutria-backend/docker-compose.yml up -d --build",
     "dev": "npm run rag:esquema && docker compose -f nutria-backend/docker-compose.yml up --build --watch",
     "down": "docker compose -f nutria-backend/docker-compose.yml down",

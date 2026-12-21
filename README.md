@@ -78,7 +78,24 @@ administrador); en Linux/macOS, `/etc/hosts`:
 127.0.0.1 db.local.nutria.com
 ```
 
-**4. Levantar el stack:**
+**4. Generar el certificado HTTPS local**, una sola vez por máquina. Instalar
+[mkcert](https://github.com/FiloSottile/mkcert) (en Windows,
+`winget install FiloSottile.mkcert`, y abrir una terminal nueva) y correr:
+
+```bash
+npm run certs
+```
+
+Crea una autoridad certificadora propia de la máquina, la agrega a las de confianza
+(Windows pide confirmarlo) y genera el certificado de `local.nutria.com` y sus
+subdominios en `nutria-backend/traefik/certs/`, que no se versiona. La clave de esa
+autoridad (`rootCA-key.pem`, en la carpeta que muestra `mkcert -CAROOT`) no se
+comparte: con ella se puede firmar un certificado de cualquier sitio que tu máquina
+aceptaría. El certificado vence a los dos años y tres meses: se renueva con el mismo
+comando y reiniciando el proxy (`npm run down` y `npm run up`). Para deshacerlo,
+`mkcert -uninstall`.
+
+**5. Levantar el stack:**
 
 ```bash
 npm run up
@@ -88,7 +105,7 @@ La primera vez construye las imágenes (tarda unos minutos). Antes de levantar, 
 o deja al día los roles y las bases (`db:bases`) y el esquema de la base del corpus
 (`rag:esquema`). Las migraciones se aplican solas al arrancar el backend.
 
-**5. Cargar los datos de prueba:**
+**6. Cargar los datos de prueba:**
 
 ```bash
 npm run db:seed
@@ -104,17 +121,17 @@ Opcional, para usar el panel de cuentas (`/admin`): completar `ADMIN_EMAIL` y
 `ADMIN_PASSWORD` en `nutria-backend/.env` y correr `npm run db:create-admin`. El
 administrador entra con el mismo login.
 
-**6. Verificar:**
+**7. Verificar:**
 
 | URL | Qué debería verse |
 |---|---|
-| http://local.nutria.com | Login de la aplicación (entrar con las credenciales del paso 5) |
-| http://api.local.nutria.com/health | `{"status":"ok", ...}` del backend |
-| http://ia.local.nutria.com/health | `{"status":"ok", ...}` del servicio de IA |
-| http://swagger.local.nutria.com | Documentación interactiva de la API |
-| http://db.local.nutria.com | pgAdmin, con la base del stack ya registrada |
+| https://local.nutria.com | Login de la aplicación (entrar con las credenciales del paso 6) |
+| https://api.local.nutria.com/health | `{"status":"ok", ...}` del backend |
+| https://ia.local.nutria.com/health | `{"status":"ok", ...}` del servicio de IA |
+| https://swagger.local.nutria.com | Documentación interactiva de la API |
+| https://db.local.nutria.com | pgAdmin, con la base del stack ya registrada |
 
-**7. Correr las pruebas:** `npm run test:backend` y `npm run test:frontend` (ver
+**8. Correr las pruebas:** `npm run test:backend` y `npm run test:frontend` (ver
 [Tests](#tests)).
 
 Para bajar el stack: `npm run down` (los datos quedan en el volumen de Postgres).
@@ -210,7 +227,7 @@ secciones "Corpus del RAG", "Ingesta del corpus" y "Calibración de la recuperac
 Todos corren antes `db:bases`, que levanta `postgres` si no está, espera a que
 responda y deja al día los roles y las bases.
 
-Con el stack levantado (`npm run up`), la base también se puede ver desde el navegador en http://db.local.nutria.com (pgAdmin, sin login; ver README de `nutria-backend/` para los virtual hosts).
+Con el stack levantado (`npm run up`), la base también se puede ver desde el navegador en https://db.local.nutria.com (pgAdmin, sin login; ver README de `nutria-backend/` para los virtual hosts).
 
 | Comando | Qué hace |
 |---|---|
@@ -285,7 +302,7 @@ sincronizado.
 
 El **frontend tiene hot reload al iniciar desde Docker Desktop**. Una vez creados
 los contenedores con `npm run up`, podés detener/iniciar el stack desde la interfaz
-de Docker Desktop: guardás un archivo y Vite actualiza `http://local.nutria.com`.
+de Docker Desktop: guardás un archivo y Vite actualiza `https://local.nutria.com`.
 No requiere una terminal abierta ni ejecutar Compose Watch.
 
 El compose monta `src/`, `public/`, `index.html` y `vite.config.js` del frontend en

@@ -55,6 +55,12 @@ Las pruebas viven en `e2e/`, en el repo raíz, con `e2e/docker-compose.yml`. El 
 - **Versiones en la CI.** El repo que dispara se prueba en el commit del PR. Los otros, en
   la rama con el mismo nombre si existe, y si no en `development`. Una tarea que toca
   varios repos se prueba junta antes de mergear.
+- **Disparadores.** Los PR de `nutria-frontend`, `nutria-backend` y la raíz, y a mano. Un
+  push a `master` de la raíz no: correría contra `development` de los otros repos, donde la
+  tarea todavía no está.
+- **Una corrida por tarea.** Si la tarea toca backend y frontend, corre solo en el PR del
+  frontend, con las dos ramas: es el que depende del otro. El del backend la saltea si
+  la rama del frontend tiene commits sin integrar.
 - **Sin reintentos.** Una prueba inestable tiene que verse.
 
 ## Consecuencias
@@ -65,6 +71,9 @@ Las pruebas viven en `e2e/`, en el repo raíz, con `e2e/docker-compose.yml`. El 
 - Los repos siguen a `master` del repo raíz, sin SHA fijo: un cambio en la suite rige para
   todos en su próximo PR. Es la única excepción a fijar por SHA, y vale porque es un repo
   propio y el workflow no usa secrets.
+- Un commit del backend posterior a la corrida del frontend no se prueba solo: hay que
+  repetirla desde el PR del frontend. Es el costo de correr una vez, porque un repo no puede
+  disparar el workflow de otro sin un secret.
 - El check obligatorio sigue siendo `ci`. El E2E corre en un workflow aparte, así el
   despliegue a staging, que reutiliza `ci.yml`, no lo espera.
 - `nutria-ia` no lo llama: su contrato con el backend ya tiene pruebas en los dos repos.

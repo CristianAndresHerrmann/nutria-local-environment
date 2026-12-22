@@ -64,8 +64,14 @@ README de cada repo.
 ## E2E
 
 `.github/workflows/e2e.yml` del repo raíz (DA-69): descarga los cuatro repos y corre
-`npm run test:e2e`, el mismo compose que en local. Lo disparan un push o un PR a `master`
-de la raíz, y los PR de backend y frontend por `workflow_call`.
+`npm run test:e2e`, el mismo compose que en local. Lo disparan los PR de backend y
+frontend (`workflow_call`), un PR a `master` de la raíz y `workflow_dispatch`. Un push a la
+raíz no: probaría contra `development` de los otros repos, sin la tarea en curso.
+
+Una tarea de backend y frontend corre una sola vez, en el PR del frontend. El job `decidir`
+saltea el del backend si el frontend tiene una rama con el mismo nombre y commits sin
+integrar en `development`. Si el backend cambia después de esa corrida, hay que repetirla
+desde el PR del frontend ("Re-run all jobs"), que toma lo último de las dos ramas.
 
 - El repo que dispara se prueba en su commit. Los otros, en la rama con el mismo nombre si
   existe, y si no en `development`: por eso una tarea usa el mismo nombre de rama en todos

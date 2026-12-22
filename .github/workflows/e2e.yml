@@ -4,13 +4,15 @@
 # nutria-frontend y nutria-backend lo llaman en sus PR (workflow_call), con la
 # versión de `master` de este repo. Ahí `GITHUB_REPOSITORY` y `GITHUB_SHA` son los
 # del repo que llama.
+#
+# Un push a `master` de este repo no lo dispara: correría contra `development` de los
+# otros, donde la tarea todavía no está, y repetiría lo que ya prueban sus PR. Para un
+# cambio que es solo de este repo, un PR o "Run workflow".
 name: E2E
 
 on:
   workflow_call:
   workflow_dispatch:
-  push:
-    branches: [master]
   pull_request:
     branches: [master]
 
@@ -22,7 +24,42 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Una tarea de backend y frontend corre una sola vez, en el PR del frontend: las dos
+  # corridas probarían las mismas ramas. El PR del backend la saltea si en el frontend
+  # hay una rama con el mismo nombre y commits que no están en `development`. Que la rama
+  # exista no alcanza: quedan después del merge. Si algo falla al averiguarlo, corre.
+  decidir:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      correr: ${{ steps.decidir.outputs.correr }}
+
+    steps:
+      - name: Decidir si corre acá o en el PR del frontend
+        id: decidir
+        env:
+          RAMA: ${{ github.head_ref || github.ref_name }}
+        run: |
+          correr=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && [ "${GITHUB_REPOSITORY#*/}" = nutria-backend ]; then
+            repo="$(mktemp -d)"
+            git init -q --bare "$repo"
+            if git -C "$repo" fetch -q --filter=tree:0 "https://github.com/$GITHUB_REPOSITORY_OWNER/nutria-frontned.git" \
+              refs/heads/development:refs/heads/development "refs/heads/$RAMA:refs/heads/tarea"; then
+              codigo=0
+              git -C "$repo" merge-base --is-ancestor tarea development || codigo=$?
+              # 1 es "tiene commits sin integrar"; cualquier otro código no saltea.
+              if [ "$codigo" = 1 ]; then correr=false; fi
+            fi
+          fi
+          echo "correr=$correr" >> "$GITHUB_OUTPUT"
+          if [ "$correr" = false ]; then
+            echo "Las E2E de \`$RAMA\` corren en el PR de nutria-frontned, con las dos ramas. Si el backend cambia después de esa corrida, repetila desde ahí con \"Re-run all jobs\"." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   e2e:
+    needs: decidir
+    if: needs.decidir.outputs.correr == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
 
@@ -34,7 +71,7 @@ jobs:
       # producción.
       #
       # El repo del frontend se llama `nutria-frontned` en GitHub. Si se renombra, hay
-      # que cambiarlo acá: aunque GitHub redirija, el PR del frontend no se
+      # que cambiarlo acá y en `decidir`: aunque GitHub redirija, el PR del frontend no se
       # reconocería como el repo que dispara y se probaría `development`.
       - name: Elegir la versión de cada repo
         id: refs

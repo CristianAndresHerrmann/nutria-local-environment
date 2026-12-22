@@ -188,9 +188,14 @@ se abre arrastrando el `trace.zip` a https://trace.playwright.dev, que la proces
 navegador, o con `npx playwright show-trace <archivo>`. Para bajar los contenedores que
 quedan detenidos: `docker compose -f e2e/docker-compose.yml down`.
 
-En la CI corren en cada PR de `nutria-frontend` y `nutria-backend`, y en cada push a
-`master` de este repo (`.github/workflows/e2e.yml`). El repo del PR se prueba en su commit;
+En la CI corren en cada PR de `nutria-frontend`, de `nutria-backend` y de este repo
+(`.github/workflows/e2e.yml`). Un push directo a `master` de este repo no las dispara: se
+corren a mano desde Actions, con "Run workflow". El repo del PR se prueba en su commit;
 los otros, en la rama con el mismo nombre si existe, o en `development`.
+
+Una tarea de backend y frontend corre una sola vez, en el PR del frontend. Para eso, la rama
+del frontend tiene que estar subida antes de abrir el PR del backend. Si el backend cambia
+después de esa corrida, se repite desde el PR del frontend con "Re-run all jobs".
 
 ### Contrato backend ↔ IA
 

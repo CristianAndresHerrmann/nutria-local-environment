@@ -55,6 +55,7 @@ tiene ficha ahí no es una regla. Las decisiones que lo fundamentan son DA-29 y 
 | Archivo | Qué hace |
 |---|---|
 | `validatePlan.js` | Entrada del motor. `validatePlan({ plan, conditions, catalog }) → Hallazgo[]` y `validationResult(findings)` (para `ai_generation.validation_result`). |
+| `validateRecipe.js` | Una receta sin guardar, propuesta por la IA (T69, DA-70): condiciones, reglas por patología y R-06, sin composición. Una regla nueva que alcance ítems de receta se suma también acá. |
 | `directCondition.js` | Regla de condición directa (RF-37, RF-43). |
 | `pathologyRule.js` | Regla por patología (RF-43, RF-47): evalúa las filas de `clinical_rule` de las patologías del paciente. |
 | `itemCategories.js` | Categorías que cada tipo de ítem aporta a la composición. |

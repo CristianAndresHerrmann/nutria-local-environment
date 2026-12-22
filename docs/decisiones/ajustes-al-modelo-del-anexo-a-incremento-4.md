@@ -1,7 +1,7 @@
 # Ajustes al modelo de datos del Anexo A — Incremento 4
 
 **Fecha:** 09/12/2026
-**Tarea relacionada:** T63, T72
+**Tarea relacionada:** T63, T72, T69
 
 ## Contexto
 
@@ -111,6 +111,26 @@ servicio y el repositorio: el registro se escribe solo dentro de `approve`.
 | GENERACION_IA.modificaciones_profesional | tabla `plan_modification`: `baseline`, conteos de ítems, `edited_text_fields`, `removed_citation_count`, `findings` y `summary` | `PlanModification` (relación `Plan.modification`, `AiGeneration.modifications`) |
 | — | `ai_generation.proposal` | `AiGeneration.proposal` |
 
+### Generación de recetas (T69)
+
+La migración `agrega_generacion_de_recetas` incorpora `GENERACION_IA.tipo` y `receta_id`, que
+T32 dejó pendientes hasta definir de qué cuelga una generación de receta (DA-70,
+`generacion-de-recetas.md`): cuelga del plan desde el que se pidió, también si falla. `type`
+tiene `plan` por defecto, así que las filas existentes no cambian de significado.
+
+| Constraint | Regla |
+|---|---|
+| `ai_generation_plan_chk` (reemplazada) | En una generación de plan, `plan_id` presente si y solo si salió bien, como antes. En una de receta, siempre presente. |
+| `ai_generation_recipe_chk` | `recipe_id` solo en una generación de receta exitosa. |
+
+| Anexo A | Columna | Modelo en Prisma |
+|---|---|---|
+| GENERACION_IA.tipo | `type`: plan → `plan`, receta → `recipe` | `AiGeneration.type` (`AiGenerationType`) |
+| GENERACION_IA.receta_id | `recipe_id`: opcional y única, con FK `SET NULL`. Es `NULL` si el profesional descartó la propuesta. | `AiGeneration.recipeId` (relación `Recipe.aiGeneration`) |
+
+`ai_generation.proposal` guarda en estas filas la receta propuesta, antes de los cambios del
+profesional.
+
 ### Lo que sigue diferido
 
 | Atributo | Destino |
@@ -127,3 +147,4 @@ servicio y el repositorio: el registro se escribe solo dentro de `approve`.
 - Los `CHECK` de T72 y el `UNIQUE` del registro también tienen pruebas de integración en
   `plan.repository.int.test.js`. Una aprobación que no puede escribir su registro no deja
   el plan aprobado.
+- Los `CHECK` de T69 tienen las suyas en `recipeGeneration.service.int.test.js`.

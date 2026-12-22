@@ -63,6 +63,14 @@ backend.
    Después, entrar a `https://<APP_HOST>` con una cuenta existente y ver que los datos
    siguen.
 
+## Generación de recetas (T69)
+
+- **Orden.** El mismo de los pasos: `nutria-ia` antes que el backend, y el frontend al final.
+  Con el servicio de IA anterior, proponer una receta falla; el resto sigue igual.
+- **Variables opcionales** en el `.env` del backend, por defecto 20 por hora:
+  `RECIPE_GENERATION_RATE_LIMIT_MAX` y `RECIPE_GENERATION_RATE_LIMIT_WINDOW_MS`.
+- **Migración.** `agrega_generacion_de_recetas` se aplica sola al arrancar el backend.
+
 ## Si algo sale mal
 
 Ningún paso borra datos. Mientras se resuelve, se puede volver a la versión anterior:

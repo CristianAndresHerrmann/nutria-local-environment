@@ -39,3 +39,32 @@ test('generar una propuesta, ver el bloqueo, corregirla y revalidarla', async ({
   await expect(noReconocido).toHaveCount(0);
   await expect(aprobar).toBeEnabled();
 });
+
+test('proponer una receta con IA, cambiar una cantidad, incorporarla y guardar el borrador (RF-39)', async ({ page, api }) => {
+  const paciente = await api.crearPacienteConAlergia();
+  const borrador = await api.crearBorradorSinBloqueos(paciente);
+  const receta = `Receta IA ${paciente.lastName}`;
+
+  await page.goto(`/pacientes/${paciente.id}/planes/${borrador.id}`);
+  const almuerzo = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Almuerzo', exact: true }) });
+  await page.getByRole('button', { name: 'Editar propuesta' }).click();
+  await almuerzo.getByRole('button', { name: 'Proponer receta con IA' }).click();
+
+  const dialogo = page.getByRole('dialog', { name: 'Receta propuesta con IA' });
+  await expect(dialogo.getByText('Propuesta generada con IA.')).toBeVisible();
+  await dialogo.getByLabel(/^Nombre/).fill(receta);
+  await dialogo.getByRole('textbox', { name: /^Cantidad de/ }).first().fill('2 tazas ficticias');
+  await dialogo.getByRole('button', { name: 'Incorporar al plan' }).click();
+
+  await expect(dialogo).toHaveCount(0);
+  await expect(almuerzo).toContainText(receta);
+  await page.getByRole('button', { name: 'Guardar cambios' }).click();
+  await expect(page.getByText('Cambios guardados.')).toBeVisible();
+  await page.reload();
+  await expect(almuerzo).toContainText(receta);
+
+  // Sin marcar la casilla queda fuera del catálogo: solo aparece entre las no disponibles.
+  const [guardada] = (await api.llamar('GET', '/recipes?includeUnavailable=true')).filter(({ name }) => name === receta);
+  expect(guardada).toMatchObject({ origin: 'ai_generated', availableInCatalog: false, own: true });
+  expect(guardada.ingredients[0].quantityDescription).toBe('2 tazas ficticias');
+});

@@ -13,3 +13,7 @@ datos-rag/
 .claude/skills
 
 .DS_Store
+
+# Pruebas E2E: trazas de las que fallan y dependencias locales.
+e2e/resultados/
+e2e/node_modules/

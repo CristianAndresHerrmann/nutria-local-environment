@@ -2,7 +2,8 @@
 
 Este repo chico versiona lo que es común a los tres repos de NutrIA: reglas para
 asistentes de IA (`AGENTS.md`, `.agents/skills/`), decisiones técnicas
-(`docs/decisiones/`) y los comandos de este archivo. Los tres repos de código se
+(`docs/decisiones/`), las pruebas de extremo a extremo (`e2e/`) y los comandos de este
+archivo. Los tres repos de código se
 clonan como carpetas hermanas dentro de esta:
 
 ```
@@ -173,6 +174,7 @@ Docker": corre con el Node del host porque solo invoca `git`.
 | `npm run test:ia` | `pytest` del servicio de IA, en el servicio `ia-test` del compose (etapa `test` del Dockerfile de `nutria-ia`, con `requirements-dev.txt`). Sin las pruebas de `integracion`. |
 | `npm run test:ia:integracion` | Pruebas de `nutria-ia` contra el Postgres del compose: roles y esquema de la base del corpus, ingesta y recuperación. Antes corre `rag:esquema`. |
 | `npm run test:frontend` | Vitest del frontend. |
+| `npm run test:e2e` | Pruebas de extremo a extremo con Playwright (`e2e/`), en un stack aislado con el proveedor de IA simulado. No necesita `.env` ni el stack levantado, y no toca la base de desarrollo. |
 
 La integración usa las credenciales y el servidor de `DATABASE_URL`, cambiando la
 base por `nutria_test`. Esa base queda reservada para pruebas y se vacía en cada
@@ -180,6 +182,15 @@ corrida; la base de desarrollo no se modifica. Opcionalmente se puede definir
 `TEST_DATABASE_URL` en `nutria-backend/.env`: debe apuntar a `nutria_test` con el
 schema `public`, o el comando falla antes del reset. Los archivos `*.int.test.js`
 se excluyen de la suite unitaria. No requiere levantar IA ni frontend.
+
+Cuando una prueba E2E falla, deja una captura y una traza en `e2e/resultados/`. La traza
+se abre arrastrando el `trace.zip` a https://trace.playwright.dev, que la procesa en el
+navegador, o con `npx playwright show-trace <archivo>`. Para bajar los contenedores que
+quedan detenidos: `docker compose -f e2e/docker-compose.yml down`.
+
+En la CI corren en cada PR de `nutria-frontend` y `nutria-backend`, y en cada push a
+`master` de este repo (`.github/workflows/e2e.yml`). El repo del PR se prueba en su commit;
+los otros, en la rama con el mismo nombre si existe, o en `development`.
 
 ### Contrato backend ↔ IA
 

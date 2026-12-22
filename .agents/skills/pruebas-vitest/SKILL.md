@@ -17,7 +17,7 @@ fundamento están en `docs/decisiones/estrategia-de-pruebas.md`, en el repo raí
 | Unitarias (backend y frontend) | `npm run test:backend`, `npm run test:frontend` | Cada cambio | **Implementadas** |
 | Lint del frontend (oxlint) | `npm run lint:frontend` | Cada cambio | Previsto: el comando no existe todavía en la raíz |
 | Integración del backend contra Postgres | `npm run test:backend:integration` | Al cerrar cada tarea del backend y en CI | **Implementada** (AUD-001) |
-| E2E de camino feliz (Playwright) | `npm run test:e2e` | Al cerrar tareas que toquen esos flujos, y el incremento | Previsto |
+| E2E de camino feliz (Playwright) | `npm run test:e2e` | Al cerrar tareas que toquen esos flujos, el incremento, y en la CI de los PR de frontend y backend | **Implementada** para los flujos esenciales (T75) |
 | Carga y estrés (k6) | `npm run test:load` | Al cerrar el incremento, y en staging | Previsto |
 
 **No inventar un comando previsto como si existiera.** Hasta que una tarea lo
@@ -97,6 +97,22 @@ demás escenarios de la estrategia siguen pendientes.
   - Reglas que dependen de datos guardados.
   - Validación de cada respuesta contra su schema de Swagger.
 - Un test aparte verifica que el seed corre sobre base vacía.
+
+## E2E
+
+Viven en `e2e/`, en el repo raíz (DA-69, `docs/decisiones/pruebas-e2e-en-el-repo-raiz.md`).
+Cubren el login, la ficha del paciente con su primera consulta, las recetas propias, el
+bloqueo por una alergia nueva, y generar, corregir, aprobar y exportar un plan. Se suma una
+prueba solo si el flujo cruza varias pantallas y su rotura no la vería otra suite.
+
+- Cada prueba crea su paciente ficticio con `e2e/soporte/api.js`; los catálogos y la
+  cuenta salen del seed. No usar los pacientes del seed: las pruebas corren en paralelo.
+- La API solo prepara datos. Lo que se prueba va por la pantalla.
+- Ubicar los elementos por rol y texto visible, como los ve el usuario, sin `data-testid`.
+- No depender de los textos ni de los alimentos que elige el proveedor simulado.
+- Una prueba que falla a veces se arregla; no se agregan reintentos ni esperas fijas.
+- Al subir la versión de `@playwright/test`, subir también la de la imagen en
+  `e2e/Dockerfile`: tienen que ser iguales.
 
 ## Casos obligatorios (cuando el endpoint/servicio los involucra)
 

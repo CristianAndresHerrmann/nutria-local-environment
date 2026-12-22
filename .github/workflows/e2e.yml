@@ -1,0 +1,108 @@
+# Pruebas de extremo a extremo (T75, DA-69) con los tres repos juntos: el mismo
+# compose que `npm run test:e2e` en local. Sin secrets ni variables.
+#
+# nutria-frontend y nutria-backend lo llaman en sus PR (workflow_call), con la
+# versión de `master` de este repo. Ahí `GITHUB_REPOSITORY` y `GITHUB_SHA` son los
+# del repo que llama.
+name: E2E
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      # El repo que dispara va en su commit. Los demás, en la rama con el mismo nombre
+      # si existe: así una tarea que toca varios repos se prueba junta antes de
+      # mergear. Si no existe, en su rama de integración. `master` no cuenta como
+      # nombre compartido: en este repo es la rama de trabajo y en los otros es
+      # producción.
+      #
+      # El repo del frontend se llama `nutria-frontned` en GitHub. Si se renombra, hay
+      # que cambiarlo acá: aunque GitHub redirija, el PR del frontend no se
+      # reconocería como el repo que dispara y se probaría `development`.
+      - name: Elegir la versión de cada repo
+        id: refs
+        env:
+          RAMA: ${{ github.head_ref || github.ref_name }}
+        run: |
+          elegir() {
+            local repo="$1" ref="$2" codigo=0
+            if [ "$repo" = "${GITHUB_REPOSITORY#*/}" ]; then
+              ref="$GITHUB_SHA"
+            elif [ "$RAMA" != master ]; then
+              git ls-remote --exit-code --heads "https://github.com/$GITHUB_REPOSITORY_OWNER/$repo.git" \
+                "refs/heads/$RAMA" > /dev/null || codigo=$?
+              # 2 es "no existe"; cualquier otro código es una falla de verdad.
+              case "$codigo" in
+                0) ref="$RAMA" ;;
+                2) ;;
+                *) exit "$codigo" ;;
+              esac
+            fi
+            echo "$repo: $ref"
+            echo "$repo=$ref" >> "$GITHUB_OUTPUT"
+          }
+          elegir nutria-local-environment master
+          elegir nutria-backend development
+          elegir nutria-frontned development
+          elegir nutria-ia development
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository_owner }}/nutria-local-environment
+          ref: ${{ steps.refs.outputs.nutria-local-environment }}
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository_owner }}/nutria-backend
+          ref: ${{ steps.refs.outputs.nutria-backend }}
+          path: nutria-backend
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository_owner }}/nutria-frontned
+          ref: ${{ steps.refs.outputs.nutria-frontned }}
+          path: nutria-frontend
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository_owner }}/nutria-ia
+          ref: ${{ steps.refs.outputs.nutria-ia }}
+          path: nutria-ia
+          persist-credentials: false
+
+      - name: Pruebas E2E
+        run: npm run test:e2e
+
+      - name: Logs del stack
+        if: failure()
+        run: docker compose -f e2e/docker-compose.yml logs backend ia frontend postgres
+
+      # Para ver una traza: `npx playwright show-trace <trace.zip>`.
+      - name: Subir las trazas
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: resultados-e2e
+          path: e2e/resultados
+          if-no-files-found: ignore
+          retention-days: 7

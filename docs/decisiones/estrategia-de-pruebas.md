@@ -2,6 +2,7 @@
 
 **Fecha:** 24/10/2026
 **Tarea relacionada:** T23
+**Actualizada por:** [Pruebas E2E en el repo raíz](pruebas-e2e-en-el-repo-raiz.md) (T75)
 
 ## Contexto
 
@@ -54,7 +55,7 @@ Dentro de esa opción se decidió además:
 | Unitarias | Lógica de negocio, schemas, aislamiento con fakes, spec OpenAPI | Vitest | Junto al código, `*.test.js` | `npm run test:backend`, `npm run test:frontend` | Cada cambio | Implementadas |
 | Lint | Errores de código del frontend | oxlint (ya en `nutria-frontend`) | Config del repo | `npm run lint:frontend` (previsto) | Cada cambio | Falta el comando en la raíz |
 | Integración (backend) | API real contra Postgres, repositorios, restricciones y transacciones | Vitest, con config aparte | Junto al módulo, `*.int.test.js` | `npm run test:backend:integration` | Al cerrar cada tarea del backend y en CI | Implementada (AUD-001) |
-| E2E | Camino feliz de los flujos necesarios, en el navegador | Playwright | `nutria-frontend/e2e/` | `npm run test:e2e` (previsto) | Al cerrar cada tarea que toque esos flujos, y al cerrar el incremento | Definida |
+| E2E | Camino feliz de los flujos necesarios, en el navegador | Playwright | `e2e/`, en el repo raíz | `npm run test:e2e` | Al cerrar cada tarea que toque esos flujos, al cerrar el incremento y en la CI de los PR del frontend y del backend | Implementada para los flujos esenciales (T75) |
 | Carga | Umbrales de los RNF medibles, con pocos usuarios | k6 | A definir al implementarla | `npm run test:load` (previsto) | Al cerrar el incremento, y en staging | Definida |
 | Estrés | Dónde se degrada el sistema y qué conviene mejorar | k6 (los mismos escenarios) | Ídem | Ídem, con otra configuración | Cuando haya uso real | Más adelante |
 
@@ -96,29 +97,30 @@ integración de esta estrategia siguen pendientes.
 
 ### E2E
 
-- **Stack aislado** bajo un *profile* del compose, que `npm run up` no levanta:
-  - `backend-e2e`: la misma imagen, contra una base `nutria_e2e`. Al arrancar hace
-    `migrate reset` y corre el seed.
-  - `frontend-e2e`: la misma imagen, apuntando a `backend-e2e`.
-  - `e2e`: la imagen oficial de Playwright.
-- El navegador le habla a `frontend-e2e` y este a `backend-e2e` por la red de Docker,
-  sin el proxy ni el archivo `hosts`. No usa puertos del host, así que convive con el
-  stack de desarrollo levantado.
-- `nutria_e2e` va aparte de `nutria_test`, porque la integración la resetea mientras
-  corre.
-- Hay que sumar `frontend-e2e` a `allowedHosts` de Vite y a `CORS_ORIGIN` del
-  `backend-e2e`. No prueba el ruteo de Traefik, que es infraestructura.
-- **Flujos, solo el camino feliz:**
-  1. Login.
-  2. Alta de paciente con datos clínicos y contextuales.
-  3. Condiciones.
-  4. Consulta con mediciones y hábitos.
-  5. Receta.
-  6. Recomendación.
+Implementadas en T75 para los flujos esenciales. El stack, los datos y la CI están en
+[su decisión](pruebas-e2e-en-el-repo-raiz.md), que cambia lo previsto acá al principio: un
+stack propio en el repo raíz, en vez de un *profile* del compose del backend y una base en
+el Postgres de desarrollo.
 
-  Se suman flujos a medida que hagan falta.
+- **Escenarios:**
+
+  | Archivo (`e2e/tests/`) | Qué recorre | Requerimientos |
+  |---|---|---|
+  | `login.spec.js` | Abrir una ficha sin sesión lleva al login; con la contraseña equivocada no entra; con la correcta vuelve a la ficha pedida; cerrar la sesión exige entrar de nuevo | RNF-05 |
+  | `ficha.spec.js` | Alta de un paciente, una alergia y su primera consulta con peso, talla (IMC calculado) y un hábito; editar un dato no pierde los demás | RF-04, RF-07, RF-11, RF-18, RF-22 |
+  | `recetas.spec.js` | Crear una receta propia y usarla en un borrador | RF-27, RF-40 |
+  | `restricciones.spec.js` | Una alergia registrada después bloquea un borrador que se podía aprobar | RF-43, RF-46 |
+  | `generacion.spec.js` | Generar una propuesta y ver su bloqueo, con "Aprobar" deshabilitado y su motivo; reemplazar el ítem, guardar y ver que la revalidación lo levanta | RF-34, RF-40, RF-43, RF-46 |
+  | `aprobacion.spec.js` | Aprobar un plan sin bloqueos, verlo en solo lectura (también al reabrirlo) y crear un plan nuevo a partir de él; el vigente sigue siendo el aprobado | RF-42, RF-48 |
+  | `aprobacion.spec.js` | Aprobar con un paciente sin datos clínicos: exige la confirmación | RF-45 |
+  | `exportacion.spec.js` | Un borrador no ofrece exportar; un plan aprobado descarga un PDF de hasta 500 KB | RF-49, RNF-12 |
+
+- **Criterio para sumar una:** el flujo cruza varias pantallas y su rotura no la vería
+  ninguna otra suite. Por eso quedan afuera las cuentas de nutricionista, el aislamiento
+  entre ellas, las recomendaciones y el curado del catálogo, que cubre la integración.
+- **Pendiente:** la generación de recetas con IA, cuando se implemente (T69).
 - Los errores de validación se cubren con las unitarias de cada mapeo y la revisión de
-  cada formulario. No se escriben E2E de casos de error.
+  cada formulario. No se escriben E2E de errores de formulario.
 
 ### Carga y estrés
 
@@ -179,15 +181,15 @@ Cada una entra cuando existe lo que prueba.
 
 ## Consecuencias
 
-- Las unitarias y la integración contra Postgres están implementadas. Los demás tipos
-  se implementan en sus propias tareas; el skill `pruebas-vitest` distingue el estado.
+- Las unitarias, la integración contra Postgres y el E2E de los flujos esenciales están
+  implementados. Los demás tipos se implementan en sus propias tareas; el skill `pruebas-vitest` distingue el estado.
 - No se versionan scripts de verificación sueltos. Lo que hoy hace un script
   descartable (el recorrido de T23, el volumen de referencia, la medición de RNF-01)
   pasa a ser una prueba de integración, de E2E o de carga.
-- El compose suma servicios bajo un *profile* (`backend-e2e`, `frontend-e2e`, `e2e` y el
-  de k6). No cambian `npm run up` ni `npm run dev`.
-- Hay dos bases más en el Postgres local (`nutria_test`, `nutria_e2e`), que las pruebas
-  recrean en cada corrida.
+- El E2E tiene su propio compose (`e2e/docker-compose.yml`). No cambian `npm run up` ni
+  `npm run dev`.
+- Hay una base más en el Postgres local (`nutria_test`), que la integración recrea en cada
+  corrida. La del E2E vive en memoria, en su propio Postgres.
 - Las pruebas que llaman al proveedor de IA real (carga de la generación y evaluaciones)
   tienen costo por token y no corren en cada cambio.
 - Cuando exista CI (T12), los workflows toman estos mismos comandos.

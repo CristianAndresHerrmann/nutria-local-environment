@@ -1,0 +1,90 @@
+# Stack aislado de las pruebas de extremo a extremo (T75, DA-69): `npm run test:e2e`
+# desde la raíz `nutria/`. Proyecto propio, sin puertos del host y sin leer ningún
+# .env: convive con el stack de desarrollo y corre igual en la CI.
+#
+# Las credenciales son de una base que vive en memoria lo que dura la corrida.
+name: nutria-e2e
+
+# No hay datos que cerrar con cuidado: sin esto, bajar el stack espera 10 s.
+x-efimero: &efimero
+  stop_grace_period: 1s
+
+services:
+  postgres:
+    <<: *efimero
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: nutria
+      POSTGRES_PASSWORD: nutria_e2e
+      POSTGRES_DB: nutria
+    # En memoria: cada corrida arranca con la base vacía.
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U nutria -d nutria"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Siempre el proveedor simulado: sin costo y determinístico.
+  ia:
+    <<: *efimero
+    build:
+      context: ../nutria-ia
+    environment:
+      AI_PROVIDER: fake
+      RAG_ENABLED: "false"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  backend:
+    <<: *efimero
+    build:
+      context: ../nutria-backend
+    environment:
+      DATABASE_URL: postgresql://nutria:nutria_e2e@postgres:5432/nutria
+      IA_SERVICE_URL: http://ia:8000
+      CORS_ORIGIN: http://frontend
+      JWT_SECRET: solo-para-e2e
+    command: ["sh", "-c", "npx prisma migrate deploy && npm run seed && exec node src/server.js"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ia:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  # La imagen de staging: el build estático servido por nginx.
+  frontend:
+    build:
+      context: ../nutria-frontend
+      target: prod
+      args:
+        VITE_API_URL: http://backend:3000
+
+  e2e:
+    build:
+      context: .
+    init: true
+    environment:
+      CI: ${CI:-}
+    # Trazas y capturas de las pruebas que fallan.
+    volumes:
+      - ./resultados:/e2e/resultados
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_started
+
+# Sin salida a internet: ninguna prueba puede llamar a un proveedor real.
+networks:
+  default:
+    internal: true

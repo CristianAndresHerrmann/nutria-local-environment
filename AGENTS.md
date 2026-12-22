@@ -107,8 +107,10 @@ referencia en ramas y commits.
   con cache antes de ejecutar, así que un test o cambio de código nuevo se ve sin
   ningún paso manual (el rebuild cacheado tarda segundos, no reinstala
   dependencias salvo que hayan cambiado). No hay un `docker-compose.dev.yml` ni
-  nada por el estilo — solo el compose normal de `nutria-backend/`. La única
-  excepción es `docker-compose.staging.yml`, que se usa solo en la VM de staging.
+  nada por el estilo — solo el compose normal de `nutria-backend/`. Hay dos
+  excepciones: `docker-compose.staging.yml`, que se usa solo en la VM de staging, y
+  `e2e/docker-compose.yml`, el stack aislado de `npm run test:e2e` (DA-69). Si cambia
+  cómo arranca un servicio o una variable obligatoria, se actualiza también ese.
 - `npm run up` deja las migraciones al día solo: el `CMD` del backend corre
   `prisma migrate deploy` antes de levantar el server. No hace falta `db:migrate`
   aparte después de un merge, salvo que quieras aplicarlas sin reiniciar el stack.
@@ -142,6 +144,9 @@ Cada repo tiene su propio `.github/workflows/ci.yml`, disparado por PR hacia
 `development`/`master`, push a `development` y a mano (`workflow_dispatch`). El job
 `ci` es el check obligatorio del ruleset de `development` y `master`. La CI no usa
 secrets; el CD va en otro workflow (card de staging).
+
+Las pruebas E2E viven en `e2e/`, en este repo raíz, junto con su workflow reutilizable.
+Los PR de `nutria-backend` y `nutria-frontend` lo llaman desde su propio `e2e.yml`.
 
 **Vulnerabilidades de dependencias:** si en una tarea se descubre una (por ejemplo, con
 `npm audit` o `pip-audit`), se corrige en esa misma tarea, aunque no tenga relación con

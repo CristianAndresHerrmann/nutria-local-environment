@@ -1,0 +1,12 @@
+{
+  "name": "nutria-e2e",
+  "private": true,
+  "description": "Pruebas de extremo a extremo de NutrIA. Se corren con `npm run test:e2e` desde la raíz.",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}

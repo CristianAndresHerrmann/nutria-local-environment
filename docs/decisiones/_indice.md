@@ -101,7 +101,8 @@ El resumen con numeración DA para los informes de avance está en
 
 | Decisión | Tarea |
 |---|---|
-| [Estrategia de pruebas: un tipo de prueba por objetivo](estrategia-de-pruebas.md) | T23 |
+| [Estrategia de pruebas: un tipo de prueba por objetivo](estrategia-de-pruebas.md) — *modificada* | T23 |
+| [Pruebas E2E en el repo raíz, con su propio stack](pruebas-e2e-en-el-repo-raiz.md) | T75 |
 | [Medición de la generación con un script contra el stack local](medicion-de-la-generacion.md) | T41 |
 | [Evaluadores de validez nutricional en la medición de la generación](evaluadores-de-validez-de-la-generacion.md) | T58 |
 

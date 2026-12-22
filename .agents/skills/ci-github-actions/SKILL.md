@@ -6,7 +6,7 @@ description: Estructura de los workflows de CI y CD a staging de NutrIA, cómo a
 # CI/CD con GitHub Actions — NutrIA
 
 Cada uno de los tres repos tiene su propio `.github/workflows/ci.yml` y
-`cd-staging.yml` (no hay workflows compartidos entre repos).
+`cd-staging.yml`. El único workflow compartido es el de las pruebas E2E (ver "E2E").
 
 - `ci.yml`: `pull_request` hacia `development`/`staging`/`master`, `push` a
   `development`, `workflow_dispatch` y `workflow_call` (lo reutiliza el CD). No
@@ -14,7 +14,10 @@ Cada uno de los tres repos tiene su propio `.github/workflows/ci.yml` y
 - `cd-staging.yml`: `push` a `staging` y `workflow_dispatch`. Corre el CI y, si pasa,
   despliega en la VM de staging (ver "CD a staging").
 
-`nutria-local-environment` (la raíz `nutria/`) no lleva CI.
+- `e2e.yml` (backend y frontend): `pull_request` hacia `development`/`staging`/`master` y
+  `workflow_dispatch`. Solo llama al workflow del repo raíz.
+
+`nutria-local-environment` (la raíz `nutria/`) lleva solo `e2e.yml`.
 
 ## Estructura por repo
 
@@ -58,12 +61,29 @@ Versiones: Node 22 y Python 3.12, las mismas que los Dockerfiles. Caché de
 workflow. Cómo reproducir cada paso en local: sección "Integración continua" del
 README de cada repo.
 
+## E2E
+
+`.github/workflows/e2e.yml` del repo raíz (DA-69): descarga los cuatro repos y corre
+`npm run test:e2e`, el mismo compose que en local. Lo disparan un push o un PR a `master`
+de la raíz, y los PR de backend y frontend por `workflow_call`.
+
+- El repo que dispara se prueba en su commit. Los otros, en la rama con el mismo nombre si
+  existe, y si no en `development`: por eso una tarea usa el mismo nombre de rama en todos
+  los repos.
+- Los repos siguen a `@master` de la raíz: un cambio en el workflow o en la suite tiene
+  que estar en `master` de la raíz antes de que lo use un PR.
+- Va en un archivo aparte de `ci.yml` porque el CD reutiliza ese, y no espera al E2E.
+- El repo del frontend se llama `nutria-frontned` en GitHub: el workflow usa ese nombre.
+- Si falla, la captura y la traza quedan en el artifact `resultados-e2e` por 7 días, y los
+  logs de los servicios, en el step "Logs del stack".
+
 ## Reglas del workflow
 
 - **Acciones fijadas por SHA completo con el tag en un comentario**
   (`actions/checkout@<sha40> # v7.0.1`), nunca `@latest` ni `@v7`. Para subir de
   versión, resolver el SHA del tag en la API de GitHub y actualizar los tres repos.
-  Preferir una release con al menos dos semanas de publicada.
+  Preferir una release con al menos dos semanas de publicada. Única excepción: el
+  workflow de E2E del repo raíz, que es propio y se sigue por `@master`.
 - Solo acciones oficiales de `actions/*`. Lo demás (docker build) va como
   `run:`.
 - `permissions: contents: read` a nivel workflow y `persist-credentials: false` en
@@ -149,7 +169,7 @@ aplicación (`JWT_SECRET`, contraseñas) viven en los `.env` de la VM, no en Git
    sea válido (`actionlint` ayuda, pero no lo reemplaza).
 
 La integración contra Postgres (AUD-001) ya corre en el workflow del backend.
-E2E y carga (DA-24) se sumarán cuando existan, cada una en su propia tarea.
+La carga (DA-24) se sumará cuando exista, en su propia tarea.
 
 ## Cuando un check falla
 

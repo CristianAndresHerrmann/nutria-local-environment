@@ -20,6 +20,7 @@
     "test:ia": "docker compose -f nutria-backend/docker-compose.yml run --build --rm --no-deps ia-test",
     "test:ia:integracion": "npm run rag:esquema && docker compose -f nutria-backend/docker-compose.yml run --build --rm ia-test pytest -m integracion",
     "test:frontend": "docker compose -f nutria-backend/docker-compose.yml run --build --rm --no-deps frontend npm test --if-present",
+    "test:e2e": "docker compose -f e2e/docker-compose.yml up --build --attach e2e --abort-on-container-exit --exit-code-from e2e",
     "measure:generation": "docker compose -f nutria-backend/docker-compose.yml run --build --rm --no-deps -v ./docs/mediciones-de-generacion:/app/mediciones backend node scripts/measure-generation.js --out /app/mediciones",
     "contract:ia:update": "docker compose -f nutria-backend/docker-compose.yml run --build --rm --no-deps -v ./nutria-ia/contracts:/app/contracts -v ./nutria-backend/src/schemas/fixtures:/backend-contract ia-test python -m scripts.export_openapi /app/contracts/openapi.json /backend-contract/ia.openapi.json",
     "corpus:extraer": "docker compose -f nutria-backend/docker-compose.yml run --build --rm --no-deps ia-corpus python -m corpus.extraer",

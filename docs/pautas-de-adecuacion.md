@@ -340,6 +340,7 @@ en el corpus para que el RAG lo lleve a la IA como texto, y para el criterio del
 | Ilustración del método del plato (RF-33, DA-67) | V | ¿La ilustración es correcta para entregarla con el plan: grupos, proporciones, alimentos dibujados y textos? |
 | Ilustración del método del plato (RF-33, DA-67) | V | Los dos cuartos salen de guías para diabetes tipo 2 y obesidad en adultos (DM2 p. 248, OBE p. 33); la GAPA solo respalda el medio plato de verduras. ¿Sirve igual para todos los pacientes, incluidos niños, embarazo y otras patologías? |
 | Ilustración del método del plato (RF-33, DA-67) | V | Es la misma para todos, así que puede mostrar un alimento que el plan excluye (por ejemplo, el huevo). ¿Alcanza con la aclaración "Los alimentos dibujados son ejemplos: elegí los de tu plan."? |
+| Títulos de las recomendaciones en el PDF (RF-50, DA-68) | V | El paciente ve cuatro títulos: "Generales", "Para tu día a día", "Según tu diagnóstico" y "Otras recomendaciones". ¿Son claros y adecuados para entregarlos? |
 
 ## Respuestas tentativas para T65
 

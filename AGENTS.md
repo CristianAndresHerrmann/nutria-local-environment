@@ -59,6 +59,9 @@ referencia en ramas y commits.
   `PGVectorStore` sobre tabla propia). La llamada al modelo de lenguaje y las plantillas
   no usan LangChain (DA-55, `docs/decisiones/diseno-del-rag.md`).
 - **Frontend:** React.
+- **PDF del plan:** pdfmake 0.3 en el backend, sin Chromium (DA-68,
+  `docs/decisiones/exportacion-del-plan-a-pdf.md`). Solo `src/lib/pdf.js` conoce la
+  librería. Umbral de RNF-12: 500 KB por documento.
 - **Base de datos:** PostgreSQL con `pgvector`, en un contenedor Docker tanto en
   local como en staging (sin base administrada). El corpus del RAG va en una base
   separada, `nutria_rag`, en el mismo Postgres, con roles propios que usa solo el
@@ -139,3 +142,7 @@ Cada repo tiene su propio `.github/workflows/ci.yml`, disparado por PR hacia
 `development`/`master`, push a `development` y a mano (`workflow_dispatch`). El job
 `ci` es el check obligatorio del ruleset de `development` y `master`. La CI no usa
 secrets; el CD va en otro workflow (card de staging).
+
+**Vulnerabilidades de dependencias:** si en una tarea se descubre una (por ejemplo, con
+`npm audit` o `pip-audit`), se corrige en esa misma tarea, aunque no tenga relación con
+ella. Se registra en el CHANGELOG del repo.

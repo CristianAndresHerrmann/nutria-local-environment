@@ -112,5 +112,6 @@ El resumen con numeración DA para los informes de avance está en
 | [Flujo de ramas y convención de commits](flujo-de-ramas.md) | T10 |
 | [Asistentes de IA con contexto versionado](asistentes-de-ia-con-contexto-versionado.md) — *modificada* | T11 |
 | [Alcance del Incremento 3: RAG y generación de recetas pasan al Incremento 4](alcance-del-incremento-3.md) | T42 |
-| [Frutas y verduras de estación en el PDF del plan (RF-32), con fuente del Manual de la GAPA](contenido-de-estacion-en-el-pdf.md) | T71 |
+| [Frutas y verduras de estación en el PDF del plan (RF-32), con fuente del Manual de la GAPA](contenido-de-estacion-en-el-pdf.md) — *modificada* | T71 |
 | [Recursos gráficos fijos del plan: método del plato y carátula (RF-33)](recursos-graficos-del-plan.md) | T70 |
+| [Exportación del plan aprobado a PDF: pdfmake, umbral de RNF-12 y contenido (RF-50)](exportacion-del-plan-a-pdf.md) | T64 |

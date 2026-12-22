@@ -3,6 +3,9 @@
 **Fecha:** 05/12/2026
 **Tarea relacionada:** T71 (DA-54)
 
+> **Modificada por DA-68 ([exportacion-del-plan-a-pdf.md](exportacion-del-plan-a-pdf.md)):** el PDF
+> no imprime la obra y la página al pie; quedan en el código y en este documento.
+
 ## Contexto
 
 RF-32 (frutas y verduras de estación y orientación de compra) está en el catálogo de

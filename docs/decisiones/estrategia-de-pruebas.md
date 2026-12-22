@@ -143,7 +143,7 @@ integración de esta estrategia siguen pendientes.
 | RNF-11: trazabilidad de la generación | Al terminar una corrida con generaciones concurrentes, hay exactamente una traza por generación | Incremento 3 |
 
 Otros dos requerimientos se miden, pero no con carga. RNF-12 (el tamaño del documento) se
-verifica con un test sobre el archivo generado, cuando se fije el umbral. La meta del 95%
+verifica con un test sobre el archivo generado, con un umbral de 500 KB (DA-68). La meta del 95%
 de propuestas sin hallazgos bloqueantes es una evaluación del modelo (ver abajo); su
 medición preliminar sale del mismo script de T41, sobre los casos clínicos del seed.
 

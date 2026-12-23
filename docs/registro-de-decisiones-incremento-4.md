@@ -141,3 +141,4 @@ Insumo del informe de avance del Incremento 4. Continúa la numeración DA de
 | DA-31 | Completada por DA-70: la traza de una generación de receta fallida queda con su plan. La de un plan fallido sigue sin plan. |
 | DA-38 | Completada por DA-70: RF-39, que había pasado al Incremento 4, queda implementado. |
 | DA-53 | Completada por DA-70: la generación de recetas tiene su contador (`RECIPE_GENERATION_RATE_LIMIT_MAX` y `RECIPE_GENERATION_RATE_LIMIT_WINDOW_MS`). |
+| DA-24 | Completada por T76: la carga queda implementada en `carga/`, en el repo raíz, y se corre a mano. Usa un stack propio que hereda del E2E, con Postgres en disco, y mide durante 90 segundos en lugar de "unos minutos". La corrida en staging queda para T78. |

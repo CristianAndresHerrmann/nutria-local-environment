@@ -18,7 +18,8 @@ fundamento están en `docs/decisiones/estrategia-de-pruebas.md`, en el repo raí
 | Lint del frontend (oxlint) | `npm run lint:frontend` | Cada cambio | Previsto: el comando no existe todavía en la raíz |
 | Integración del backend contra Postgres | `npm run test:backend:integration` | Al cerrar cada tarea del backend y en CI | **Implementada** (AUD-001) |
 | E2E de camino feliz (Playwright) | `npm run test:e2e` | Al cerrar tareas que toquen esos flujos, el incremento, y en la CI de los PR de frontend y backend | **Implementada** para los flujos esenciales (T75) |
-| Carga y estrés (k6) | `npm run test:load` | Al cerrar el incremento, y en staging | Previsto |
+| Carga (k6) | `npm run test:load` | A mano, cuando se quiere comprobar la carga | **Implementada** en local (T76); en staging, pendiente (T78) |
+| Estrés (k6) | Sin definir | Cuando haya uso real | Previsto |
 
 **No inventar un comando previsto como si existiera.** Hasta que una tarea lo
 implemente, no hay que correrlo ni citarlo como verificación. Lo que no cubre una

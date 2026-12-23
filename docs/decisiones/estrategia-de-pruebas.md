@@ -2,7 +2,7 @@
 
 **Fecha:** 24/10/2026
 **Tarea relacionada:** T23
-**Actualizada por:** [Pruebas E2E en el repo raíz](pruebas-e2e-en-el-repo-raiz.md) (T75)
+**Actualizada por:** [Pruebas E2E en el repo raíz](pruebas-e2e-en-el-repo-raiz.md) (T75) y T76 (carga)
 
 ## Contexto
 
@@ -56,7 +56,7 @@ Dentro de esa opción se decidió además:
 | Lint | Errores de código del frontend | oxlint (ya en `nutria-frontend`) | Config del repo | `npm run lint:frontend` (previsto) | Cada cambio | Falta el comando en la raíz |
 | Integración (backend) | API real contra Postgres, repositorios, restricciones y transacciones | Vitest, con config aparte | Junto al módulo, `*.int.test.js` | `npm run test:backend:integration` | Al cerrar cada tarea del backend y en CI | Implementada (AUD-001) |
 | E2E | Camino feliz de los flujos necesarios, en el navegador | Playwright | `e2e/`, en el repo raíz | `npm run test:e2e` | Al cerrar cada tarea que toque esos flujos, al cerrar el incremento y en la CI de los PR del frontend y del backend | Implementada para los flujos esenciales (T75) |
-| Carga | Umbrales de los RNF medibles, con pocos usuarios | k6 | A definir al implementarla | `npm run test:load` (previsto) | Al cerrar el incremento, y en staging | Definida |
+| Carga | Umbrales de los RNF medibles, con pocos usuarios | k6 | `carga/`, en el repo raíz | `npm run test:load` | A mano, cuando se quiere comprobar la carga | Implementada en local (T76); en staging, pendiente (T78) |
 | Estrés | Dónde se degrada el sistema y qué conviene mejorar | k6 (los mismos escenarios) | Ídem | Ídem, con otra configuración | Cuando haya uso real | Más adelante |
 
 Todo corre dentro de Docker y se lanza desde el `package.json` de la raíz, como el resto
@@ -124,25 +124,28 @@ el Postgres de desarrollo.
 
 ### Carga y estrés
 
-- **Fase 1, carga (ahora):** comprueba los requerimientos. Pocos usuarios simultáneos
-  (alrededor de 5) durante unos minutos. Pasa o falla según el umbral de cada RNF.
+- **Fase 1, carga (implementada en T76):** comprueba los requerimientos. Cinco usuarios
+  leyendo, y después otros tres que además generan planes, durante 90 segundos: alcanza
+  para el P95 con margen de sobra. Pasa o falla según el umbral de cada métrica. Los
+  resultados están en [`mediciones-de-carga/`](../mediciones-de-carga/README.md).
 - **Fase 2, estrés (más adelante):** busca métricas para mejorar. Concurrencia en rampa
   hasta que aparecen errores, más una corrida larga para ver si se degrada con el tiempo.
   El resultado es un informe con la latencia, los errores, CPU y memoria de cada
   contenedor y las consultas lentas de Postgres, no un pasa/falla.
-- **Dónde corre:** sobre el stack aislado del E2E, con el volumen de referencia del
-  RNF-01 cargado por las fixtures de la prueba: 100 pacientes ficticios con hasta 20
-  consultas cada uno. Primero en local, como medición preliminar. Los números que
-  cuentan son los de staging: Cloud Run con una instancia como máximo y arranque en
-  frío.
+- **Dónde corre:** en un stack aislado propio (`carga/docker-compose.yml`), que hereda los
+  servicios del E2E pero con Postgres en disco. La prueba carga el volumen de referencia del
+  RNF-01, 100 pacientes ficticios con hasta 20 consultas cada uno, y suma sus planes. Por
+  ahora solo en local, como medición preliminar. Los números que cuentan son los de staging:
+  cómo se corre ahí se decide en T78.
 
 | Requerimiento | Qué se mide | Desde |
 |---|---|---|
-| RNF-01: ficha completa < 5 s en P95 | Las requests de la ficha completa con varios usuarios. Se vuelve a medir cuando la ficha incluya planes | Ahora |
-| RNF-05: aislamiento | Chequeo dentro de la carga: con varios nutricionistas a la vez, cada respuesta trae solo datos propios | Ahora |
-| Generación del plan < 15 s en P95 (RNF propuesto en la tabla 7 del Informe de Avances 2) | De punta a punta: la solicitud, el backend, `nutria-ia`, el proveedor y la validación, con casos ficticios. Con pocos usuarios, por el costo por token y el límite de solicitudes del proveedor. La preliminar del Incremento 3 se hizo sin k6, con un script secuencial contra el stack local (T41, [ficha](medicion-de-la-generacion.md)) | Incremento 3 (preliminar, hecha), Incremento 4 (definitiva) |
-| RNF-02: la interfaz sigue operativa durante la generación | La parte del backend: mientras hay generaciones en curso, las demás requests siguen cumpliendo el RNF-01, y con la IA lenta o caída cada generación termina en un error controlado | Incremento 3 |
-| RNF-11: trazabilidad de la generación | Al terminar una corrida con generaciones concurrentes, hay exactamente una traza por generación | Incremento 3 |
+| RNF-01: ficha completa < 5 s en P95 | Las requests de la ficha completa, con sus planes y varios usuarios | Incremento 4, en local (T76) |
+| RNF-05: aislamiento | Chequeo dentro de la carga: con varios nutricionistas a la vez, cada respuesta trae solo datos propios | Incremento 4 (T76) |
+| Generación del plan < 15 s en P95 (RNF propuesto en la tabla 7 del Informe de Avances 2) | De punta a punta: la solicitud, el backend, `nutria-ia`, el proveedor y la validación, con casos ficticios. Con pocos usuarios, por el costo por token y el límite de solicitudes del proveedor. La preliminar del Incremento 3 se hizo sin k6, con un script secuencial contra el stack local (T41, [ficha](medicion-de-la-generacion.md)) | Incremento 3 (preliminar, hecha), Incremento 4 (definitiva, T77) |
+| Generación con la IA simulada < 1 s en P95 (umbral propio de la prueba, no es un RNF) | Lo que agrega NutrIA a cada generación, con tres a la vez y sin RAG: contexto, validación, escritura y el paso por `nutria-ia` | Incremento 4 (T76) |
+| RNF-02: la interfaz sigue operativa durante la generación | La parte del backend: mientras hay generaciones en curso, las demás requests siguen cumpliendo el RNF-01, y con la IA lenta o caída cada generación termina en un error controlado | La primera parte, Incremento 4 (T76). La IA lenta o caída no está en la prueba de carga |
+| RNF-11: trazabilidad de la generación | Al terminar una corrida con generaciones concurrentes, hay exactamente una traza por generación | Incremento 4 (T76): cada plan generado tiene su traza. No se cuenta si sobra alguna |
 
 Otros dos requerimientos se miden, pero no con carga. RNF-12 (el tamaño del documento) se
 verifica con un test sobre el archivo generado, con un umbral de 500 KB (DA-68). La meta del 95%
@@ -181,8 +184,8 @@ Cada una entra cuando existe lo que prueba.
 
 ## Consecuencias
 
-- Las unitarias, la integración contra Postgres y el E2E de los flujos esenciales están
-  implementados. Los demás tipos se implementan en sus propias tareas; el skill `pruebas-vitest` distingue el estado.
+- Las unitarias, la integración contra Postgres, el E2E de los flujos esenciales y la carga
+  en local están implementados. Los demás tipos se implementan en sus propias tareas; el skill `pruebas-vitest` distingue el estado.
 - No se versionan scripts de verificación sueltos. Lo que hoy hace un script
   descartable (el recorrido de T23, el volumen de referencia, la medición de RNF-01)
   pasa a ser una prueba de integración, de E2E o de carga.

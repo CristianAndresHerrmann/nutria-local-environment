@@ -1,0 +1,43 @@
+# Stack de la prueba de carga (T76, DA-24): `npm run test:load` desde la raíz `nutria/`.
+# Se corre a mano, cuando se quiere comprobar la carga. Proyecto propio, como el E2E: no
+# toca el stack de desarrollo ni su base.
+#
+# Los servicios son los de e2e/docker-compose.yml (IA simulada, sin RAG y sin .env). Acá
+# va solo lo que cambia.
+name: nutria-carga
+
+services:
+  postgres:
+    extends:
+      file: ../e2e/docker-compose.yml
+      service: postgres
+    # En disco: con la base en memoria, guardar un plan tardaría menos que en la realidad.
+    # `test:load` borra el volumen antes de cada corrida.
+    tmpfs: !reset []
+
+  ia:
+    extends:
+      file: ../e2e/docker-compose.yml
+      service: ia
+
+  backend:
+    extends:
+      file: ../e2e/docker-compose.yml
+      service: backend
+    environment:
+      # El límite normal es de 20 generaciones por hora y por nutricionista.
+      PLAN_GENERATION_RATE_LIMIT_MAX: "100000"
+
+  k6:
+    image: grafana/k6:2.4.0
+    command: ["run", "--quiet", "--no-usage-report", "/carga/carga.js"]
+    volumes:
+      - .:/carga:ro
+      - ../docs/mediciones-de-carga:/resultados
+    depends_on:
+      backend:
+        condition: service_healthy
+
+networks:
+  default:
+    internal: true

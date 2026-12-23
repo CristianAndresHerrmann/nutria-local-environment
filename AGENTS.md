@@ -107,10 +107,12 @@ referencia en ramas y commits.
   con cache antes de ejecutar, así que un test o cambio de código nuevo se ve sin
   ningún paso manual (el rebuild cacheado tarda segundos, no reinstala
   dependencias salvo que hayan cambiado). No hay un `docker-compose.dev.yml` ni
-  nada por el estilo — solo el compose normal de `nutria-backend/`. Hay dos
-  excepciones: `docker-compose.staging.yml`, que se usa solo en la VM de staging, y
-  `e2e/docker-compose.yml`, el stack aislado de `npm run test:e2e` (DA-69). Si cambia
-  cómo arranca un servicio o una variable obligatoria, se actualiza también ese.
+  nada por el estilo — solo el compose normal de `nutria-backend/`. Hay tres
+  excepciones: `docker-compose.staging.yml`, que se usa solo en la VM de staging;
+  `e2e/docker-compose.yml`, el stack aislado de `npm run test:e2e` (DA-69), y
+  `carga/docker-compose.yml`, el de `npm run test:load`, que hereda del anterior. Si
+  cambia cómo arranca un servicio o una variable obligatoria, se actualiza también el del
+  E2E.
 - `npm run up` deja las migraciones al día solo: el `CMD` del backend corre
   `prisma migrate deploy` antes de levantar el server. No hace falta `db:migrate`
   aparte después de un merge, salvo que quieras aplicarlas sin reiniciar el stack.

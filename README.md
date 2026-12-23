@@ -2,7 +2,7 @@
 
 Este repo chico versiona lo que es común a los tres repos de NutrIA: reglas para
 asistentes de IA (`AGENTS.md`, `.agents/skills/`), decisiones técnicas
-(`docs/decisiones/`), las pruebas de extremo a extremo (`e2e/`) y los comandos de este
+(`docs/decisiones/`), las pruebas de extremo a extremo (`e2e/`) y de carga (`carga/`), y los comandos de este
 archivo. Los tres repos de código se
 clonan como carpetas hermanas dentro de esta:
 
@@ -175,6 +175,7 @@ Docker": corre con el Node del host porque solo invoca `git`.
 | `npm run test:ia:integracion` | Pruebas de `nutria-ia` contra el Postgres del compose: roles y esquema de la base del corpus, ingesta y recuperación. Antes corre `rag:esquema`. |
 | `npm run test:frontend` | Vitest del frontend. |
 | `npm run test:e2e` | Pruebas de extremo a extremo con Playwright (`e2e/`), en un stack aislado con el proveedor de IA simulado. No necesita `.env` ni el stack levantado, y no toca la base de desarrollo. |
+| `npm run test:load` | Prueba de carga con k6 (`carga/`), a mano, cuando se quiere comprobar la carga. Corre en un stack aislado con el proveedor de IA simulado y no toca la base de desarrollo. Falla si no se cumple un umbral y deja el resultado en `docs/mediciones-de-carga/`. Conviene no correr nada pesado a la vez. |
 
 La integración usa las credenciales y el servidor de `DATABASE_URL`, cambiando la
 base por `nutria_test`. Esa base queda reservada para pruebas y se vacía en cada
@@ -186,7 +187,8 @@ se excluyen de la suite unitaria. No requiere levantar IA ni frontend.
 Cuando una prueba E2E falla, deja una captura y una traza en `e2e/resultados/`. La traza
 se abre arrastrando el `trace.zip` a https://trace.playwright.dev, que la procesa en el
 navegador, o con `npx playwright show-trace <archivo>`. Para bajar los contenedores que
-quedan detenidos: `docker compose -f e2e/docker-compose.yml down`.
+quedan detenidos: `docker compose -f e2e/docker-compose.yml down`. Los de la carga, con sus
+datos: `docker compose -f carga/docker-compose.yml down --volumes`.
 
 En la CI corren en cada PR de `nutria-frontend`, de `nutria-backend` y de este repo
 (`.github/workflows/e2e.yml`). Un push directo a `master` de este repo no las dispara: se

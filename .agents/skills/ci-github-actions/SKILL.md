@@ -175,7 +175,8 @@ aplicación (`JWT_SECRET`, contraseñas) viven en los `.env` de la VM, no en Git
    sea válido (`actionlint` ayuda, pero no lo reemplaza).
 
 La integración contra Postgres (AUD-001) ya corre en el workflow del backend.
-La carga (DA-24) se sumará cuando exista, en su propia tarea.
+La carga (`npm run test:load`, T76) no corre en la CI: se lanza a mano, y sus tiempos
+no serían comparables en un runner compartido.
 
 ## Cuando un check falla
 

@@ -1,0 +1,76 @@
+{
+  "fecha": "2026-12-23",
+  "entorno": "local",
+  "iaSimulada": true,
+  "volumenPorCuenta": [
+    {
+      "planes": 300,
+      "consultas": 1050,
+      "pacientes": 100
+    },
+    {
+      "consultas": 210,
+      "pacientes": 20,
+      "planes": 60
+    }
+  ],
+  "usuarios": {
+    "lecturas": 5,
+    "generacion": 3
+  },
+  "segundosPorFase": 45,
+  "tiempos": [
+    {
+      "nombre": "Ficha completa, solo lecturas",
+      "n": 229,
+      "p50Ms": 25,
+      "p95Ms": 64,
+      "maxMs": 131,
+      "umbralP95Ms": 5000,
+      "cumple": true
+    },
+    {
+      "nombre": "Ficha completa, con generaciones a la vez",
+      "n": 220,
+      "p50Ms": 29,
+      "p95Ms": 66,
+      "maxMs": 105,
+      "umbralP95Ms": 5000,
+      "cumple": true
+    },
+    {
+      "nombre": "Listado de planes",
+      "n": 449,
+      "p50Ms": 24,
+      "p95Ms": 61,
+      "maxMs": 130,
+      "umbralP95Ms": 5000,
+      "cumple": true
+    },
+    {
+      "nombre": "Detalle de un plan",
+      "n": 449,
+      "p50Ms": 40,
+      "p95Ms": 178,
+      "maxMs": 429,
+      "umbralP95Ms": 5000,
+      "cumple": true
+    },
+    {
+      "nombre": "Generación con la IA simulada",
+      "n": 247,
+      "p50Ms": 235,
+      "p95Ms": 337,
+      "maxMs": 532,
+      "umbralP95Ms": 1000,
+      "cumple": true
+    }
+  ],
+  "requests": 6516,
+  "requestsFallidas": 0,
+  "verificaciones": {
+    "correctas": 2739,
+    "fallidas": 0
+  },
+  "umbralesIncumplidos": []
+}

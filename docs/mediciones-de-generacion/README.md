@@ -2590,7 +2590,45 @@ consultas. N=10 sobre C1 a C12 ([JSON](2026-12-23-openai-gpt-6-luna-t86-consulta
 10 recomendaciones específicas. 120 de 120 válidas y sin bloqueantes, 90,8 % sin ningún hallazgo, P95 11,6 s.
 Los demás casos, salvo C7, reciben las mismas páginas que antes.
 
-**Para comparar el próximo cambio:** `t86-consulta-v5`.
+## 23/12/2026 — T84: al menos 3 opciones por comida (`plan_proposal_v17`)
+
+N=10 sobre C1 a C12, con el corpus v4 y `consulta_v5`. Cambia solo la plantilla. El análisis está en DA-72
+([`avisos-de-variedad-del-plan.md`](../decisiones/avisos-de-variedad-del-plan.md)).
+
+| Indicador | T86 (v16) | T84 (v17) | Supera el ruido |
+|---|---|---|---|
+| Válidas · sin bloqueantes | 120 · 120 | 120 · 120 | No |
+| Comidas con menos de 3 opciones | 51,5 % | 0 % | Sí |
+| Planes con recetas repetidas | 6 | 2 | No |
+| Armadas incompletas | 5,7 % | 5,3 % | No |
+| Opciones con receta | 86,9 % | 92,1 % | Sí |
+| Propuestas con citas | 99,2 % | 100 % | No |
+| P95 | 11,6 s | 12,3 s | — |
+
+- **"Sin ningún hallazgo" cambia de significado:** desde esta corrida cuenta también receta repetida, opción
+  idéntica y pocas opciones (R-07 a R-09). T84 da 110 de 120. T86 dio 109 sin esas reglas y daría 36 con ellas,
+  así que la fila que imprime `--compare` contra una corrida anterior no sirve.
+- **Por caso, más allá del ruido:** C7 baja de 92,3 % a 60 % de desayunos con lácteos. C3 sube de 47 % a 75 % de
+  opciones con receta y de 16 % a 50 % de almuerzos y cenas con condimentos.
+- [JSON](2026-12-23-openai-gpt-6-luna-t84-v17-minimo-de-opciones.json), US$ 0,40.
+- **Veredicto:** se adopta.
+
+### C7 repetido: ¿la baja de lácteos es variación?
+
+30 planes con la v16 y 30 con la v17, a la vez, con un segundo servicio de IA en `AI_PLAN_TEMPLATE=plan_proposal_v16`.
+
+| Desayuno de C7 | v16 | v17 |
+|---|---|---|
+| Opciones con lácteos | 72 de 76 (94,7 %) | 67 de 90 (74,4 %) |
+| Opciones con lácteos por plan | 2,40 | 2,23 |
+| Planes sin ninguna | 0 | 0 |
+
+- **No es variación:** la proporción baja con la v17 (p < 0,001, por plan). La cantidad por plan no cambia de forma
+  clara (p = 0,39). El detalle está en DA-72.
+- JSON: [v16](2026-12-23-openai-gpt-6-luna-t84-c7-v16.json) y [v17](2026-12-23-openai-gpt-6-luna-t84-c7-v17.json),
+  US$ 0,20. Cada uno une tres procesos de N=10. No sirven como referencia para otro cambio: son un solo caso.
+
+**Para comparar el próximo cambio:** `t84-v17-minimo-de-opciones`.
 
 ## Cómo comparar
 

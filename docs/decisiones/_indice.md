@@ -91,6 +91,7 @@ El resumen con numeración DA para los informes de avance está en
 | [Uso de la bibliografía y lenguaje de los textos (plantillas v15 y v16)](uso-de-la-bibliografia-y-lenguaje-de-los-textos.md) | T83 |
 | [Composición del corpus v4: deporte, bajo peso en personas mayores y lactosa](composicion-del-corpus-v4.md) | T86 |
 | [Generación de recetas con IA para el borrador (RF-39)](generacion-de-recetas.md) | T69 |
+| [Avisos de variedad del plan: repeticiones y mínimo de opciones](avisos-de-variedad-del-plan.md) | T84 |
 
 ## Frontend
 

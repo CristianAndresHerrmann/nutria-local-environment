@@ -60,6 +60,7 @@ tiene ficha ahí no es una regla. Las decisiones que lo fundamentan son DA-29 y 
 | `pathologyRule.js` | Regla por patología (RF-43, RF-47): evalúa las filas de `clinical_rule` de las patologías del paciente. |
 | `itemCategories.js` | Categorías que cada tipo de ítem aporta a la composición. |
 | `mealComposition.js` | Configuración de la composición esperada por tipo de comida (T27). Se edita acá, versionada. |
+| `planVariety.js` | Variedad del plan (R-07 a R-09, DA-72): receta repetida, opción idéntica y mínimo de opciones por comida. El mínimo también está en la plantilla de la IA (`nutria-ia`). |
 | `catalogIndex.js` | Indexa el catálogo de entrada y corta si falta un id. |
 
 Fuera de la carpeta:
@@ -94,7 +95,7 @@ entrada da la misma salida, en el mismo orden.
 
 Un hallazgo tiene las columnas de `Finding`, salvo `id`, `planId` y `detectedAt`:
 `{ type, severity, optionId, optionItemId, patientConditionId, message }`, más
-`clinicalRuleId` en el de patología. Debe cumplir
+`clinicalRuleId` en el de patología y `mealId` en el de pocas opciones. Debe cumplir
 `finding_origin_chk`:
 
 | Tipo | Ficha | Severidad | Referencias | Dispara cuando |
@@ -103,6 +104,9 @@ Un hallazgo tiene las columnas de `Finding`, salvo `id`, `planId` y `detectedAt`
 | `direct_condition` | R-01 | `blocking` | ítem + condición | El alimento, un ingrediente de la receta o el grupo del ítem está comprendido en una alergia, intolerancia o rechazo (por alimento, o por grupo con sus subgrupos). Genera un hallazgo por cada par de ítem y condición. |
 | `composition` | R-03, R-04 | `warning` | opción (sin ítem) | Falta una categoría esperada para la comida. |
 | `meal_type_mismatch` | R-06 | `warning` | ítem | El ítem es una receta y la comida que lo contiene no está entre los tipos de comida de la receta. |
+| `repeated_recipe` | R-07 | `warning` | ítem | La receta ya está en una opción anterior del plan, de la misma comida o de otra. |
+| `identical_option` | R-08 | `warning` | opción (sin ítem) | La opción, sin recetas, tiene los mismos ítems que una anterior del plan. |
+| `few_options` | R-09 | `warning` | comida | La comida tiene menos de 3 opciones con ítems. |
 | `pathology_rule` | R-05 | `blocking` si la regla es `prohibited`; `warning` si es `moderate` | ítem + regla | El alimento, un ingrediente de la receta o el grupo del ítem está comprendido en una regla vigente de una patología del paciente. Genera un hallazgo por cada par de ítem y regla, y el mensaje nombra la patología y la fuente. |
 
 Lo que **no** dispara:
@@ -130,8 +134,9 @@ Lo que **no** dispara:
    no entran en el CHECK actual, el cambio es de modelo: seguí el skill
    `prisma-migraciones`.
 4. **Cableado** en `validatePlan.js`, respetando el orden. Por ítem: no reconocido, después
-   condiciones, reglas por patología y receta fuera de su comida (R-06). La composición va al
-   final de cada opción.
+   condiciones, reglas por patología, receta fuera de su comida (R-06) y receta repetida (R-07). La
+   composición y la opción idéntica (R-08) van al final de cada opción, y las pocas
+   opciones (R-09), al final de cada comida.
 5. **Pruebas** en `<regla>.test.js` y en `validatePlan.test.js`, siempre casos que disparan
    **y** casos que no. Cubrí alimento directo, grupo y subgrupo, ingrediente de receta,
    alimento privado y lo que explícitamente no dispara. Corré `npm run test:backend` desde

@@ -17,7 +17,7 @@ y no genera hallazgos (DA-41).
 | Requerimiento | Cómo lo cubre el motor |
 |---|---|
 | RF-43 | Validación determinística contra las condiciones del paciente y las reglas de sus patologías. Lo contraindicado bloquea (R-01, R-02, R-05). Lo que una regla por patología solo modera, advierte (R-05). |
-| RF-44 | La composición esperada de cada comida genera una advertencia que no bloquea la aprobación (R-03, R-04). Una receta en una comida que no es la suya también advierte (R-06). |
+| RF-44 | La composición esperada de cada comida genera una advertencia que no bloquea la aprobación (R-03, R-04). Una receta en una comida que no es la suya también advierte (R-06), igual que una receta o una opción repetida (R-07, R-08) y una comida con pocas opciones para intercambiar (R-09). |
 | RF-46 | Los hallazgos se recalculan y se reemplazan en cada guardado (`planValidation.service.revalidate`). No se descartan a mano. |
 | RF-47 | Las reglas por patología son datos en `clinical_rule`, con fuente bibliográfica obligatoria (R-05). |
 
@@ -269,6 +269,72 @@ Casos de prueba:
 
 Una receta que no está en el catálogo es un error, y el ítem no se saltea.
 
+### R-07 Receta repetida en el plan
+
+| | |
+|---|---|
+| Condición | Ninguna: depende del plan completo. |
+| Restricción | Una receta que ya está en una opción anterior del plan, de la misma comida o de otra. |
+| Alcance | Ítems de receta, de la propuesta de la IA y de la edición manual. |
+| Comportamiento | `repeated_recipe`, `warning`, con `optionItemId`. Hay un hallazgo por cada aparición después de la primera, en el orden del plan (comida y opción), y el mensaje dice dónde está la primera. Nunca bloquea. |
+| Origen | **V** (DA-72). La regla 14 de la plantilla ya lo pide a la IA (DA-45), pero no lo garantiza. Si es aceptable entre el desayuno y la merienda es la pregunta P-09. |
+| Implementación | `planVariety.js` (`planVarietyTracker`), cableado en `validatePlan.js` después de R-06. Migración `agrega_hallazgos_de_variedad_del_plan`. |
+| Pruebas | `planVariety.test.js`; `validatePlan.test.js` ("variedad del plan (R-07 a R-09)"); `plan.repository.int.test.js` (CHECK contra Postgres); `app.int.test.js` (edición manual). |
+
+Casos de prueba:
+
+| Dispara | No dispara |
+|---|---|
+| La misma receta en el desayuno y en la merienda | Recetas distintas en todas las opciones |
+| La misma receta en dos opciones de una comida, con otros ítems | La misma receta dos veces en una sola opción |
+| Una receta en tres opciones: dos hallazgos, los dos nombran la primera | Alimentos, grupos e ítems no reconocidos repetidos |
+
+Criterio de aplicación: **un acompañamiento cargado como receta aparte también avisa** si se
+usa en dos opciones. Hoy el catálogo común no tiene recetas de acompañamiento. Origen **V**
+(DA-72, P-09).
+
+### R-08 Opción idéntica a otra
+
+| | |
+|---|---|
+| Condición | Ninguna: depende del plan completo. |
+| Restricción | Una opción con los mismos ítems que una opción anterior del plan, de la misma comida o de otra. |
+| Alcance | Opciones sin recetas y con al menos un ítem. Con recetas ya avisa R-07, y no se duplica. |
+| Comportamiento | `identical_option`, `warning`, con `optionId` y sin ítem. El mensaje nombra la opción anterior. Nunca bloquea. |
+| Origen | **V** (DA-72). |
+| Implementación | `planVariety.js` (`planVarietyTracker`), cableado en `validatePlan.js` después de la composición. |
+| Pruebas | Las mismas que R-07. |
+
+Se comparan los ítems, sin importar su orden, sus repeticiones ni la descripción de la opción.
+
+Casos de prueba:
+
+| Dispara | No dispara |
+|---|---|
+| Los mismos ítems en otro orden, en la misma comida | Una variante: el mismo acompañamiento con otra carne |
+| Los mismos ítems en el almuerzo y en la cena | Una opción con todos los ítems de otra y uno más |
+| Los mismos ítems con otra descripción | Dos opciones vacías |
+| | Dos opciones con la misma receta (es R-07) |
+
+### R-09 Comida con pocas opciones
+
+| | |
+|---|---|
+| Condición | Ninguna: depende de la comida. |
+| Restricción | Una comida con menos de 3 opciones. Una opción sin ítems no cuenta. |
+| Alcance | Las comidas que están en el plan, aunque no tengan opciones. Una comida que no se pidió no avisa. |
+| Comportamiento | `few_options`, `warning`, con `mealId`, sin opción ni ítem. El mensaje dice cuántas opciones tiene la comida y cuántas se esperan. Nunca bloquea. |
+| Origen | Que las opciones sean intercambiables es **P** (RF-34). El mínimo de 3 es **V** (DA-72): alcanza para alternar durante la semana. Es la pregunta P-10. |
+| Implementación | `planVariety.js` (`MIN_OPTIONS_PER_MEAL`, `fewOptionsFinding`), cableado en `validatePlan.js` al final de cada comida. |
+| Pruebas | Las mismas que R-07. |
+
+Casos de prueba:
+
+| Dispara | No dispara |
+|---|---|
+| Comida con 2 opciones, con 1 y sin ninguna | Comida con 3 opciones o más |
+| Comida con 3 opciones, una de ellas vacía | Comida que no está en el plan |
+
 ## Pendientes para la entrevista
 
 Las preguntas están en [`preguntas-para-la-nutricionista.md`](preguntas-para-la-nutricionista.md), con su número. Una pregunta nueva se agrega ahí.
@@ -282,7 +348,9 @@ Las preguntas están en [`preguntas-para-la-nutricionista.md`](preguntas-para-la
 | R-05, diabetes | P-21 a P-24 |
 | R-05, hipertensión, y su recomendación común | P-25 a P-29 |
 | R-06 | P-11 |
-| Reglas que no existen | P-09, P-10 (repetidas y mínimo de opciones), P-31 (consumo opcional), P-40 (embarazo) |
+| R-07 | P-09 |
+| R-09 | P-10 |
+| Reglas que no existen | P-31 (consumo opcional), P-40 (embarazo) |
 
 La entrevista de T35 no se hizo, así que la matriz de R-05 sigue con origen S.
 
@@ -297,5 +365,6 @@ La entrevista de T35 no se hizo, así que la matriz de R-05 sigue con origen S.
 - [Orientación del plan generado](decisiones/orientacion-del-plan-generado.md) (DA-43)
 - [Ampliación de la matriz de reglas por patología](decisiones/ampliacion-de-la-matriz-por-patologia.md) (DA-51)
 - [Ajustes al modelo del Anexo A — Incremento 3](decisiones/ajustes-al-modelo-del-anexo-a-incremento-3.md) (DA-26, DA-27)
+- [Avisos de variedad del plan](decisiones/avisos-de-variedad-del-plan.md) (DA-72)
 - [Registro de decisiones del Incremento 2](registro-de-decisiones-incremento-2.md) (DA-16, DA-23)
 - [Registro de decisiones del Incremento 3](registro-de-decisiones-incremento-3.md)

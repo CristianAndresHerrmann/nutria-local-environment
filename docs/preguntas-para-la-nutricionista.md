@@ -78,14 +78,14 @@ Si hay poco tiempo, estas diez son las que más cambian los planes o destraban t
 
 **P-09. ¿Está bien que la misma receta aparezca en el desayuno y en la merienda?**
 
-- **Hoy:** A veces pasa, y el sistema no avisa.
-- **Si cambia:** Si no está bien, se agrega un aviso.
+- **Hoy:** Avisa y deja aprobar. También avisa si una receta se repite en cualquier otra comida, o si dos opciones son iguales.
+- **Si cambia:** Si está bien, deja de avisar entre el desayuno y la merienda. ¿Y un acompañamiento, como un puré, en dos opciones del almuerzo?
 - **Respuesta:** _pendiente_
 
 **P-10. ¿Cuántas opciones espera como mínimo en cada comida?**
 
-- **Hoy:** No hay un mínimo. Alguna vez una comida quedó con una sola opción, sin aviso.
-- **Si cambia:** Se agrega un aviso cuando no se llega al mínimo.
+- **Hoy:** Avisa si una comida tiene menos de 3 opciones, y deja aprobar. Cuentan las variantes: milanesa de carne magra o de pollo, con el mismo acompañamiento, son dos opciones.
+- **Si cambia:** Se cambia el número.
 - **Respuesta:** _pendiente_
 
 **P-11. Si una receta de almuerzo aparece en el desayuno, ¿hay que avisar, impedirlo o no decir nada?**
@@ -524,8 +524,8 @@ OBE) están en [`pautas-de-adecuacion.md`](pautas-de-adecuacion.md#fuentes).
 | P-06 | R-03, R-04, CM-02 | V | DA-30, DA-41, DA-52 | La GAPA no lo trata. |
 | P-07 | PA-GEN-11 | S | DA-41 | MAN pp. 20-21. |
 | P-08 | No medible | S | DA-41 | DM2 p. 251: colación "en presencia de hambre"; MAN p. 49. |
-| P-09 | — | V | DA-45 | T84. En T79 pasó en 3 de 120 planes. |
-| P-10 | — | V | — | T84. En T79 pasó en 2 de 120 planes. |
+| P-09 | R-07, R-08 | V | DA-45, DA-72 | En T86 pasó en 6 de 120 planes. |
+| P-10 | R-09 | V | DA-72 | En T86, 73 de 120 planes tenían alguna comida con 2 opciones. |
 | P-11 | R-06 | V | DA-40 | — |
 | P-12 | Nivel plan; PA-GEN-04 a 08, PA-DM2-05 | V | DA-41 | Ver "Nivel plan" en las respuestas tentativas. |
 | P-13 | PA-OBE-02 | V | DA-41, DA-42 | OBE p. 25; GAPA p. 27: "carnes rojas hasta 3 veces por semana". |

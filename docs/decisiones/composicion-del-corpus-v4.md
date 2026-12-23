@@ -273,7 +273,8 @@ Según la regla escrita antes de medir:
 3. **Sale la de Chile (34)**: las recomendaciones no son más específicas, la mitad de sus citas está de más
    y sus condiciones de uso siguen sin confirmar. C7 volvería a citar el Manual.
 4. **C9 no llega a la meta** (2 de 10). El motivo es el reparto de los 5 lugares del paciente, no la
-   fuente. Cambiarlo es otro experimento.
+   fuente. Cambiarlo es otro experimento. *(Corrección posterior: el reparto no es el único motivo. El
+   segundo fragmento de la guía 35 tampoco pasa el umbral; ver "Criterio de cierre de T86".)*
 
 Si salen fuentes, se vuelven a medir C7 y C12, que son los casos afectados.
 
@@ -369,15 +370,17 @@ cambio y para T77.
 | C4 | 10 | Sí |
 | C5 | 10 | Sí |
 | C7 | 0 | No: sin guía propia. La de adolescencia se evaluó y no entró |
-| C9 | 0 | No: su único fragmento compite con los de la guía de personas mayores |
+| C9 | 0 | No: le llega uno de sus dos fragmentos, y compite con los de la guía de personas mayores |
 | C12 | 10 | Sí |
 
 Con la tercera corrida (`t86-consulta-v5`).
 
-**Qué les falta a C7 y C9**, para una tarea aparte:
+**Qué les falta a C7 y C9**, para la tarea T89 (Incremento 5):
 
 - **C7:** una guía para adolescentes con consejos concretos (calcio y hierro, desayuno y colaciones, bebidas,
   comedor y kiosco escolar).
-- **C9:** el contenido ya está, pero le llega un solo fragmento. Se puede reservar un lugar para la guía del
-  objetivo, que cambia la recuperación y hay que medirlo, o sumar una guía más desarrollada.
+- **C9:** el contenido ya está, pero le llega uno de los dos fragmentos de la guía 35. El otro, el de comidas
+  chicas y frecuentes, queda en 0,862 a 0,866, debajo del umbral de 0,87. Por eso no alcanza con reservar un
+  lugar para la guía del objetivo: también hay que probar consultas propias para subir de peso. Las dos
+  cosas cambian la recuperación y se miden por separado. Si no alcanzan, se busca una guía más desarrollada.
 

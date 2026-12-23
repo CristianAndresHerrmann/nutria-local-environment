@@ -310,37 +310,28 @@ en el corpus para que el RAG lo lleve a la IA como texto, y para el criterio del
 
 ## Pendientes para la entrevista (T65)
 
-| Pauta o criterio | Origen | Pregunta |
-|---|---|---|
-| Nivel plan | V | ¿Alcanza con que una pauta diaria se cumpla en al menos una opción del plan, o tiene que estar en una proporción de las opciones? |
-| CM-02 | V | ¿Está bien que un ítem de grupo más amplio ("un lácteo" frente a Quesos) no cuente para una pauta de un grupo más chico? |
-| PA-GEN-03, PA-DM2-01 | S | ¿Papa, batata, mandioca y choclo cuentan como hidrato y no como verdura en el plan? |
-| PA-GEN-09 | V | ¿Desayuno y merienda tienen que tener al menos 2 grupos de los que propone MAN? ¿Cuántos? |
-| PA-GEN-11 | S | ¿El día de ejemplo de MAN sirve como pauta por comida, o es solo una forma de distribuir los grupos? |
-| PA-GEN-04, PA-DM2-01 d | S | ¿La fruta es esperable en el almuerzo y la cena, como postre? R-03 y R-04 no la exigen (DA-29). |
-| CM-04 a CM-06 | V | ¿Integral se puede aproximar por la categoría `fiber`, y descremado y magro por el nombre del alimento? ¿Hace falta marcarlos en el catálogo? |
-| PA-OBE-02 | V | ¿Qué proporción de opciones con carnes rojas es "bajo consumo"? |
-| PA-OBE-04 | S | ¿La alternativa de vegetal con proteína o con hidrato se acepta en el almuerzo o en la cena? Hoy R-03 advierte. |
-| CM-08 | V | ¿Cómo se pasa del objetivo en texto libre a un objetivo con pautas? ¿Hace falta una lista cerrada de objetivos? |
-| Objetivos sin guía | V | ¿Qué pautas aplica la nutricionista a "aumentar masa muscular" y a "mejorar la digestión"? ¿Con qué fuente? |
-| PA-HTA-02, PA-CEL-02 | V | ¿Las listas de alimentos del catálogo son correctas? |
-| Colaciones | S | ¿La colación de DM2 p. 251 se mide en la merienda, o hace falta otra comida en el plan? |
-| PA-OBE-06 | V | ¿Desayuno y merienda tienen que llevar lácteo, fruta y cereal en cada opción, o alcanza con el lácteo y el cereal de R-04? |
-| PA-OBE-07 | V | ¿Galletitas de agua y Chocolate entran en el grupo de consumo opcional, como "galletitas saladas" y "golosinas"? El Manual de las GAPA (p. 60) también da las "galletitas dulces, saladas" como ejemplo de consumo opcional, y la GAPA (p. 105) admite las galletitas como reemplazo del pan; el catálogo les deja `carbohydrate` (DA-52). ¿El Hígado vacuno sigue siendo un corte magro (CM-06) si OBE pone las achuras en ese grupo? |
-| PA-OBE-07 | S | ¿Alcanza con medirlo en la evaluación, o hace falta una condición Obesidad con reglas `moderate` (R-05) para el grupo de consumo opcional? ¿Se mide también en la población general? |
-| Versión extensa de OBE | — | Resuelto en T46 (DA-56): no entra al corpus, porque repite las recomendaciones de la breve. El contenido en imagen de la versión breve (pp. 30, 31 y 33) llega al RAG con el OCR corregido. |
-| Composición del corpus | — | ¿Confirma las 13 fuentes del corpus v2? ¿Agrega o descarta alguna? Preguntas en [`corpus-rag.md`](corpus-rag.md#validación-con-la-nutricionista). |
-| Sal con bajo contenido de sodio | V | ¿Se le ofrece a un paciente con HTA? Es cloruro de potasio, desaconsejado con enfermedad renal o con IECA, ARA II o espironolactona, y la medicación no llega al sistema. Hoy se ofrece y no cuenta para PA-HTA-02 (DA-42). |
-| Ajo y queso rallado en R-03 | V | Un ítem de ajo o de queso rallado completa la verdura o la proteína de una opción en el motor. Las pautas ya no los cuentan (CM-10). ¿Hace falta que el motor tampoco los cuente? Requiere un atributo propio en el catálogo, porque cambiarles la categoría vacía los ítems de grupo (DA-30, DA-42). |
-| Pacientes pediátricos | — | Las pautas y las reglas salen de guías para adultos y de la GAPA sin ajuste por edad, y C7 tiene 12 años. Faltan fuentes para niños y adolescentes (card de investigación en Trello). |
-| Aderezos en DM2 | S | DM2 p. 251 nombra mayonesa, kétchup, mostaza y salsa de soja entre los productos a evitar, con la misma cita que las reglas de dulces de diabetes. Es la pregunta de R-05 sobre los ultraprocesados de DM2 en [reglas-clinicas.md](reglas-clinicas.md#pendientes-para-la-entrevista). |
-| Frutas y verduras de estación en el PDF (RF-32, DA-54) | S | La tabla del MAN p. 46 es nacional, y el Manual pide usar sus herramientas "adaptadas al medio en el cual se vive". ¿Sirve para la región de las pacientes? |
-| Frutas y verduras de estación en el PDF (RF-32, DA-54) | V | La sección es una orientación general de compra y no se cruza con las condiciones del paciente, así que puede nombrar un alimento que el plan excluye (por ejemplo, el ajo en invierno). ¿Hace falta filtrarla por alergias, intolerancias o reglas de patología? |
-| Frutas y verduras de estación en el PDF (RF-32, DA-54) | V | La estación por defecto sale de la fecha de exportación, con cortes el 21/3, el 21/6, el 21/9 y el 21/12. ¿Son adecuados? |
-| Ilustración del método del plato (RF-33, DA-67) | V | ¿La ilustración es correcta para entregarla con el plan: grupos, proporciones, alimentos dibujados y textos? |
-| Ilustración del método del plato (RF-33, DA-67) | V | Los dos cuartos salen de guías para diabetes tipo 2 y obesidad en adultos (DM2 p. 248, OBE p. 33); la GAPA solo respalda el medio plato de verduras. ¿Sirve igual para todos los pacientes, incluidos niños, embarazo y otras patologías? |
-| Ilustración del método del plato (RF-33, DA-67) | V | Es la misma para todos, así que puede mostrar un alimento que el plan excluye (por ejemplo, el huevo). ¿Alcanza con la aclaración "Los alimentos dibujados son ejemplos: elegí los de tu plan."? |
-| Títulos de las recomendaciones en el PDF (RF-50, DA-68) | V | El paciente ve cuatro títulos: "Generales", "Para tu día a día", "Según tu diagnóstico" y "Otras recomendaciones". ¿Son claros y adecuados para entregarlos? |
+Las preguntas están en [`preguntas-para-la-nutricionista.md`](preguntas-para-la-nutricionista.md), con su número. Una pregunta nueva se agrega ahí.
+
+| Pauta o criterio | Preguntas |
+|---|---|
+| Nivel plan | P-12 |
+| CM-02 | P-06 |
+| CM-04 a CM-06 | P-51 |
+| CM-10 (ajo y queso rallado) | P-05 |
+| CM-11 y PA-GEN-14 (quesos) | P-28 |
+| PA-GEN-03, PA-DM2-01 | P-04 |
+| PA-GEN-04, PA-DM2-01 d | P-03 |
+| PA-GEN-09, PA-OBE-06 | P-02 |
+| PA-GEN-11 | P-07 |
+| PA-HTA-02, sal baja en sodio | P-29, P-26 |
+| PA-CEL-02 | P-20 |
+| PA-OBE-02 | P-13 |
+| PA-OBE-04 | P-01 |
+| PA-OBE-07 | P-31, P-44 |
+| Colaciones | P-08 |
+| Objetivos sin guía | P-32 a P-34 |
+| Pacientes pediátricos | P-37, P-38 |
+| PDF: estación, ilustración y títulos | P-57 a P-62 |
 
 ## Respuestas tentativas para T65
 

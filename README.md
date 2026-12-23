@@ -25,6 +25,8 @@ nutria/
   a partir de `_plantilla.md`).
 - **`docs/reglas-clinicas.md`**: catálogo de reglas del motor determinístico, cada una
   con su origen.
+- **`docs/preguntas-para-la-nutricionista.md`**: todo lo que falta confirmar con una nutricionista. Una
+  pregunta nueva se agrega ahí, y los demás documentos la citan por número.
 - **`.agents/skills/`**: procedimientos paso a paso para trabajar en el proyecto.
 
 ## Requisitos

@@ -42,8 +42,8 @@ tiene ficha ahí no es una regla. Las decisiones que lo fundamentan son DA-29 y 
 | S | Supuesto con fuente bibliográfica | DA que lo registra, y la fuente (obra y páginas) |
 | V | Criterio pendiente de validación, sin fuente clínica propia | DA que lo adopta, y la pregunta para la entrevista |
 
-- Las cuatro se implementan. S y V figuran además en "Pendientes para la entrevista" del
-  catálogo.
+- Las cuatro se implementan. S y V tienen además su pregunta en
+  `docs/preguntas-para-la-nutricionista.md`.
 - Una S o una V pasa a E solo cuando el registro de la entrevista la confirma. Si la
   corrige, se registra la decisión y se cambia la regla.
 - Una regla por patología nueva o corregida (por ejemplo, después de la entrevista) se
@@ -121,7 +121,8 @@ Lo que **no** dispara:
    La persona que pidió la tarea confirma el origen, y sin eso no se escribe código. Si
    la regla introduce un criterio nuevo (severidad, alcance, excepción), registrá una
    decisión con `docs/decisiones/_plantilla.md`, más su fila DA en el registro del
-   incremento. Si es S o V, sumala a "Pendientes para la entrevista".
+   incremento. Si es S o V, agregá su pregunta en
+   `docs/preguntas-para-la-nutricionista.md` y su número en "Pendientes para la entrevista".
 2. **Función pura** en `src/domain/reglas/<regla>.js`. Recibe lo que necesita, ya indexado,
    y devuelve hallazgos con la forma de arriba. Reutilizá `conditionScopes` y
    `scopeCoversFood` para todo lo que sea "comprendido en".

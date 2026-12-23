@@ -160,27 +160,5 @@ opción, y que el ítem de grupo "Galletitas y cereales de desayuno" ya no compl
 
 ## Pendientes para la entrevista de validación
 
-- [ ] Revisar el listado: alimentos que faltan, sobran o se nombran distinto en la consulta.
-- [ ] Confirmar el nivel de detalle de las carnes (cortes individuales o "carne vacuna magra").
-- [ ] Confirmar si se incluyen bebidas azucaradas y gaseosas, hoy excluidas.
-- [ ] Validar las categorías asignadas, junto con los puntos abiertos de DA-29 (fruta y lácteo).
-  Las que la GAPA respalda tienen origen S; las preguntas de las V (DA-52) son:
-  - [ ] Galletitas de agua: la GAPA (p. 105) las admite como reemplazo del pan, y el Manual
-    (p. 60) da las "galletitas saladas" como ejemplo de consumo opcional. ¿Siguen siendo el
-    hidrato de un desayuno? Es la misma pregunta de PA-OBE-07.
-  - [ ] Granola y Yogur bebible: ¿se consideran con azúcar agregada? En ese caso, la GAPA los
-    pone en consumo opcional.
-  - [ ] Tapas de tarta y de empanada: ¿cuentan como el hidrato del plato?
-  - [ ] Salvados: ¿siguen solo como `fiber`, o la GAPA los cuenta con los cereales?
-  - [ ] Derivados de legumbres: ¿la harina de garbanzo aporta `carbohydrate` como las
-    legumbres? ¿La bebida de soja reemplaza al lácteo?
-  - [ ] `fiber` en las verduras: la GAPA (p. 128) nombra frutas y verduras como fuente, y
-    solo la zanahoria la tiene. ¿Qué marca `fiber` en el catálogo: cualquier fuente o una
-    fuente destacada? Lo mismo para chía y lino.
-  - [ ] `healthy_fat` en los pescados: el Manual (p. 94) nombra también la merluza y el atún
-    entre las fuentes de omega 3. ¿La categoría marca solo los pescados grasos?
-  - [ ] Arvejas frescas: ¿verdura (Manual p. 46) o legumbre (GAPA p. 27)?
-  - [ ] Palta y aceitunas: ¿grasa saludable, fruta o, las aceitunas, conserva de verdura
-    (Manual p. 48)?
-  - [ ] Edulcorante, cacao amargo, ingredientes de repostería, infusiones y soda: sin grupo
-    en la GAPA.
+Las preguntas están en [`preguntas-para-la-nutricionista.md`](preguntas-para-la-nutricionista.md): las del catálogo son P-41 a P-52, y las de
+composición (fruta y lácteo, DA-29), P-02 y P-03. Una pregunta nueva se agrega ahí.

@@ -505,49 +505,10 @@ Entraron en T86 (DA-71). El motivo de cada una, sus condiciones de uso y las des
 
 ## Validación con la nutricionista
 
-**Pendiente para T65.** La composición todavía no se presentó. En la entrevista se le
-presenta:
+**Pendiente para T65.** La composición del corpus todavía no se presentó. Las preguntas y la lista de guías por tema
+están en [`preguntas-para-la-nutricionista.md`](preguntas-para-la-nutricionista.md): las del corpus son P-63 a P-69; las de
+objetivos y poblaciones, P-30 a P-40; la de diabetes tipo 1, P-24; y la de lactosa, P-15. Las respuestas se registran
+ahí, y una pregunta nueva también se agrega ahí.
 
-1. **La lista del corpus v2 por alcance:**
-   - general: GAPA, MAN, FAO/OMS, OMS hidratos y OMS grasas;
-   - diabetes: DM2;
-   - hipertensión: HTA breve;
-   - celiaquía: CEL y ALG;
-   - bajar de peso: OBE breve;
-   - cardiovascular: CV y DLP (Uruguay);
-   - renal: ERC;
-   - sin fuente propia: diabetes tipo 1 y hígado graso, que usan solo las generales.
-2. **Las preguntas:**
-   - ¿Falta alguna guía que use en la práctica para estas patologías o para bajar de peso?
-   - ¿Alguna de las elegidas está desactualizada o no la usaría?
-   - ¿Suma el consenso ADA/EASD (23) o las revisiones sobre DASH (25) y dieta mediterránea
-     (26), aunque no sean guías oficiales argentinas?
-   - ¿Hace falta la versión extensa de la GPC de HTA, o alcanza con la breve?
-   - ¿Hace falta el Manual de educación diabetológica (21)?
-   - ¿Qué fuente usa para la diabetes tipo 1?
-   - ¿Le sirve la guía uruguaya de dislipemias (31), o usa otra?
-   - ¿Qué fuente usa para el hígado graso? ¿Alcanzan las pautas generales y las de OBE?
-   - ¿Qué patologías y objetivos ve más en el consultorio? Ordena las prioridades de las
-     próximas versiones del corpus.
-   - ¿Qué fuente usa para la alimentación en EPOC y asma?
-   - ¿Qué guías usa para embarazo, lactancia y personas mayores? ¿Desde qué edad aplica
-     pautas de persona mayor?
-   - Del corpus v4 (T86):
-     - ¿Las pautas para deportistas (qué comer antes y después de entrenar) sirven para un adolescente?
-     - ¿Cuánta lactosa suele tolerar un paciente intolerante? ¿Cuándo sugiere yogur, quesos duros o
-       lactasa?
-     - ¿Qué guía usa para adolescentes y para un adulto que quiere subir de peso? Se evaluaron la de
-       Chile y la página del NHS, y no entraron.
-     - ¿Qué pautas da a una persona mayor con bajo peso?
-     - ¿Qué fuente usa para la digestión en general y para la niñez?
-   - ¿Las páginas excluidas dejan afuera algo que use? Por ejemplo, el diagnóstico
-     epidemiológico de la GAPA.
-
-Registro de la sesión, a completar en T65:
-
-| Fecha | Confirmó | Agregó | Descartó | Observaciones |
-|---|---|---|---|---|
-| — | — | — | — | — |
-
-Si la nutricionista agrega o descarta un documento, se arma una versión nueva del corpus
-(`corpus-v5`), con su fila en este inventario y su decisión.
+Si la nutricionista agrega o descarta un documento, se arma una versión nueva del corpus (`corpus-v5`), con su fila en
+este inventario y su decisión.

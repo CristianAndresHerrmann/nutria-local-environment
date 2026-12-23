@@ -143,17 +143,9 @@ prohibitiva, y al menos 5 candidatas por comida en cada caso.
 
 ## Pendientes para la entrevista de validación
 
-- [ ] Revisar el listado: recetas que faltan o sobran, y preparaciones que en la consulta se
-  hacen distinto.
-- [ ] Confirmar las cantidades en medidas caseras, o definir si las recetas comunes van sin
-  cantidades.
-- [ ] Confirmar si la receta 4 completa un desayuno: el hidrato lo aporta la banana, no un
-  cereal.
-- [ ] Decidir si las recetas comunes deben evitar la sal y el azúcar, o si se cargan con
-  ellas y el motor las excluye según la patología.
-- [ ] Confirmar el supuesto de DA-15 modificado por DA-34: recetas básicas comunes más las
-  propias de cada nutricionista.
-- [ ] Revisar recetas que ninguna regla alcanza hoy y que el sistema ofrece: con conservas, quesos
-  o aceitunas en hipertensión, con arroz con leche o fruta desecada en diabetes, y con yogur o
-  queso cuando la intolerancia es a `Leche`, porque la condición alcanza solo a ese alimento. Son
-  preguntas para la entrevista, no reglas: el sistema no las restringe.
+Las preguntas están en [`preguntas-para-la-nutricionista.md`](preguntas-para-la-nutricionista.md): las de recetas son P-53 a P-56. Una pregunta
+nueva se agrega ahí.
+
+Lo que ninguna regla alcanza hoy y el sistema ofrece igual también se pregunta: conservas y quesos en
+hipertensión (P-27, P-28), arroz con leche y fruta desecada en diabetes (P-23), y yogur o queso cuando la
+intolerancia es a `Leche`, porque la condición alcanza solo a ese alimento (P-16). El sistema no las restringe.

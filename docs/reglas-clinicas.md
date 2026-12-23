@@ -271,28 +271,20 @@ Una receta que no está en el catálogo es un error, y el ítem no se saltea.
 
 ## Pendientes para la entrevista
 
-Lo que la entrevista confirma o corrige. La entrevista de T35 no se hizo, así que la
-matriz de R-05 quedó con origen S y también se revisa ahí.
+Las preguntas están en [`preguntas-para-la-nutricionista.md`](preguntas-para-la-nutricionista.md), con su número. Una pregunta nueva se agrega ahí.
 
-| Regla | Origen | Pregunta |
-|---|---|---|
-| R-01 | V | ¿Un ítem de grupo que incluye un alimento restringido ("una fruta" con alergia a la banana) tiene que avisar? (DA-30) |
-| R-03 | V | ¿Almuerzo y cena exigen siempre verdura, proteína e hidrato en cada opción? (DA-29) |
-| R-03 | V | Un ítem de ajo o de queso rallado completa la verdura o la proteína, aunque se use en cantidad de condimento. ¿Tiene que dejar de contar? Requiere un atributo propio en el catálogo: cambiarles la categoría deja sin categoría a los ítems de grupo Lácteos, Quesos y "Bulbos, raíces y tallos" (DA-30, DA-42). |
-| R-04 | S | ¿Desayuno y merienda llevan lácteo y pan o cereales? ¿Hace falta exigir fruta? (DA-29) |
-| R-03, R-04 | V | ¿Está bien que un ítem de grupo solo cubra las categorías que comparten todos sus alimentos, y que una receta cubra las de cualquiera de sus ingredientes? (DA-30). La GAPA no lo trata (DA-52). |
-| R-05 | S | ¿Se confirma la matriz de celiaquía, diabetes e hipertensión? ¿Las severidades son correctas (lo que se excluye bloquea; lo que se modera advierte)? (DA-36) |
-| R-05 | V | ¿La lista de alimentos con trigo, avena, cebada o centeno es correcta (por ejemplo, la malta y los copos de maíz sin azúcar, que suelen llevarla)? (DA-36, DA-42) |
-| R-05 | S | ¿La avena sin TACC se modera, se excluye o se permite? (DA-36). Respuesta tentativa (DA-43): queda `moderate`, a criterio del profesional según el paciente, aunque la IA la eligió en las 3 corridas de C1 del 09/11. |
-| Recomendación común | S | ¿Se confirma el texto "Alimentación reducida en sodio" de Hipertensión, tomado de la GPC HTA p. 14, que se copia a cada plan generado de un paciente hipertenso? (DA-43) |
-| R-05 | S | Diabetes suma, de la lista de la GPC DM2 p. 251, los fiambres, los aderezos y el chocolate, y la margarina de la p. 252 (DA-51). ¿Se confirman? ¿Corresponde el resto de las pp. 251-252: manteca, hígado, galletitas saladas (¿las de agua?), lácteos enteros, crema de leche, queso de rallar, tapas de tarta y de empanada? (DA-36, DA-51) |
-| R-05 | V | Diabetes: ¿se moderan la fruta desecada, la miel, el dulce de membrillo, el dulce de batata o la mermelada reducida en azúcar? La GPC DM2 no los nombra, y el Manual de las GAPA (p. 47) presenta la fruta desecada como "una opción saludable" en lugar de las golosinas. (DA-51) |
-| R-05 | V | Un ítem de grupo amplio ("un pan") no avisa por celiaquía. ¿Tiene que avisar? Desde T54 la IA ya no lo propone; queda el caso del profesional que lo agrega a mano. (DA-30, DA-36, DA-40) |
-| R-06 | V | ¿Una receta en una comida que no es la suya tiene que advertir, bloquear o nada? (DA-40) |
-| R-05 | — | Fuera de la matriz: productos industrializados que dependen del listado ALG. La GPC celíaca (pp. 44-45) pide consumir "solamente aquellos que se encuentren en el listado" en dulces, golosinas, galletitas, quesos, yogur, fiambres y condimentos. ¿Se agregan? (DA-36, DA-51) |
-| R-05 | V | ¿La sal con bajo contenido de sodio, que es cloruro de potasio, se le ofrece a un paciente hipertenso? Hipertensión ya modera la salsa de soja (DA-42), los demás aderezos y las aceitunas (DA-51). |
-| R-05 | V | Hipertensión: el tomate en conserva y el pescado en lata (atún, sardinas) no llevan regla. Siguen la premisa de DA-43 (envasados sin el sello "exceso en sodio"). La cita del Manual (p. 48) habla de verduras en conserva, y la GPC DM2 p. 249 recomienda el "pescado… de lata (al agua)". ¿Se moderan? (DA-51) |
-| R-05 | V | Hipertensión: GAPA p. 27 dice "Elegir quesos blandos antes que duros y aquellos que tengan menor contenido de grasas y sal". Esa redacción no está en el criterio de severidad de DA-36. ¿Se moderan los quesos duros? ¿Cuáles del catálogo lo son (rallado, de máquina)? (DA-51) |
+| Regla | Preguntas |
+|---|---|
+| R-01 | P-14, P-16 |
+| R-03 | P-01, P-05, P-06 |
+| R-04 | P-02, P-06 |
+| R-05, celiaquía | P-14, P-17 a P-19 |
+| R-05, diabetes | P-21 a P-24 |
+| R-05, hipertensión, y su recomendación común | P-25 a P-29 |
+| R-06 | P-11 |
+| Reglas que no existen | P-09, P-10 (repetidas y mínimo de opciones), P-31 (consumo opcional), P-40 (embarazo) |
+
+La entrevista de T35 no se hizo, así que la matriz de R-05 sigue con origen S.
 
 ## Fundamento
 

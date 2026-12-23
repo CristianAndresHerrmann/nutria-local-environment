@@ -2,6 +2,8 @@
 
 **Fecha:** 09/12/2026
 **Tarea relacionada:** T79
+**Modificada por:** DA-71 (T86, `consulta_v5`). Una población o un objetivo sin guía propia ya no suma
+consultas: lo cubren las de base.
 
 ## Contexto
 

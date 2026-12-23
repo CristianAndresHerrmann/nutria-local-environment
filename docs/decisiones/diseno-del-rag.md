@@ -438,19 +438,20 @@ profesional ve la obra, la página y las oraciones citadas.
   - las categorías de objetivo (`goal_categories`, DA-49 y DA-64);
   - la población (`population`, DA-64): franja de edad y estado fisiológico vigente, que
     calcula el backend sin enviar fechas;
-  - los nombres de catálogo del alimento o grupo de las alergias, intolerancias y rechazos
-    (DA-63);
+  - el tipo y el nombre de catálogo del alimento o grupo de las alergias, intolerancias y
+    rechazos (DA-63 y DA-71);
   - los tipos de comida pedidos (`meal_types`).
 - **Nunca** se usan `goal` (texto libre), las observaciones, los textos de cocina, de
   trabajo, de hábitos o de comidas fuera del hogar, ni las preferencias.
-- **Varias consultas fijas por patología, población y categoría de objetivo,** una por
+- **Varias consultas fijas por patología, y por población y objetivo con guía propia,** una por
   aspecto (qué priorizar, qué limitar, cómo repartir las comidas). Son frases en español
-  versionadas en el código (`consulta_v3`), llevan el prefijo `query: ` y nombran las
+  versionadas en el código (`consulta_v5`), llevan el prefijo `query: ` y nombran las
   comidas pedidas. Por ejemplo: "alimentos que conviene priorizar en el desayuno, almuerzo,
-  merienda y cena de una persona con {patología}". Mejorar hábitos y "otro" no suman
-  consultas propias.
+  merienda y cena de una persona con {patología}". Una población o un objetivo sin guía no
+  suma consultas propias: lo cubren las de base (DA-71).
 - **Una consulta por restricción** (a lo sumo 3): qué alimentos reemplazan a {nombre} para
-  cubrir sus nutrientes, solo en los generales (DA-63).
+  cubrir sus nutrientes, solo en los generales (DA-63). Una intolerancia a la leche busca
+  además en la guía de lactosa (DA-71).
 - **Consultas de base, para todo paciente** (DA-63): las 4 de una alimentación saludable,
   solo en los generales, con un cupo propio en el resultado (`cupo_base`). La lista de
   consultas nunca está vacía. El orden es patologías, poblaciones, objetivos, restricciones
@@ -458,8 +459,9 @@ profesional ve la obra, la página y las oraciones citadas.
 - **Filtro por documento.**
   - Cada documento del corpus lleva un alcance: una patología, un objetivo o "general".
   - Una tabla fija en el código relaciona los nombres de las patologías del catálogo y la
-    categoría de objetivo con esos alcances, y otra hace lo mismo con la población (DA-64).
-    Lo que no tiene guía en el corpus busca solo en las generales.
+    categoría de objetivo con esos alcances, y otras hacen lo mismo con la población (DA-64),
+    con el cruce de objetivo y población, y con la intolerancia a la leche (DA-71).
+    Una restricción sin guía en el corpus busca solo en las generales.
   - La consulta de una patología busca en sus guías y en las generales. Una patología que la
     tabla no conoce busca en todo el corpus.
 - **Recuperación:**

@@ -2558,6 +2558,40 @@ ni la bibliografía. Hipótesis y lectura de las citas en la misma ficha (DA-66)
   propuestas con citas, de 75 % a 98,3 %. Por caso, C11 sube opciones con receta de 91,7 % a 100 %.
 - **Veredicto:** se adopta.
 
+## 23/12/2026 — T86: corpus v4, umbral 0,87 y `consulta_v5`
+
+Seis fuentes nuevas para masa muscular, deporte, adolescencia, bajo peso y lactosa. Tres corridas con N=10
+sobre C1 a C12 y `plan_proposal_v16`: la primera cambia solo el corpus y las consultas (`consulta_v4`); la
+segunda, solo el umbral de similitud; la tercera, las consultas de lo que no tiene guía (`consulta_v5`). El análisis completo está en DA-71
+([`composicion-del-corpus-v4.md`](../decisiones/composicion-del-corpus-v4.md)).
+
+| Indicador | T83 v16 (corpus v3) | Corpus v4, 0,88 | Corpus v4, 0,87 |
+|---|---|---|---|
+| Sin bloqueantes | 119 de 120 | 120 | 120 |
+| Sin ningún hallazgo | 93,3 % | 90 % | 93,3 % |
+| Citan su guía nueva: C4 · C5 · C7 · C9 · C12 | 0 · 0 · 0 · 0 · 0 | 0 · 10 · 8 · 0 · 10 | 10 · 10 · 10 · 2 · 10 |
+| Con recomendación específica: C4 · C5 · C7 · C9 · C12 | 0 · 0 · 0 · 0 · 0 | 0 · 1 · 1 · 0 · 4 | 10 · 5 · 0 · 2 · 3 |
+| Cantidades o suplementos en los textos | 0 | 0 | 0 |
+| P95 | 11,3 s | 10,3 s | 10,6 s |
+
+- Ningún indicador empeora más allá del ruido.
+- En C9 se cuenta la guía de bajo peso en mayores. La de lactosa la citan 10 con 0,88 y ninguno con 0,87.
+- [JSON con 0,88](2026-12-23-openai-gpt-6-luna-t86-corpus-v4.json) y
+  [JSON con 0,87](2026-12-23-openai-gpt-6-luna-t86-corpus-v4-umbral-087.json), US$ 0,39 cada una.
+
+**Lo que se integró primero:** 0,87, sin las guías de Chile (adolescencia) ni del NHS (subir de peso). Se volvieron a
+medir C7 y C12 ([JSON](2026-12-23-openai-gpt-6-luna-t86-integrado-c7-c12.json), US$ 0,07): 19 de 20 válidas, sin
+bloqueantes. C12 sigue citando la guía de deporte en 10 de 10, pero pasa de 3 a 0 recomendaciones
+específicas, porque las consultas de adolescente ocupan con páginas generales los lugares que tenía esa
+guía. C7 vuelve a citar el Manual.
+
+**Tercera corrida, `consulta_v5` (adoptada, vigente):** una población u objetivo sin guía propia no suma
+consultas. N=10 sobre C1 a C12 ([JSON](2026-12-23-openai-gpt-6-luna-t86-consulta-v5.json), US$ 0,39). C12 pasa de 0 a
+10 recomendaciones específicas. 120 de 120 válidas y sin bloqueantes, 90,8 % sin ningún hallazgo, P95 11,6 s.
+Los demás casos, salvo C7, reciben las mismas páginas que antes.
+
+**Para comparar el próximo cambio:** `t86-consulta-v5`.
+
 ## Cómo comparar
 
 Para que una corrida nueva sea comparable con estas:

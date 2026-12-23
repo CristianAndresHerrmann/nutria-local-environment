@@ -4,12 +4,19 @@ Qué documentos forman el corpus del RAG, de dónde salen, qué páginas entran 
 condiciones de uso. El servicio de IA recupera fragmentos de estos documentos y los cita
 (DA-55). El corpus no tiene datos de pacientes y no interviene en las reglas clínicas
 (DA-13). Fundamento de la composición en
-[DA-56](decisiones/composicion-del-corpus-v2.md) y [DA-65](decisiones/composicion-del-corpus-v3.md).
+[DA-56](decisiones/composicion-del-corpus-v2.md), [DA-65](decisiones/composicion-del-corpus-v3.md) y
+[DA-71](decisiones/composicion-del-corpus-v4.md).
 
 Trazabilidad: Plan 5.6 (casos clínico-nutricionales), riesgos 15 y 18; IA2 DA-13; DA-41,
-DA-55; T46, T57, T79.
+DA-55; T46, T57, T79, T86.
 
-## Versión vigente: `corpus-v3` (09/12/2026)
+## Versión vigente: `corpus-v4` (23/12/2026)
+
+El v3 más cuatro fuentes: dos de deporte, una de bajo peso en personas mayores y una de intolerancia a
+la lactosa (T86, DA-71). Son 21 documentos y 530 páginas; la ingesta deja 1.773 fragmentos. Detalle en
+[Objetivos y restricciones](#objetivos-y-restricciones-corpus-v4-deporte-bajo-peso-y-lactosa).
+
+## Versión anterior: `corpus-v3` (09/12/2026)
 
 El v2 más las guías de embarazo, lactancia y personas mayores (T79, DA-65), que la consulta
 pide según la población del paciente (DA-64). Son 17 documentos (13 del v2 y 4 entradas
@@ -62,6 +69,11 @@ Un documento entra si cumple todo esto:
    Cristian aprobó la excepción el 07/12/2026. Desde DA-65 entra también la guía de embarazo
    y lactancia de Uruguay (18 y 18L). En embarazo acompaña a la argentina (17), que es de
    2012 y de vigencia no confirmada.
+
+**Criterio ampliado (Cristian, 10/12/2026; DA-71).** Desde el corpus v4 los criterios 1 y 5 se amplían:
+entran también guías oficiales de otros países, de organismos internacionales y posicionamientos de
+sociedades científicas. Se prefieren las oficiales, y primero las argentinas y de la región. De cada
+fuente se registran autor, año, sustento y licencia. No entran las que tienen participación de marcas.
 
 ### Exclusión
 
@@ -117,7 +129,7 @@ numeran el frente en romanos.
 - **Alcance.** Lo usa el filtro por documento de la recuperación (DA-55, punto 4). La
   consulta de un alcance busca en sus documentos y en los `general`. Tablas fijas en el
   servicio de IA (`app/services/recuperacion/consultas.py`) traducen los datos del paciente
-  a alcances, también los del corpus v3:
+  a alcances, también los de los corpus v3 y v4:
 
   | Dato del paciente | Alcance |
   |---|---|
@@ -128,13 +140,16 @@ numeran el frente en romanos.
   | Patología `Hipertensión` | `hipertension` |
   | Patología `Celiaquía` | `celiaquia` |
   | `goal_categories` incluye `lose_weight` | `lose_weight` |
-  | `goal_categories` incluye `maintain_weight`, `gain_weight`, `gain_muscle` o `sports_performance` | solo `general` (sin guía propia, DA-65) |
+  | `goal_categories` incluye `gain_muscle` o `sports_performance` | `deporte` (DA-71) |
+  | `goal_categories` incluye `gain_weight` y `population`, `older_adult` | `bajo_peso_mayores` (DA-71) |
+  | `goal_categories` incluye `maintain_weight`, o `gain_weight` sin `older_adult` | no suma consultas propias: no tiene guía, lo cubren las de base (`consulta_v5`, DA-71) |
   | `goal_categories` incluye `improve_habits` u `other` | no suma consultas propias: lo cubren las de base (DA-63) |
   | `population` incluye `older_adult` | `personas_mayores` |
   | `population` incluye `pregnancy` | `embarazo` |
   | `population` incluye `lactation` | `lactancia` |
-  | `population` incluye `child` o `adolescent` | solo `general` (sin guía propia, DA-65) |
-  | Alergia, intolerancia o rechazo, con el nombre de catálogo del alimento o grupo | solo `general` (DA-63) |
+  | `population` incluye `child` o `adolescent` | no suma consultas propias: no tiene guía, lo cubren las de base (`consulta_v5`, DA-71) |
+  | **Intolerancia** a la leche, los lácteos o la lactosa, sin alergia a ninguno de ellos | `lactosa` (DA-71) |
+  | Las demás alergias, intolerancias y rechazos, con el nombre de catálogo del alimento o grupo | solo `general` (DA-63) |
   | Patología cardiovascular (dislipemia, cardiopatía), cuando el administrador la cree | `cardiovascular` |
   | Patología hígado graso (MASLD), cuando el administrador la cree | solo `general` (ver abajo) |
   | Patología renal (enfermedad renal crónica), cuando el administrador la cree | `renal` |
@@ -421,13 +436,13 @@ No se evaluaron. Se anotan para cuando T49 o T65 muestren que hace falta más co
 No se incorporan los posicionamientos de ISSN (proteína y ejercicio) ni de ACSM, AND y DC
 (nutrición y rendimiento), que `pautas-de-adecuacion.md` anotaba para "aumentar masa
 muscular". Son de sociedades científicas extranjeras. Ese objetivo tiene categoría desde
-DA-64, pero sigue sin guía en el corpus.
+DA-64, y desde el corpus v4 lo cubren las dos fuentes de deporte de CABA.
 
 **Objetivos sin guía oficial** (masa muscular o deportista, subir y mantener el peso):
 Cristian decidió el 07/12/2026 mantener solo fuentes oficiales. En nutrición deportiva el
 criterio depende mucho del perfil de cada nutricionista. Los objetivos y las poblaciones
-nuevas entraron en T79 (DA-64 y DA-65). Las fuentes que faltan se buscan para el corpus v4,
-en una tarea aparte.
+nuevas entraron en T79 (DA-64 y DA-65). El 10/12/2026 amplió el criterio de fuentes, y T86 sumó
+las de deporte y la de bajo peso en personas mayores (DA-71).
 
 ## Poblaciones (corpus v3): embarazo, lactancia y personas mayores
 
@@ -458,6 +473,36 @@ fecha de la generación, sin fechas (RNF-07).
   determinístico como reglas con ficha (`reglas-clinicas.md`), no al RAG.
 - **Para T65:** la vigencia de la guía argentina de embarazo (2012) y el corte de 60 años.
 
+## Objetivos y restricciones (corpus v4): deporte, bajo peso y lactosa
+
+Entraron en T86 (DA-71). El motivo de cada una, sus condiciones de uso y las descartadas están en la
+[decisión](decisiones/composicion-del-corpus-v4.md).
+
+| ID | Clave | Documento | Organismo y año | Alcance | Páginas (PDF) | Condiciones de uso |
+|---|---|---|---|---|---|---|
+| 32 | DEP | [Nutrición y deporte: Mini guía para deportistas](https://static.buenosaires.gob.ar/sites/default/files/2025-12/Folleto_Nutrici%C3%B3n%20y%20deportes%20%281%29.pdf) | GCBA, 2025 | `deporte` | 2 y 3 | CC BY 2.5 AR (pie del sitio) |
+| 33 | FUT | [Ficha Técnica para Futbolistas](https://static.buenosaires.gob.ar/sites/default/files/2026-07/Ficha%20T%C3%A9cnica%20Futbol.pdf) | GCBA, programa Alimentá tu Juego, 2026 | `deporte` | 1 | Ídem |
+| 35 | BPM | [Nutrición en las personas adultas mayores](https://www.gub.uy/ministerio-salud-publica/sites/ministerio-salud-publica/files/documentos/publicaciones/MSP_NUTRICION_PERSONAS_ADULTAS_MAYORES%20%281%29.pdf) | MSP Uruguay, 2023 | `bajo_peso_mayores` | 42 y 43 | Información de carácter público (portal del MSP) |
+| 36 | LACT | [Alimentación, dieta y nutrición para la intolerancia a la lactosa](https://www.niddk.nih.gov/health-information/informacion-de-la-salud/enfermedades-digestivas/intolerancia-lactosa/alimentos-dietas-nutricion) | NIDDK (EE. UU.), 2018 | `lactosa` | Web en PDF | Libre de derechos, citando al NIDDK |
+
+- **Los enlaces de CABA** van con el dominio `static.buenosaires.gob.ar`. Los que publica el sitio dan
+  404. Por eso DA-65 había dejado afuera la mini guía.
+- **Sin cantidades:** gramos, calorías, volúmenes y suplementos se sacan del texto, y el procesado
+  falla si queda alguno (`no_contiene`).
+- **Evaluadas y no incorporadas:** la guía de adolescencia del MINSAL de Chile (34) y la página del NHS
+  para subir de peso (37). Los ID no se reutilizan. Sus PDF quedan en `datos-rag/fuentes-t86/`.
+- **Siguen sin guía:** adolescencia y niñez más allá de las GAPA, menores de 2 años, subir de peso en
+  adultos, mantener el peso y digestión en general.
+
+### Archivo e integridad
+
+| ID | Ruta local (en `datos-rag/fuentes-t86/`) | Bytes | SHA-256 | Fecha de consulta |
+|---|---|---|---|---|
+| 32 | `deporte-mini-guia-caba-2025.pdf` | 886252 | `242b698677416200b3aeb2c593620ae759a5afb6065f4042e6a8215ecf3b5e32` | 23/12/2026 |
+| 33 | `ficha-tecnica-futbol-caba-2026.pdf` | 250390 | `4e00ab01ea7f08ed3b2ef054a3c790d8a5f0df0dc83f0c00de03d496c0302b99` | 23/12/2026 |
+| 35 | `personas-mayores-msp-uruguay-2023.pdf` | 1278220 | `b08da02733fadbb158b32c34705f52e31722013b5ad02fc35e6dd3ebd089c1f5` | 23/12/2026 |
+| 36 | `lactosa-niddk-2018.pdf` | 470823 | `3e0f3e9823162552377a2ceee51f064d69fd35466b5eac0e5b3e3c3bbef33ebe` | 23/12/2026 |
+
 ## Validación con la nutricionista
 
 **Pendiente para T65.** La composición todavía no se presentó. En la entrevista se le
@@ -487,6 +532,14 @@ presenta:
    - ¿Qué fuente usa para la alimentación en EPOC y asma?
    - ¿Qué guías usa para embarazo, lactancia y personas mayores? ¿Desde qué edad aplica
      pautas de persona mayor?
+   - Del corpus v4 (T86):
+     - ¿Las pautas para deportistas (qué comer antes y después de entrenar) sirven para un adolescente?
+     - ¿Cuánta lactosa suele tolerar un paciente intolerante? ¿Cuándo sugiere yogur, quesos duros o
+       lactasa?
+     - ¿Qué guía usa para adolescentes y para un adulto que quiere subir de peso? Se evaluaron la de
+       Chile y la página del NHS, y no entraron.
+     - ¿Qué pautas da a una persona mayor con bajo peso?
+     - ¿Qué fuente usa para la digestión en general y para la niñez?
    - ¿Las páginas excluidas dejan afuera algo que use? Por ejemplo, el diagnóstico
      epidemiológico de la GAPA.
 
@@ -497,4 +550,4 @@ Registro de la sesión, a completar en T65:
 | — | — | — | — | — |
 
 Si la nutricionista agrega o descarta un documento, se arma una versión nueva del corpus
-(`corpus-v3`), con su fila en este inventario y su decisión.
+(`corpus-v5`), con su fila en este inventario y su decisión.

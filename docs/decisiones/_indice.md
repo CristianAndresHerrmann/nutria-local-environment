@@ -89,6 +89,7 @@ El resumen con numeración DA para los informes de avance está en
 | [Objetivos múltiples y población del paciente en la recuperación (`consulta_v3`)](objetivos-multiples-y-poblacion-del-paciente.md) | T79 |
 | [Composición del corpus v3: guías de embarazo, lactancia y personas mayores](composicion-del-corpus-v3.md) | T79 |
 | [Uso de la bibliografía y lenguaje de los textos (plantillas v15 y v16)](uso-de-la-bibliografia-y-lenguaje-de-los-textos.md) | T83 |
+| [Composición del corpus v4: deporte, bajo peso en personas mayores y lactosa](composicion-del-corpus-v4.md) | T86 |
 | [Generación de recetas con IA para el borrador (RF-39)](generacion-de-recetas.md) | T69 |
 
 ## Frontend

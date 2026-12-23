@@ -106,11 +106,13 @@ Por qué GPT-6 Luna:
 - **Hueco del catálogo.** Los bloqueos que quedan son comidas fuera de casa sin control del
   paciente (rotisería, comedor escolar), con los dos proveedores. Lo resuelve un ítem de
   catálogo, a revisar con una nutricionista.
-- **Medición definitiva** en el Incremento 4 (Tabla 7), con el proveedor elegido, más
-  muestras (N=10 por caso) y la plantilla que se adopte.
+- **Medición definitiva** (Tabla 7), hecha en T77 (23/12/2026) con el proveedor elegido, N=10 por
+  caso y la v17: P95 de 10,9 a 11,4 s y 99,2 a 100 % sin bloqueantes en tres corridas, en local
+  ([resultados](../mediciones-de-generacion/README.md#23122026--t77-medición-definitiva-de-rnf-14-y-del-95-)).
 - **Riesgos:**
   - Riesgo 5: mitigado por el adaptador alternativo probado con el mismo benchmark.
-  - Riesgo 10: la meta se cumple con la v2, pendiente de adoptar.
+  - Riesgo 10: al elegir el proveedor, la meta se cumplía solo con la v2, que no se adoptó. Con la
+    v17 se cumple en local (T77). Falta medir en staging (T78).
   - Riesgo 18: el contenido clínico en texto libre es parecido en los dos proveedores,
     mitigado por la plantilla y la revisión profesional.
   - Riesgo 19: la variabilidad queda medida y no afecta la validez.

@@ -142,15 +142,15 @@ el Postgres de desarrollo.
 |---|---|---|
 | RNF-01: ficha completa < 5 s en P95 | Las requests de la ficha completa, con sus planes y varios usuarios | Incremento 4, en local (T76) |
 | RNF-05: aislamiento | Chequeo dentro de la carga: con varios nutricionistas a la vez, cada respuesta trae solo datos propios | Incremento 4 (T76) |
-| Generación del plan < 15 s en P95 (RNF propuesto en la tabla 7 del Informe de Avances 2) | De punta a punta: la solicitud, el backend, `nutria-ia`, el proveedor y la validación, con casos ficticios. Con pocos usuarios, por el costo por token y el límite de solicitudes del proveedor. La preliminar del Incremento 3 se hizo sin k6, con un script secuencial contra el stack local (T41, [ficha](medicion-de-la-generacion.md)) | Incremento 3 (preliminar, hecha), Incremento 4 (definitiva, T77) |
+| Generación del plan < 15 s en P95 (RNF propuesto en la tabla 7 del Informe de Avances 2) | De punta a punta: la solicitud, el backend, `nutria-ia`, el proveedor y la validación, con casos ficticios. Con pocos usuarios, por el costo por token y el límite de solicitudes del proveedor. La preliminar del Incremento 3 se hizo sin k6, con un script secuencial contra el stack local (T41, [ficha](medicion-de-la-generacion.md)) | Incremento 3 (preliminar, hecha), Incremento 4 (definitiva en local, hecha en T77: cumple; staging, en T78) |
 | Generación con la IA simulada < 1 s en P95 (umbral propio de la prueba, no es un RNF) | Lo que agrega NutrIA a cada generación, con tres a la vez y sin RAG: contexto, validación, escritura y el paso por `nutria-ia` | Incremento 4 (T76) |
 | RNF-02: la interfaz sigue operativa durante la generación | La parte del backend: mientras hay generaciones en curso, las demás requests siguen cumpliendo el RNF-01, y con la IA lenta o caída cada generación termina en un error controlado | La primera parte, Incremento 4 (T76). La IA lenta o caída no está en la prueba de carga |
 | RNF-11: trazabilidad de la generación | Al terminar una corrida con generaciones concurrentes, hay exactamente una traza por generación | Incremento 4 (T76): cada plan generado tiene su traza. No se cuenta si sobra alguna |
 
 Otros dos requerimientos se miden, pero no con carga. RNF-12 (el tamaño del documento) se
 verifica con un test sobre el archivo generado, con un umbral de 500 KB (DA-68). La meta del 95%
-de propuestas sin hallazgos bloqueantes es una evaluación del modelo (ver abajo); su
-medición preliminar sale del mismo script de T41, sobre los casos clínicos del seed.
+de propuestas sin hallazgos bloqueantes es una evaluación del modelo (ver abajo); sus
+mediciones, la preliminar y la definitiva (T77), salen del mismo script de T41, sobre los casos clínicos del seed.
 
 ### Pruebas que se suman
 

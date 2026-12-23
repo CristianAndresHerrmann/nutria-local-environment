@@ -62,6 +62,27 @@ Insumo del informe de avance del Incremento 4. Continúa la numeración DA de
 | RF-50 | Definido por DA-68: contenido y orden del PDF. Las recetas y el nombre de la nutricionista son opcionales, y se suma la sección de estación (RF-32). |
 | RNF-12 | Definido por DA-68: el PDF de un plan pesa como máximo 500 KB. Antes, no tenía un umbral. |
 
+## Estado final de las metas de la Tabla 7 del IA2
+
+Medición definitiva de T77 (23/12/2026): tres corridas de 120 generaciones con GPT-6 Luna (`low`), `plan_proposal_v17` y
+RAG con el corpus v4, sobre los casos ficticios C1 a C12. Detalle en
+[`mediciones-de-generacion/`](mediciones-de-generacion/README.md#23122026--t77-medición-definitiva-de-rnf-14-y-del-95-).
+
+| Meta | Resultado | Estado |
+|---|---|---|
+| RNF-14: P95 de 15 s o menos, desde la solicitud hasta la propuesta validada | 11,4 s, 10,9 s y 11,2 s | **Cumple** |
+| 95 % o más de propuestas sin hallazgos bloqueantes | 99,2 %, 100 % y 100 % de los intentos; 100 % en C1 a C5, las condiciones que nombra la Tabla 7 | **Cumple** |
+
+Condiciones:
+
+- Medido en local, de a una generación y sin contar el navegador. Staging queda pendiente (T78).
+- El 95 % se mide contra las reglas cargadas, que esperan la revisión de la nutricionista (T65).
+- Si T65 o T80 cambian la generación, se repite la medición.
+- **Corrección al IA3:** informó la meta de tiempo como cumplida con la v2 (P95 de 11,1 s), pero la v2 nunca fue la
+  plantilla vigente. La vigente en ese momento, la v1, no cumplía (16,4 a 20,1 s).
+- **Ítems modificados por el profesional (DA-62):** sin datos suficientes. Hay un solo plan generado y aprobado con
+  registro, de la cuenta de los casos de prueba.
+
 ## Actualización de decisiones anteriores
 
 | ID | Estado |
@@ -154,3 +175,5 @@ Insumo del informe de avance del Incremento 4. Continúa la numeración DA de
 | DA-45 | Completada por DA-72: la receta repetida, que la plantilla pedía evitar, ahora también genera una advertencia. |
 | DA-12 | Actualizada por DA-72: la plantilla vigente pasa a ser `plan_proposal_v17`. |
 | DA-38 | Actualizada por DA-72: la referencia para el próximo cambio y para T77 es `t84-v17-minimo-de-opciones` (23/12/2026, 12 casos): 100 % sin bloqueantes, 91,7 % sin ningún hallazgo (con R-07 a R-09), 5,3 % de armadas incompletas, 100 % de propuestas con citas y P95 12,3 s (informativo). |
+| DA-12 | Completada por T77: la medición definitiva del proveedor elegido, con la v17, cumple las dos metas de la Tabla 7. La v2 no se adoptó: las versiones siguientes salieron de la v1. |
+| DA-38 | Actualizada por T77: la referencia para el próximo cambio es `t77-definitiva-franja-1` (23/12/2026, 12 casos), con la misma configuración que T84: 99,2 % sin bloqueantes (un timeout del proveedor), 91,6 % sin ningún hallazgo, 2,9 % de armadas incompletas, 100 % de propuestas con citas y P95 11,4 s. |

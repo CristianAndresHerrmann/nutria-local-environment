@@ -67,9 +67,8 @@ Un script Node en `nutria-backend/scripts/measure-generation.js`, lanzado a mano
 
 ## Consecuencias
 
-- **La medición es preliminar.** Es secuencial y en el stack local, con Docker Desktop. La
-  definitiva del Incremento 4 se repite con el proveedor elegido, y en staging si se quiere
-  incluir la red real.
+- **La medición de T41 es preliminar.** Es secuencial y en el stack local, con Docker Desktop. La
+  definitiva es la de T77 (ver abajo), también en local. La de staging queda para T78.
 - **No reemplaza la prueba de carga.** RNF-01, RNF-02 y RNF-11 con concurrencia siguen
   previstos con k6 en [`estrategia-de-pruebas.md`](estrategia-de-pruebas.md). Si el k6
   necesita tokens o duración, se decide entonces si exponerlos.
@@ -114,3 +113,16 @@ El script mide también la validez nutricional de cada propuesta: tipo de opció
 repetidas, factibilidad, categorías por comida y cumplimiento de las pautas de adecuación, más
 el experimento de objetivo con `--goal`. N pasa a 10 por defecto. Fundamento en
 [`evaluadores-de-validez-de-la-generacion.md`](evaluadores-de-validez-de-la-generacion.md).
+
+## Ampliación de T77
+
+La medición definitiva usa el mismo script, sin cambios. Lo que se define es cómo se decide si una meta se cumple:
+
+- **Varias corridas, y todas tienen que cumplir.** El tiempo depende del proveedor y cambia con la hora, así que una sola
+  corrida no alcanza. Se hicieron tres de N=10 sobre C1 a C12: dos seguidas a la tarde y una a la noche.
+- **Los criterios se escriben antes de medir**, y ninguna corrida se descarta por su resultado.
+- **Una falla cuenta en contra del 95 %**, que se calcula sobre los intentos. El P95 se calcula sobre las propuestas
+  válidas, y se informa aparte si incluir las fallas lo cambia.
+
+Resultado: las dos metas se cumplen en las tres corridas. Están en el
+[README de las mediciones](../mediciones-de-generacion/README.md#23122026--t77-medición-definitiva-de-rnf-14-y-del-95-).

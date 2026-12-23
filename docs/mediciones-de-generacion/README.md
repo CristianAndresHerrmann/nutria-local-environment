@@ -1,7 +1,8 @@
 # Mediciones de la generación del plan
 
 Varias generaciones por caso clínico ficticio y por proveedor, de punta a punta por el
-backend. Son la medición preliminar del Incremento 3 de las dos metas de la Tabla 7 del
+backend. Incluyen la medición preliminar (Incremento 3) y la
+[definitiva](#23122026--t77-medición-definitiva-de-rnf-14-y-del-95-) (Incremento 4) de las dos metas de la Tabla 7 del
 Informe de Avances 2, un insumo del benchmark DA-12 y la línea de base de varias corridas
 para comparar más adelante: con RAG, con otra plantilla o en staging. Las mediciones
 cubren los riesgos 4 (validación con casos definidos), 10 (tiempos objetivo) y 17
@@ -49,7 +50,7 @@ Si no, Git Bash lo reescribe como ruta de Windows.
   vieja.
 - **El tiempo no se usa para juzgar un cambio.** Depende de la franja horaria del proveedor
   (por ejemplo, un viernes a la noche), así que la comparación lo muestra como informativo. Se
-  evalúa en la medición definitiva (T77). Los tokens de entrada sí son comparables.
+  evaluó aparte, en la medición definitiva (T77). Los tokens de entrada sí son comparables.
 
 - **N=10 en toda corrida que defina algo** (T58): una línea de base, la adopción de un cambio
   o una comparación entre cards. Un N menor sirve solo para probar el script.
@@ -2628,7 +2629,106 @@ N=10 sobre C1 a C12, con el corpus v4 y `consulta_v5`. Cambia solo la plantilla.
 - JSON: [v16](2026-12-23-openai-gpt-6-luna-t84-c7-v16.json) y [v17](2026-12-23-openai-gpt-6-luna-t84-c7-v17.json),
   US$ 0,20. Cada uno une tres procesos de N=10. No sirven como referencia para otro cambio: son un solo caso.
 
-**Para comparar el próximo cambio:** `t84-v17-minimo-de-opciones`.
+**Para comparar el próximo cambio:** `t77-definitiva-franja-1`, que repite esta configuración.
+
+## 23/12/2026 — T77: medición definitiva de RNF-14 y del 95 %
+
+Cierra las dos metas que la Tabla 7 del IA2 dejó para el Incremento 4. Tres corridas de la misma configuración, sin
+cambios entre ellas, en dos franjas horarias: el tiempo depende del proveedor y cambia con el día y la hora.
+
+**Veredicto: se cumplen las dos metas en las tres corridas**, en local y con las condiciones de abajo.
+
+- **RNF-14:** P95 de 10,9 a 11,4 s, contra una meta de 15 s. Ninguna de las 359 propuestas válidas pasó los 15 s.
+- **95 % sin bloqueantes:** 359 de 360 intentos (99,7 %, IC 98,4 a 100 %). El que falta es un timeout del proveedor.
+
+### Condiciones y criterios, escritos antes de medir
+
+| | |
+|---|---|
+| Recorrido | Script → backend → `nutria-ia` → OpenAI, en el stack local (Docker Desktop, Windows), de a una generación |
+| Código | `development` después de T84: `nutria-backend` `a1508e9`, `nutria-ia` `e7c7585`, `nutria-frontend` `f7b4e8f` |
+| Proveedor | GPT-6 Luna, razonamiento `low` |
+| Plantilla | `plan_proposal_v17` |
+| RAG | Activo: corpus v4 (1773 fragmentos), `consulta_v5`, umbral 0,87 |
+| Casos | C1 a C12, N=10 por corrida, en round-robin, con la nutricionista 1 y sus recetas y alimentos propios |
+
+- **RNF-14 se cumple** si el P95 del tiempo total es de 15 s o menos en cada una de las dos corridas, en C1 a C12 y en
+  C1 a C8.
+- **El 95 % se cumple** si al menos el 95 % de los intentos termina en una propuesta sin bloqueantes en cada corrida, en
+  C1 a C12 y en C1 a C5, que son las condiciones que nombra la Tabla 7 (celiaquía, diabetes, hipertensión, alergia e
+  intolerancia). Una falla cuenta en contra.
+- Ninguna corrida se descarta por su resultado. Si una se corta por una causa externa, se repite y se anota.
+- La franja 1 pasa a ser la corrida anterior del próximo cambio, sea cual sea su resultado.
+
+**Cambio después de la primera corrida:** la segunda iba a empezar a las 19:15, en otra franja. Se corrió enseguida de la
+primera, a pedido de quien inició la sesión y con el resultado de la primera a la vista. Los criterios no cambian, pero
+esas dos corridas son de la misma franja: no muestran cuánto varía el tiempo con la hora. Por eso se sumó una tercera, en
+la franja prevista (19:15), decidida antes de conocer el resultado de la segunda. Cada meta se tiene que cumplir en las tres.
+
+### Resultados
+
+| | Franja 1 | Corrida 2 | Franja 2 | Las tres |
+|---|---|---|---|---|
+| Hora | 14:45 a 15:03 | 15:04 a 15:22 | 19:16 a 19:34 | |
+| Archivo | [JSON](2026-12-23-openai-gpt-6-luna-t77-definitiva-franja-1.json) | [JSON](2026-12-23-openai-gpt-6-luna-t77-definitiva-corrida-2.json) | [JSON](2026-12-23-openai-gpt-6-luna-t77-definitiva-franja-2.json) | |
+| Válidas | 119 de 120 | 120 de 120 | 120 de 120 | 359 de 360 |
+| Total P50 | 9,0 s | 8,8 s | 9,1 s | 9,0 s |
+| **Total P95, C1 a C12** (meta ≤ 15 s) | **11,4 s** | **10,9 s** | **11,2 s** | **11,3 s** |
+| **Total P95, C1 a C8** | **11,4 s** | **10,6 s** | **10,6 s** | **10,9 s** |
+| Total máximo, entre las válidas | 13,0 s | 12,6 s | 13,1 s | 13,1 s |
+| Overhead P95, con la recuperación | 0,4 s | 0,3 s | 0,4 s | 0,4 s |
+| **Sin bloqueantes, C1 a C12** (meta ≥ 95 %) | **99,2 %** | **100 %** | **100 %** | **99,7 %** |
+| **Sin bloqueantes, C1 a C5** | **100 %** (50 de 50) | **100 %** (50 de 50) | **100 %** (50 de 50) | **100 %** (150 de 150) |
+| Sin ningún hallazgo, sobre las válidas | 91,6 % | 88,3 % | 90,8 % | 90,3 % |
+| Armadas incompletas | 2,9 % | 8 % | 4,7 % | |
+| Opciones con receta | 88 % | 90,4 % | 88,3 % | |
+| Propuestas con citas | 100 % | 100 % | 98,3 % | 99,4 % |
+| Tokens de entrada / salida (media) | 27 592 / 1 172 | 27 571 / 1 181 | 27 571 / 1 187 | |
+| Costo por generación · de la corrida | US$ 0,0033 · 0,40 | US$ 0,0033 · 0,40 | US$ 0,0034 · 0,40 | US$ 0,0033 · 1,20 |
+
+- **Entre la tarde y la noche no hay una diferencia visible:** el P95 de las 19:16 queda entre los dos de la tarde. Entre
+  corridas de la misma configuración, ese día, el P95 fue de 10,9 a 12,3 s, contando T84 (12:57 a 13:16).
+
+- **La única falla** es un `provider_timeout` en C9 (franja 1, vuelta 6): OpenAI no respondió dentro de los 25 s. Ninguna
+  propuesta tuvo un bloqueante. El P95 se calcula sobre las válidas; con esa espera incluida, también da 11,4 s.
+- **El ruido entre corridas iguales:** la franja 1 y T84 tienen la misma configuración, y aun así "Opciones con receta"
+  baja de 92,1 % a 88 %, más allá del criterio de Wilson. Las opciones de una misma propuesta no son independientes, así
+  que una diferencia de unos 4 puntos en un indicador por opción no alcanza para atribuirla a un cambio.
+
+### Por qué el IA3 dice que la meta ya se cumplía
+
+El IA3 informa que se adoptó la plantilla v2 y que la meta se cumplía con un P95 de 11,1 s. Ese número existe, pero no
+era el de la configuración en uso:
+
+| Plantilla | Fecha | P95 | Generaciones por corrida | Situación |
+|---|---|---|---|---|
+| v1 | 01/11 | 16,4 a 20,1 s, en cuatro corridas | 21 | Vigente al cierre del Incremento 3: no cumplía |
+| v2 | 01/11 | 13,9 y 11,1 s | 21 | Pendiente de revisión profesional (DA-12). Nunca fue la vigente |
+| v3 | 07/11 y 09/11 | 16,7 a 17,4 s, en tres corridas | 21 | Vigente desde DA-39: no cumplía |
+| v4 | 09/11 | 15,5 s | 21 | No cumplía |
+| v4 | 13/11 | 11,6 y 11,7 s | 70 y 80 | La misma plantilla, cuatro días después |
+| v9 | 14/11 a 05/12 | 9,7 a 12,3 s | 80 | Cumplía |
+| v16 | 17/12 a 23/12 | 10,3 a 11,6 s | 120 | Cumplía, con RAG |
+| v17 | 23/12 | 12,3 s (T84), y las de esta sección | 120 | Vigente |
+
+La baja de noviembre no se puede atribuir a la plantilla: la v4 pasó de 15,5 a 11,7 s sin cambiar. Las corridas de 21
+generaciones, además, son poco firmes, porque su P95 es el segundo valor más alto.
+
+### Ítems modificados por el profesional (T72)
+
+Sin datos suficientes. La consulta de DA-62 devuelve un solo plan generado por la IA y aprobado, con 2 de 23 ítems
+modificados, en la cuenta de los casos de prueba. No representa el trabajo de una nutricionista. En staging tampoco hay
+registros: su versión es del 16/11, anterior a T72.
+
+### Limitaciones
+
+- En local, de a una generación, con casos ficticios y sin contar el navegador.
+- Todas las corridas son del mismo día. No muestran cómo cambia el tiempo entre días.
+- **Staging queda pendiente:** la VM y su red se miden en el próximo despliegue (T78).
+- "Sin bloqueantes" mide las reglas cargadas, que esperan la revisión de la nutricionista (T65).
+- Si T65 o T80 (diabetes tipo 1 y 2) cambian la generación, hay que repetir la medición.
+
+**Para comparar el próximo cambio:** `t77-definitiva-franja-1`.
 
 ## Cómo comparar
 

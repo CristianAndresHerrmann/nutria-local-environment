@@ -31,13 +31,13 @@ También se comprueba que cada respuesta traiga solo datos de la cuenta y del pa
 P95 de cada una. Todas cumplen los umbrales, sin requests ni verificaciones fallidas. El n, el
 P50 y el máximo están en los JSON.
 
-| Medición | 22/12/2026 | 23/12/2026 | 23/12/2026, 2 núcleos | Umbral |
-|---|---|---|---|---|
-| Ficha completa, solo lecturas | 94 ms | 64 ms | 92 ms | 5 s (RNF-01) |
-| Ficha completa, con generaciones a la vez | 123 ms | 66 ms | 156 ms | 5 s (RNF-01) |
-| Listado de planes | 99 ms | 61 ms | 132 ms | 5 s |
-| Detalle de un plan | 320 ms | 178 ms | 209 ms | 5 s |
-| Generación con la IA simulada | 704 ms | 337 ms | 545 ms | 1 s |
+| Medición | 22/12/2026 | 23/12/2026 | 23/12/2026, 2 núcleos | 24/12/2026 (T78) | Umbral |
+|---|---|---|---|---|---|
+| Ficha completa, solo lecturas | 94 ms | 64 ms | 92 ms | 80 ms | 5 s (RNF-01) |
+| Ficha completa, con generaciones a la vez | 123 ms | 66 ms | 156 ms | 68 ms | 5 s (RNF-01) |
+| Listado de planes | 99 ms | 61 ms | 132 ms | 68 ms | 5 s |
+| Detalle de un plan | 320 ms | 178 ms | 209 ms | 198 ms | 5 s |
+| Generación con la IA simulada | 704 ms | 337 ms | 545 ms | 407 ms | 1 s |
 
 - **RNF-01 se cumple con mucho margen,** también con planes en la ficha y mientras se generan
   otros (la parte del backend de RNF-02).

@@ -116,6 +116,9 @@ smoke test:
    informado. Los dos lo leen a través del backend: si cambia el contrato de
    `/health`, el CD del repo que llega primero a `staging` queda en rojo con "sin
    informar" hasta que se despliega el otro, y después se vuelve a correr.
+5. Backend e IA: step "RAG disponible" (T78). Lee `ia.rag` de `/health/ia` y falla si no
+   viene informado, si `enabled` no es `true`, si `database` o `model` no son `ok`, o si
+   `fragments` es 0. La versión del corpus se imprime, pero no se controla.
 
 En la VM, la clave de despliegue está en `authorized_keys` con
 `restrict,command="bash …/nutria-backend/scripts/deploy-staging.sh"`: pida lo que
@@ -206,5 +209,11 @@ no serían comparables en un runner compartido.
    VM — los `.env` no se versionan y el deploy no los pisa — y volver a desplegar
    (`workflow_dispatch`). Con "sin informar", el backend o la IA desplegados no
    tienen T74: promover a `staging` el que falte y volver a correr el CD que falló.
-5. Corregir con un PR nuevo y volver a desplegar; no editar archivos versionados a
+5. **Falla "RAG disponible":** el despliegue terminó y la generación anda, pero sin
+   bibliografía. El log muestra el estado: `fragments` en 0, falta la ingesta (README de
+   `nutria-backend`, "Cargar el corpus del RAG"); `database` en `unavailable`, revisar
+   `RAG_DB_LECTURA_PASSWORD` y que haya corrido `postgres-setup`; `model`, `dcs logs ia`;
+   `enabled` en `false`, sacar `RAG_ENABLED` del `.env` de la IA; "sin informar", promover
+   a `staging` el repo que falte. Después, volver a correr el CD.
+6. Corregir con un PR nuevo y volver a desplegar; no editar archivos versionados a
    mano en la VM (el siguiente despliegue los pisa con `git reset --hard`).

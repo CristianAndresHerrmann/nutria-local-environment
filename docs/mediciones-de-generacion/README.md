@@ -336,8 +336,9 @@ reales. Sirve para dos cosas:
   100 ms (P95 174 ms). Ese es el overhead que también aparece en las corridas reales.
 
 Su columna "Sin bloqueantes" (0 %) no aplica. El simulado agrega a propósito un ítem de
-texto libre ("Agua") en cada propuesta para ejercitar el ítem no reconocido (DA-26), así
-que todas tienen un bloqueante por diseño. Tampoco informa tokens.
+texto libre en cada propuesta para ejercitar el ítem no reconocido (DA-26), así que todas
+tienen un bloqueante por diseño. En esta corrida el texto era "Agua"; desde T88 es "[Ítem
+simulado fuera del catálogo]". Tampoco informa tokens.
 
 ### Gemini `gemini-3.8-flash`
 

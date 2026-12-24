@@ -75,7 +75,11 @@ RAG con el corpus v4, sobre los casos ficticios C1 a C12. Detalle en
 
 Condiciones:
 
-- Medido en local, de a una generación y sin contar el navegador. Staging queda pendiente (T78).
+- Medido de a una generación y sin contar el navegador.
+- **En staging también se cumplen** (T78, 24/12/2026, una corrida de 120): P95 de 12,4 s y 100 % sin bloqueantes.
+  [Detalle](mediciones-de-generacion/README.md#24122026--t78-medición-en-staging).
+- **RNF-01 en staging:** P95 de la ficha de 57 ms, y de 169 ms con generaciones a la vez, contra un máximo de 5 s.
+  [Detalle](mediciones-de-carga/README.md#en-staging-t78).
 - El 95 % se mide contra las reglas cargadas, que esperan la revisión de la nutricionista (T65).
 - Si T65 o T80 cambian la generación, se repite la medición.
 - **Corrección al IA3:** informó la meta de tiempo como cumplida con la v2 (P95 de 11,1 s), pero la v2 nunca fue la

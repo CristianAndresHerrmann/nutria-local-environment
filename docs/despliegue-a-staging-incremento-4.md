@@ -5,7 +5,7 @@ rol propio del backend, DA-55 punto 8 y DA-57), sobre la VM que corre la versió
 16/11/2026 (backend `47b21f4`, ia `d74295f`, frontend `a4026be`). Los despliegues siguientes
 son los de siempre (README de `nutria-backend`, sección "Staging").
 
-**Estado:** pendiente. El resultado se completa en [Resultado](#resultado).
+**Estado:** desplegado el 24/12/2026 (pasos 1 a 18). Detalle en [Resultado](#resultado).
 
 `dcs` es el alias del README. `<vm>` es el acceso SSH personal a la VM, no la clave del CD,
 que solo puede correr `deploy-staging.sh`. `<dominio>` es `APP_HOST`.
@@ -41,7 +41,7 @@ desplegar: los PR se pueden abrir juntos, pero se mergean de a uno, según los p
    build sirve después para el despliegue:
    ```bash
    git clone --quiet --depth 1 -b development https://github.com/CristianAndresHerrmann/nutria-ia.git ~/prueba-arm
-   docker build -q --target runtime -t nutria-ia:prueba-arm ~/prueba-arm
+   docker build --progress=plain --target runtime -t nutria-ia:prueba-arm ~/prueba-arm
    docker run --rm --network none nutria-ia:prueba-arm python -c '
    import platform, numpy as np
    from app.rag.embeddings import E5Embeddings, MODELO_EMBEDDINGS
@@ -120,6 +120,8 @@ desplegar: los PR se pueden abrir juntos, pero se mergean de a uno, según los p
     dcs run --rm -v ~/nutria/datos-rag:/datos-rag:ro ia-rag python -m app.rag.ingesta
     ```
     La última tiene que terminar con `Ingesta de corpus-v4: 21 documentos y 1773 fragmentos`.
+    Tarda unos 11 minutos en la VM y no muestra avance mientras vectoriza. Escribe todo en una
+    transacción al final: si se corta, se repite.
     `postgres-setup` pasa la base operativa al rol del backend, sin borrar datos.
 11. **Repetir los CD:** Actions → CD staging → Run workflow, en la rama `staging`. Primero
     el de `nutria-backend` y después el de `nutria-ia`. Los dos tienen que quedar en verde.
@@ -134,11 +136,11 @@ desplegar: los PR se pueden abrir juntos, pero se mergean de a uno, según los p
     dcs exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'SQL'
     select migration_name, finished_at is not null as aplicada from _prisma_migrations where migration_name >= '202612' order by 1;
     select datname, pg_get_userbyid(datdba) as duenio from pg_database where datname not like 'template%';
-    select distinct usename, datname from pg_stat_activity where datname is not null;
     SQL
+    dcs exec -T backend node -e 'const p=require("./src/lib/prisma");p.$queryRawUnsafe("select current_user::text as rol").then(console.log).finally(()=>p.$disconnect())'
     ```
     Se esperan 7 migraciones aplicadas; la base operativa, de `nutria_app`; `nutria_rag`, de
-    `nutria_rag`; y el backend conectado como `nutria_app`. La consulta del paso 4 tiene que
+    `nutria_rag`; y el rol del backend, `nutria_app`. La consulta del paso 4 tiene que
     dar lo mismo que antes.
 14. **Seed,** con lo del paso 4 resuelto: `dcs run --rm backend npm run seed`. Trae el
     catálogo, las reglas y las recetas del incremento.
@@ -167,10 +169,11 @@ con staging sin uso.
     sed -i '/^PLAN_GENERATION_RATE_LIMIT_MAX=/d' ~/nutria/nutria-backend/.env
     echo 'PLAN_GENERATION_RATE_LIMIT_MAX=200' >> ~/nutria/nutria-backend/.env
     dcs up -d --no-deps backend
+    until dcs exec -T backend node -e 'fetch("http://localhost:3000/health").then(r=>process.exit(r.ok?0:1),()=>process.exit(1))'; do sleep 2; done
     mkdir -p ~/mediciones && chmod 777 ~/mediciones
     nohup docker compose -f ~/nutria/nutria-backend/docker-compose.yml -f ~/nutria/nutria-backend/docker-compose.staging.yml \
       run --rm --no-deps -T -v ~/mediciones:/app/mediciones backend \
-      node scripts/measure-generation.js --n 10 --label t78-staging --out /app/mediciones > ~/mediciones/t78.log 2>&1 &
+      node scripts/measure-generation.js --n 10 --label t78-staging --out /app/mediciones > ~/mediciones/t78.log 2>&1 < /dev/null &
     tail -f ~/mediciones/t78.log
     ```
     Al terminar, volver el límite y borrar los planes de la medición con el seed:
@@ -184,6 +187,7 @@ con staging sin uso.
     scp -r carga <vm>:nutria/ && ssh <vm> 'mkdir -p ~/nutria/e2e ~/nutria/docs/mediciones-de-carga && chmod 777 ~/nutria/docs/mediciones-de-carga' && scp e2e/docker-compose.yml <vm>:nutria/e2e/
     ```
     ```bash
+    chmod -R a+rX ~/nutria/carga    # scp desde Windows los deja sin lectura para el usuario de k6
     cd ~/nutria && docker compose -f carga/docker-compose.yml up --build --attach k6 --abort-on-container-exit --exit-code-from k6
     docker compose -f carga/docker-compose.yml down --volumes
     ```
@@ -220,5 +224,29 @@ La base `nutria_rag` puede quedar: la versión anterior no la usa.
 
 ## Resultado
 
-Pendiente. Completar con fecha, commits desplegados, salida de la prueba en ARM, resultado de
-la ingesta e incidencias.
+**24/12/2026.** Pasos 1 a 18 hechos, con los tres CD en verde.
+
+| Qué | Resultado |
+|---|---|
+| Commits en `staging` | backend `035bac9`, ia `875dd43`, frontend `94f8e24` |
+| Modelo de embeddings en ARM | `aarch64 intfloat/multilingual-e5-small@614241f 384 1.0` |
+| Respaldo | 163 KB y 22 tablas. Copiado fuera de la VM y leído con `pg_restore --list` |
+| Ingesta | 21 documentos y 1.773 fragmentos de `corpus-v4`, en 636 s |
+| `/health/ia` | `openai`, `gpt-6-luna`, `corpus-v4`, 1.773 fragmentos, base y modelo `ok` |
+| Migraciones | las 7 aplicadas |
+| Dueños de las bases | `nutria` de `nutria_app`, `nutria_rag` de `nutria_rag` |
+| Rol del backend | `nutria_app` |
+| Datos | iguales antes y después: 11 pacientes, 2 planes, 46 recetas y 1 alimento en la primera cuenta de demo; 2 pacientes y 1 receta en la segunda |
+| Seed | 233 alimentos, 50 reglas y 79 recetas comunes; 15 y 2 pacientes en las cuentas de demo |
+| Recorrido por pantallas | hecho por el responsable del proyecto con una paciente ficticia del seed, sin fallas. La generación: `plan_proposal_v17`, recuperación `ok`, 3 citas, 11,8 s |
+| Generación | 120 de 120 válidas y sin bloqueantes, P95 de 12,4 s ([detalle](mediciones-de-generacion/README.md#24122026--t78-medición-en-staging)) |
+| Carga | todos los umbrales, sin fallas ([detalle](mediciones-de-carga/README.md#en-staging-t78)) |
+
+- **Los rojos esperados aparecieron donde decía la guía:** el primer CD de `nutria-ia` en "RAG
+  disponible" y el primero del backend en "Smoke test". Al repetirlos pasaron completos.
+- **Las cuentas de demo no tenían nada que conservar.** Desde el seed del 17/11 solo se habían
+  agregado 2 planes, de prueba. Las nutricionistas no tienen cuenta propia en staging.
+
+- **k6 no pudo leer los scripts** en el primer intento: `scp` desde Windows los deja sin lectura para
+  otros usuarios. El paso 17 ya incluye el `chmod`.
+- **Seed repetido después de medir,** para borrar los planes de la medición y del recorrido.

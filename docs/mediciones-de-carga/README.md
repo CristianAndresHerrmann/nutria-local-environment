@@ -46,6 +46,33 @@ P50 y el máximo están en los JSON.
   misma configuración; lo más probable es que el 22 la máquina estuviera más ocupada. Sirven
   para ver si se cumple el umbral, no para comparar diferencias chicas.
 
+### En staging (T78)
+
+24/12/2026, en la VM (OCI ARM, 2 OCPU, 12 GB), con el mismo stack aislado y el staging levantado
+y sin uso. **Se cumplen todos los umbrales:** 6.272 requests, sin requests ni verificaciones
+fallidas. El JSON dice `"entorno": "local"` porque `carga.js` lo escribe fijo.
+
+| Medición | P50 | P95 | Máximo | Umbral (P95) |
+|---|---|---|---|---|
+| Ficha completa, solo lecturas | 26 ms | 57 ms | 83 ms | 5 s (RNF-01) |
+| Ficha completa, con generaciones a la vez | 55 ms | 169 ms | 273 ms | 5 s (RNF-01) |
+| Listado de planes | 30 ms | 127 ms | 272 ms | 5 s |
+| Detalle de un plan | 63 ms | 180 ms | 439 ms | 5 s |
+| Generación con la IA simulada | 370 ms | 531 ms | 670 ms | 1 s |
+
+**Conclusión:** la VM alcanza para el uso previsto, unas pocas nutricionistas a la vez.
+
+- **La ficha no es un problema:** en el peor caso medido, el P95 es unas 30 veces menor que el máximo.
+- **Generar planes a la vez sí se nota en las lecturas:** el P95 de la ficha pasa de 57 a 169 ms.
+  Todo comparte 2 núcleos. Sigue siendo imperceptible para quien usa el sistema.
+- **La generación es la que menos margen tiene:** 531 ms de un máximo de 1 s. Si crece el uso, es lo
+  primero que hay que volver a medir.
+- **Lo que esta prueba no dice:** cuántos usuarios soporta la VM antes de fallar, ni qué pasa con
+  varias generaciones a la vez con RAG. El RAG vectoriza en esos mismos 2 núcleos, y acá está apagado.
+
+Los tiempos se parecen a los de la corrida local con 2 núcleos. Cómo se corre ahí está en la
+[guía del pase](../despliegue-a-staging-incremento-4.md#medir), paso 17.
+
 ### Con 2 núcleos, como la VM de staging
 
 Se corrió enseguida de la del 23 sin límites, así que esas dos son las comparables. Durante la
@@ -57,9 +84,8 @@ El límite se puso a mano: `npm run test:load` corre siempre sin él.
 
 ## Límites
 
-- Es la máquina de desarrollo (12 CPU y 8 GB para Docker), con el stack de desarrollo levantado
-  y sin uso.
-- La corrida con 2 núcleos no reemplaza la de staging (T78). La VM es ARM, con otro disco, y ahí
-  además corre el staging en uso, con RAG.
+- Las locales son en la máquina de desarrollo (12 CPU y 8 GB para Docker), con el stack de
+  desarrollo levantado y sin uso.
+- En staging hay una sola corrida.
 - No incluye el navegador, HTTPS ni la red.
 - El tiempo de la generación con el proveedor real lo mide T77.

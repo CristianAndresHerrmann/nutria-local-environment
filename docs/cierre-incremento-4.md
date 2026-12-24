@@ -12,8 +12,8 @@ RNF-11 y RNF-13; DA-55.
 - El detalle de cada tarea está en los `CHANGELOG.md` de `nutria-backend`, `nutria-ia` y
   `nutria-frontend`, versión `0.0.4`.
 
-**Fecha de cierre:** verificación local el 24/12/2026. El despliegue en staging es el último
-paso, con su guía en
+**Fecha de cierre:** 24/12/2026, con la verificación local y el despliegue en staging. Guía y
+resultado del pase:
 [`despliegue-a-staging-incremento-4.md`](despliegue-a-staging-incremento-4.md).
 
 ✅ verificado con código, tests, mediciones o contra el stack · ⏳ pendiente, con destino
@@ -23,7 +23,7 @@ paso, con su guía en
 - **RAG sobre 21 guías** oficiales, con citas verificables en la traza de cada plan.
 - **Aprobación, versionado y exportación a PDF** del plan.
 - **Recetas propuestas por la IA** desde el borrador.
-- **Evaluadores** de la validez nutricional, y las dos metas de la Tabla 7 cumplidas en local.
+- **Evaluadores** de la validez nutricional, y las dos metas de la Tabla 7 cumplidas, en local y en staging.
 - **Pruebas E2E y de carga**, y un límite de generaciones por nutricionista.
 
 ## Criterios de cierre de las tareas
@@ -35,11 +35,11 @@ paso, con su guía en
 | **T45** Diseño del RAG | Documento con alternativas; cambio de contrato especificado | ✅ | DA-55 |
 | **T46** Inventario del corpus | Inventario versionado y revisión de la nutricionista, o su registro como pendiente | ✅ · ⏳ T65 | DA-56, [`corpus-rag.md`](corpus-rag.md). La revisión profesional sigue pendiente |
 | **T82** Extracción con Docling | 469 páginas procesadas, sin OCR sin revisar; procedimiento documentado | ✅ | README de `nutria-ia`, `test_corpus.py` |
-| **T47** Base vectorial separada | Stack con las dos bases y aislamiento probado | ✅ local · ⏳ staging | DA-57, `database-isolation.int.test.js`, `test_base_rag.py` |
-| **T48** Ingesta | Corpus ingerido en local; en staging, en T78 | ✅ local · ⏳ staging | `test_ingesta_rag.py`. `/health` local: `corpus-v4`, 1.773 fragmentos |
+| **T47** Base vectorial separada | Stack con las dos bases y aislamiento probado | ✅ | DA-57, `database-isolation.int.test.js`, `test_base_rag.py` |
+| **T48** Ingesta | Corpus ingerido en local; en staging, en T78 | ✅ | `test_ingesta_rag.py`. `/health` local y de staging: `corpus-v4`, 1.773 fragmentos |
 | **T49** Recuperación en la generación | Generación con RAG y proveedor real; recall registrado | ✅ | DA-58, `test_recuperacion.py`; en el recorrido, recuperación `ok` |
 | **T50** Fragmentos usados y fuentes | Recorrido con la traza consultable | ✅ con cambio | `GET …/plans/:planId/trace`. Las fuentes quedan solo en la traza: el editor no las muestra (CHANGELOG del frontend) |
-| **T51** Evaluación del RAG | Resultados y decisión | ✅ local · ⏳ staging | DA-59, DA-60, [`cierre-t51.md`](cierre-t51.md): el RAG queda activo |
+| **T51** Evaluación del RAG | Resultados y decisión | ✅ | DA-59, DA-60, [`cierre-t51.md`](cierre-t51.md): el RAG queda activo |
 | **T79** Población y objetivos; consultas generales del RAG | Datos en la ficha, consulta con prueba, corpus v3 y mediciones | ✅ | DA-63, DA-64, DA-65 |
 | **T83** Uso de la bibliografía | Menos de 10 de 120 planes sin citas | ✅ con excepción | DA-66: 2 de 120 con la v16. Una de 326 citas con respaldo insuficiente |
 | **T86** Corpus v4 | C4, C5, C7, C9 y C12 citan su guía en 7 de 10, o el motivo | ✅ con motivo | DA-71. C7 y C9 no llegan: siguen en T89 |
@@ -58,7 +58,7 @@ paso, con su guía en
 | **T60** Composición e ingredientes a la IA | 10 % o menos de armadas incompletas | ✅ | DA-47. En T77, de 2,9 % a 8 % |
 | **T61** y **T62** Objetivo, equipamiento y tiempo | Campos con tests; sin horno, sin recetas de horno | ✅ | DA-48, DA-49, DA-50 |
 | **T84** Avisos de variedad | Tres advertencias con pruebas | ✅ | DA-72, `planVariety.test.js` |
-| **T77** Medición definitiva | RNF-14 y 95 % con su estado final | ✅ local · ⏳ staging | [Mediciones](mediciones-de-generacion/README.md#23122026--t77-medición-definitiva-de-rnf-14-y-del-95-) |
+| **T77** Medición definitiva | RNF-14 y 95 % con su estado final | ✅ | [Mediciones](mediciones-de-generacion/README.md#23122026--t77-medición-definitiva-de-rnf-14-y-del-95-) |
 
 ### Plan aprobado, PDF y recetas
 
@@ -66,7 +66,7 @@ paso, con su guía en
 |---|---|---|---|
 | **T63** Aprobación y versionado | Generar, editar, aprobar y crear desde el aprobado | ✅ | DA-61, `plan.service.test.js`, `aprobacion.spec.js`, recorrido |
 | **T72** Modificaciones del profesional | Diferencia registrada en cada aprobación | ✅ | DA-62, `planModifications.test.js`, recorrido |
-| **T64** Exportación a PDF | Exportación de un caso de T41, revisada a mano en A4 y en el celular | ✅ exportación · ⏳ revisión a mano | DA-68, `planDocument.test.js`, `exportacion.spec.js`. Recorrido: 96 y 76 KB. La revisión a mano no tiene registro |
+| **T64** Exportación a PDF | Exportación de un caso de T41, revisada a mano en A4 y en el celular | ✅ | DA-68, `planDocument.test.js`, `exportacion.spec.js`. Recorrido: 96 y 76 KB. Revisión a mano en el recorrido de staging, a cargo del responsable del proyecto |
 | **T70** Recursos gráficos | Origen y licencia; revisión de la ilustración en T65 | ✅ · ⏳ T65 | DA-67; pregunta P-57 |
 | **T71** Contenido reutilizable (RF-32) | Alternativa elegida | ✅ | DA-54: sección de estación en el PDF |
 | **T69** Recetas con IA (RF-39) | Con el proveedor real, proponer, editar e incorporar | ✅ | DA-70, `recipeGeneration.service.int.test.js`, `recetas.spec.js`, recorrido |
@@ -76,12 +76,12 @@ paso, con su guía en
 | Tarea | Criterio de cierre | Estado | Evidencia |
 |---|---|---|---|
 | **T52** Límite de la imagen de la IA | CI sin el chequeo de tamaño | ✅ | DA-14 actualizada |
-| **T73** Límite de generaciones | Activo y documentado; en staging, en T78 | ✅ local · ⏳ staging | DA-53, `app.test.js` |
+| **T73** Límite de generaciones | Activo y documentado; en staging, en T78 | ✅ | DA-53, `app.test.js` |
 | **T74** Detectar el proveedor simulado | CD en rojo con `fake` | ✅ | Step "Proveedor de IA real" |
 | **T75** E2E | En verde en local y en la CI | ✅ | DA-69, 10 pruebas |
-| **T76** Carga | Corrida en local versionada; en staging, en T78 | ✅ local · ⏳ staging | [Mediciones de carga](mediciones-de-carga/README.md) |
+| **T76** Carga | Corrida en local versionada; en staging, en T78 | ✅ | [Mediciones de carga](mediciones-de-carga/README.md) |
 | **T85**, **T87** y **T88** Correcciones y HTTPS local | Suites en verde | ✅ | CHANGELOG `0.0.4` |
-| **T78** Integración, staging y cierre | Suites, recorrido, aislamiento, staging y documentación | ✅ local · ⏳ staging | Este documento |
+| **T78** Integración, staging y cierre | Suites, recorrido, aislamiento, staging y documentación | ✅ | Este documento |
 
 ## Estado de las pruebas
 
@@ -130,16 +130,33 @@ La base local queda con la cuenta "Recorrido Incremento Cuatro", desactivada, y 
 
 | Meta | Resultado en local | Staging |
 |---|---|---|
-| RNF-14: generación en 15 s o menos (P95) | **Cumple:** 10,9 a 11,4 s en tres corridas de 120 (T77) | ⏳ |
-| 95 % o más de propuestas sin bloqueantes | **Cumple:** 99,2 %, 100 % y 100 % (T77) | ⏳ |
-| RNF-01: ficha en 5 s o menos (P95) | **Cumple:** P95 de 80 ms solo con lecturas y 68 ms con generaciones a la vez (T76) | ⏳ |
-| RNF-12: PDF de 500 KB o menos | **Cumple:** 96 y 76 KB en el recorrido | ⏳ |
+| RNF-14: generación en 15 s o menos (P95) | **Cumple:** 10,9 a 11,4 s en tres corridas de 120 (T77) | **Cumple:** 12,4 s, en una corrida de 120 |
+| 95 % o más de propuestas sin bloqueantes | **Cumple:** 99,2 %, 100 % y 100 % (T77) | **Cumple:** 100 % (120 de 120) |
+| RNF-01: ficha en 5 s o menos (P95) | **Cumple:** P95 de 80 ms solo con lecturas y 68 ms con generaciones a la vez (T76) | **Cumple:** 57 y 169 ms |
+| RNF-12: PDF de 500 KB o menos | **Cumple:** 96 y 76 KB en el recorrido | Exportado sin problemas. No se midió el tamaño |
 
 El 95 % se mide contra las reglas cargadas, que esperan la revisión de la nutricionista. Que un
 plan no tenga bloqueantes no equivale a una validación clínica.
 
 **RAG (T51):** queda activo. Aporta trazabilidad, y no movió el menú más allá del ruido por sí
 solo. Las mejoras más grandes salieron de ordenar las recetas según el paciente (DA-60).
+
+## Conclusión de las pruebas
+
+**El Incremento 4 queda técnicamente listo para que lo use la nutricionista en staging.** Lo que falta
+saber es si los planes son buenos para un profesional, y eso no lo responde ninguna de estas pruebas.
+
+- **Funcionamiento:** las suites, el E2E y las 90 verificaciones del recorrido pasan, y el aislamiento
+  entre nutricionistas se sostiene también con carga. En staging, el recorrido por pantallas no tuvo fallas.
+- **Generación:** staging da lo mismo que local. 240 generaciones entre las dos corridas comparadas, con
+  una sola falla (un timeout del proveedor, en local) y ningún bloqueante. El RAG respondió en todas.
+- **Tiempo:** el P95 en staging es de 12,4 s, con 2,6 s de margen. Casi todo es del proveedor (9,6 s de
+  los 10,1 s de media), así que depende de OpenAI más que de la VM. Una de las 120 pasó los 15 s.
+- **Carga:** la VM alcanza para unas pocas nutricionistas a la vez. No se buscó el límite, ni se midieron
+  varias generaciones simultáneas con RAG y el proveedor real
+  ([detalle](mediciones-de-carga/README.md#en-staging-t78)).
+- **Validez nutricional:** los evaluadores comparan contra pautas y reglas cargadas por el equipo. Sirven
+  para detectar retrocesos entre versiones, no para afirmar que un plan es correcto. Eso queda en T65.
 
 ## Feedback de las nutricionistas
 
@@ -183,7 +200,7 @@ El tablero lo actualiza quien gestiona el proyecto.
 | La card pedía `RAG_DATABASE_URL` y `RAG_INGEST_DATABASE_URL` en el `.env` de la VM | No van: el compose las arma con las contraseñas de los roles |
 | El seed borra lo cargado en las dos cuentas de demo | Advertencia en el README y control previo en la guía |
 | La base local no tenía cuenta de administrador | Creada con `npm run db:create-admin` |
-| El modelo de embeddings no se pudo probar en ARM desde local | Primer control de la guía: si falla, frena el pase |
+| El modelo de embeddings no se pudo probar en ARM desde local | Resuelta: probado en la VM antes del pase, y funciona |
 
 ## Ensayo del pase
 
@@ -203,22 +220,20 @@ El ensayo no cubre ARM, HTTPS, el CD ni la ingesta en la VM.
 ## Limitaciones
 
 - **Sin validación profesional** de los planes, las reglas (origen S y V) ni el corpus.
-- **Mediciones en local,** con casos ficticios. Staging queda pendiente.
-- **El recorrido de esta revisión fue por la API.** Las pantallas las cubren el E2E, con la IA
-  simulada, y el recorrido manual en staging.
+- **Mediciones con casos ficticios,** de a una generación. En staging, una sola corrida.
+- **El recorrido de las 90 verificaciones fue por la API.** Las pantallas las cubren el E2E, con
+  la IA simulada, y el recorrido manual en staging.
 
 ## Despliegue en staging
 
-**Estado: pendiente al 24/12/2026.** Lo ejecuta quien inicia la sesión con
-[la guía](despliegue-a-staging-incremento-4.md).
+**Desplegado el 24/12/2026:** backend `035bac9`, ia `875dd43` y frontend `94f8e24`. Detalle e
+incidencias en la [guía](despliegue-a-staging-incremento-4.md#resultado).
 
-- [ ] Prueba del modelo en ARM, respaldo copiado fuera de la VM y foto de lo cargado
-- [ ] Variables nuevas y las 21 guías de `corpus-v4` en la VM
-- [ ] `nutria-ia`, `nutria-backend`, ingesta y `nutria-frontend`, con los tres CD en verde
-- [ ] `/health/ia`: `openai`, `corpus-v4` y 1.773 fragmentos
-- [ ] Datos de las cuentas iguales a la foto, y seed recargado
-- [ ] Recorrido por HTTPS desde las pantallas
-- [ ] Mediciones de generación y de carga
+- [x] Prueba del modelo en ARM, respaldo copiado fuera de la VM y foto de lo cargado
+- [x] Variables nuevas y las 21 guías de `corpus-v4` en la VM
+- [x] `nutria-ia`, `nutria-backend`, ingesta y `nutria-frontend`, con los tres CD en verde
+- [x] `/health/ia`: `openai`, `corpus-v4` y 1.773 fragmentos
+- [x] Datos de las cuentas iguales a la foto, y seed recargado
+- [x] Recorrido por HTTPS desde las pantallas, a cargo del responsable del proyecto: sin fallas
+- [x] Mediciones de generación y de carga
 - [ ] Aviso a la nutricionista: validar los planes, solo con pacientes ficticios (RNF-08)
-
-Resultado (completar): fecha, commits desplegados e incidencias.

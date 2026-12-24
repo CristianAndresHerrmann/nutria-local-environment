@@ -2725,11 +2725,48 @@ registros: su versión es del 16/11, anterior a T72.
 
 - En local, de a una generación, con casos ficticios y sin contar el navegador.
 - Todas las corridas son del mismo día. No muestran cómo cambia el tiempo entre días.
-- **Staging queda pendiente:** la VM y su red se miden en el próximo despliegue (T78).
+- **Staging** se midió aparte, el 24/12, en la [sección de T78](#24122026--t78-medición-en-staging).
 - "Sin bloqueantes" mide las reglas cargadas, que esperan la revisión de la nutricionista (T65).
 - Si T65 o T80 (diabetes tipo 1 y 2) cambian la generación, hay que repetir la medición.
 
 **Para comparar el próximo cambio:** `t77-definitiva-franja-1`.
+
+## 24/12/2026 — T78: medición en staging
+
+La misma configuración de T77, medida en la VM de staging después del pase del Incremento 4.
+**Veredicto: se cumplen las dos metas**, y ningún indicador general de validez cambia más que el ruido.
+
+- **RNF-14:** P95 de 12,4 s, contra una meta de 15 s. Una sola generación la pasó (C1, vuelta 3: 15,8 s, de los que
+  15,3 son del proveedor).
+- **95 % sin bloqueantes:** 120 de 120 intentos (IC 96,9 a 100 %).
+
+| | |
+|---|---|
+| Recorrido | Script → backend → `nutria-ia` → OpenAI, dentro de la VM (OCI ARM, 2 OCPU, 12 GB), de a una generación. Sin contar el navegador ni HTTPS |
+| Código | `staging`: `nutria-backend` `035bac9`, `nutria-ia` `875dd43` |
+| Configuración | GPT-6 Luna `low`, `plan_proposal_v17`, corpus v4, casos C1 a C12, N=10: la de T77 |
+| Hora | 16:44 a 17:04 |
+| Archivo | [JSON](2026-12-24-openai-gpt-6-luna-t78-staging.json) |
+
+| | Local (T77, franja 1) | Staging |
+|---|---|---|
+| Válidas | 119 de 120 | 120 de 120 |
+| Total P50 | 9,0 s | 10,0 s |
+| **Total P95, C1 a C12** (meta ≤ 15 s) | 11,4 s | **12,4 s** |
+| **Total P95, C1 a C8** | 11,4 s | **12,3 s** |
+| Total máximo, entre las válidas | 13,0 s | 15,8 s |
+| Overhead P95, con la recuperación | 0,4 s | 0,6 s |
+| Recuperación P95 | 177 ms | 425 ms |
+| **Sin bloqueantes, C1 a C12** (meta ≥ 95 %) | 99,2 % | **100 %** |
+| **Sin bloqueantes, C1 a C5** | 100 % (50 de 50) | **100 %** (50 de 50) |
+| Sin ningún hallazgo, sobre las válidas | 91,6 % | 90 % |
+| Recuperación `ok` | 120 de 120 | 120 de 120 |
+| Propuestas con citas | 100 % | 100 % |
+| Costo por generación · de la corrida | US$ 0,0033 · 0,40 | US$ 0,0034 · 0,40 |
+
+- **La VM agrega unos 0,2 s,** la mayor parte en la recuperación. El resto de la diferencia es del proveedor.
+- **Único cambio que supera el ruido:** en C10, "Opciones con receta" pasa de 93,3 a 100 %.
+- Es una sola corrida, de una tarde. No muestra cómo cambia el tiempo entre días ni con varios usuarios a la vez.
 
 ## Cómo comparar
 

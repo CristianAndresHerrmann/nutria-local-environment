@@ -27,6 +27,8 @@ nutria/
   con su origen.
 - **`docs/preguntas-para-la-nutricionista.md`**: todo lo que falta confirmar con una nutricionista. Una
   pregunta nueva se agrega ahí, y los demás documentos la citan por número.
+- **`docs/validacion-con-nutricionistas/`**: cómo se mide el tiempo de armar un plan y cómo se prueba la
+  usabilidad, con los casos, lo que se les entrega y el registro de resultados.
 - **`.agents/skills/`**: procedimientos paso a paso para trabajar en el proyecto.
 
 ## Requisitos

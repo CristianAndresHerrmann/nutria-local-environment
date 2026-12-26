@@ -2768,6 +2768,101 @@ La misma configuración de T77, medida en la VM de staging después del pase del
 - **Único cambio que supera el ruido:** en C10, "Opciones con receta" pasa de 93,3 a 100 %.
 - Es una sola corrida, de una tarde. No muestra cómo cambia el tiempo entre días ni con varios usuarios a la vez.
 
+## 26/12/2026 — T96: notas del modelo y relleno en los textos
+
+Sin corrida nueva: todo sale de textos ya guardados. **Veredicto: las notas conocidas dejan de llegar al
+paciente. El relleno se concentra en las recomendaciones temáticas y en la introducción;** en las contextuales
+es marginal.
+
+| | |
+|---|---|
+| Mediciones | Los JSON de esta carpeta: 2.615 propuestas, con el diagnóstico y las recomendaciones contextuales (solo las 104 del benchmark DA-12 traen los seis textos) |
+| Respuestas crudas | `ai_generation.raw_response` de la base local, con los seis textos sin limpiar: 1.207 planes (v13 a v17). No están en el repo y se pierden con `db:reset` |
+| Código | `nutria-ia`, rama `T96-LimpiarTextosDelPlan`, `app/services/citation_marks.py` |
+
+### Notas del modelo
+
+Propuestas con alguna nota o código que la limpieza de T51 dejaba pasar, y con la de T96:
+
+| Textos | Propuestas | Con T51 | Con T96 |
+|---|---|---|---|
+| Mediciones, todas | 2.615 | 29 | 2 |
+| Respuestas crudas, v15 | 130 | 1 | 0 |
+| Respuestas crudas, v16 | 548 | 15 | 1 |
+| Respuestas crudas, v17 | 525 | 3 | 1 |
+
+- **Se van:** "[sic]", "[Oops]", "[no]", "[REMOVE]", "[Not allowed?]", "[No incluir esta marca en el texto final]",
+  "〔〕", "(No debe incluir citas textuales aquí.)", "(F4.4-5; F1.3-5; F2.3)", "F1.2 y F1.3" y "F5.3, F5.4 y F5.5
+  respaldan estas elecciones.".
+- **Quedan, a propósito, los códigos dentro de una oración con contenido** (los 2 de la tabla): "F4.1 respalda
+  prestar atención al calcio y la vitamina D". Borrar la oración quitaría una recomendación. Los corrige el
+  profesional en el editor.
+- **Quedan las oraciones enteras entre corchetes**, que son del plan: "[La reducción de sodio contribuye al control
+  de la hipertensión.]".
+- Cuando un código hacía de etiqueta ("F1.5: incluí frutas"), la recomendación queda y empieza en minúscula. Pasó
+  en 1 plan (T78, C3).
+- Se leyó cada texto que cambia: ninguno pierde una recomendación.
+
+### Relleno
+
+Sobre las 523 respuestas crudas de la v17 de los 12 casos, entre 40 y 71 por paciente.
+
+**Repetición entre pacientes distintos.** Porcentaje de oraciones con otra igual o parecida (60 % de las palabras
+en común) en el plan de otro paciente. Lo que se repite entre planes del mismo paciente no cuenta.
+
+| Texto | Oraciones | Igual, en 2 o más | Parecida, en 2 o más | En 4 o más | En 8 o más |
+|---|---|---|---|---|---|
+| Diagnóstico situacional | 1.503 | 4,1 % | 30,3 % | 9,0 % | 3,7 % |
+| Introducción | 702 | 21,7 % | 67,1 % | **47,0 %** | 15,4 % |
+| Objetivos | 528 | 0,4 % | 35,4 % | 12,5 % | 0,2 % |
+| Recomendaciones generales | 1.038 | 11,9 % | 33,9 % | 15,5 % | 5,2 % |
+| Recomendaciones contextuales | 1.383 | 2,0 % | 19,2 % | 5,4 % | 0,0 % |
+| Recomendaciones temáticas | 940 | 1,4 % | 21,1 % | 2,7 % | 0,0 % |
+
+**¿Serviría para cualquiera?** Lectura de 100 oraciones al azar de cada recomendación, con el intervalo del 95 %:
+
+| Recomendaciones | Propia del paciente | Pauta general | Sin contenido |
+|---|---|---|---|
+| Generales | 22 % (15 a 31) | 67 % (57 a 75) | 11 % (6 a 19) |
+| Contextuales | 55 % (45 a 64) | 43 % (34 a 53) | 2 % (1 a 7) |
+| Temáticas | 42 % (33 a 52) | 26 % (18 a 35) | **32 % (24 a 42)** |
+
+- **Propia del paciente:** nombra su condición, rutina, equipo o preferencia. "Como no te gustan las legumbres,
+  estas opciones no las incluyen."
+- **Pauta general:** vale para cualquiera, pero dice algo que se puede hacer. "Priorizá el agua como bebida." No es
+  relleno en las generales, que son para eso.
+- **Sin contenido:** describe el plan o manda a elegir. "Las opciones combinan alimentos frescos y preparaciones
+  variadas." "Elegí una opción de cada comida." "Podés alternar las opciones según tu rutina."
+
+**Qué se ve:**
+- **La introducción es casi una fórmula:** "Te propongo opciones intercambiables para tus comidas habituales…"
+  aparece, con variantes, en 10 de los 12 pacientes.
+- **Las temáticas casi no repiten palabras, pero un tercio no dice nada:** cuentan lo que el paciente ya ve en las
+  opciones. La medida de repetición sola no lo muestra.
+- **El 43 % de las contextuales son pautas generales,** aunque la sección es para lo propio del paciente. "En
+  desayunos y meriendas, podés sumar frutas y cereales integrales."
+- **Dentro de un plan no hay consejos casi iguales entre las tres recomendaciones,** pero el agua aparece en dos o
+  más secciones en 87 de 523 planes (17 %).
+- **El diagnóstico se repite porque los casos comparten datos** (equipamiento, horarios). No es relleno.
+
+**Recomendación:** ajustar la plantilla junto con T80, T89 y T97, antes de T99, con dos cambios: que las temáticas no
+describan las opciones, y que las contextuales partan de un dato del paciente. La introducción molesta menos: es
+corta, y cada paciente lee solo la suya.
+
+**Límites:**
+- La clasificación la hizo el asistente, con una sola lectura y sin ver el caso de cada oración. Falta la mirada de una
+  nutricionista.
+- Son 12 pacientes ficticios con muchos planes cada uno: las oraciones no son independientes y los intervalos son
+  optimistas.
+
+**Otro defecto encontrado, y corregido en la misma limpieza:** "Tratà" en lugar de "Tratá" en 57 de 525 planes de la
+v17 (11 %): 55 en los seis textos y 2 en las indicaciones de una comida. T83 lo había visto en 5 de 120, mirando solo
+dos textos. Es la única palabra con ese error. Con T96, 0.
+
+No viene de los fragmentos: "Tratà" no está en ninguno de los 1.773 del corpus v4, ni en los que recibió cada plan, ni en
+las plantillas. Ya aparecía sin RAG, en 3 de las 104 propuestas del benchmark DA-12 (GPT-6 Luna, v1 y v2). Es un error
+del modelo, que en otros planes escribe bien "Tratá".
+
 ## Cómo comparar
 
 Para que una corrida nueva sea comparable con estas:

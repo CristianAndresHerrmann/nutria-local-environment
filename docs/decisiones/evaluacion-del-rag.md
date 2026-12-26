@@ -3,6 +3,7 @@
 **Fecha:** 08/12/2026
 **Tarea relacionada:** T51
 **Cierre de la tarea:** [`../cierre-t51.md`](../cierre-t51.md)
+**Actualizada por:** T96 (26/12/2026), la limpieza de los textos (ver "Pendientes")
 
 ## Contexto
 
@@ -408,3 +409,9 @@ la cita fuera de su grupo sin tocar el corpus ni el menú, a un costo casi nulo.
 - Las otras dos mejoras de la tabla anterior, de a una, según se decida.
 - Con la limpieza, la columna de marcas de `measure-generation` mide lo que llega al paciente,
   no lo que escribe el modelo. Lo que escribió queda en `raw_response`.
+- **Notas breves del modelo. Resuelto en T96:** la limpieza también quita las notas conocidas ("[sic]",
+  "[Not allowed?]", "[No incluir esta marca en el texto final]") y los códigos de fragmento en rango o sueltos.
+  - Las notas breves son una lista cerrada: una desconocida queda, porque es peor borrar una recomendación.
+  - Un código dentro de una oración con contenido no se toca.
+  - También corrige "Tratà" por "Tratá", el único error de tilde que repite el modelo.
+  - Resultados en `../mediciones-de-generacion/README.md`, sección "T96".

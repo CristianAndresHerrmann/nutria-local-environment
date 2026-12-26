@@ -6,9 +6,11 @@ El resumen con numeración DA para los informes de avance está en
 [`registro-de-decisiones-incremento-2.md`](../registro-de-decisiones-incremento-2.md)
 (Incremento 2, DA-15 a DA-24),
 [`registro-de-decisiones-incremento-3.md`](../registro-de-decisiones-incremento-3.md)
-(Incremento 3, DA-25 a DA-38) y
+(Incremento 3, DA-25 a DA-38),
 [`registro-de-decisiones-incremento-4.md`](../registro-de-decisiones-incremento-4.md)
-(Incremento 4, desde DA-39).
+(Incremento 4, DA-39 a DA-72) y
+[`registro-de-decisiones-incremento-5.md`](../registro-de-decisiones-incremento-5.md)
+(Incremento 5, desde DA-73).
 
 ## Infraestructura y entorno
 
@@ -34,7 +36,8 @@ El resumen con numeración DA para los informes de avance está en
 | [Nombres de catálogo únicos sin distinguir mayúsculas, con `citext`](nombres-de-catalogo-sin-distinguir-mayusculas.md) — *modificada* | T15 |
 | [Búsqueda y nombres de alimentos sin distinguir tildes, resueltos en el servicio](busqueda-sin-distinguir-tildes.md) | T105 |
 | [Recomendaciones clínicas comunes de solo lectura, y privadas por nutricionista](recomendaciones-privadas-por-nutricionista.md) | T22 |
-| [Recetas básicas comunes de solo lectura, y privadas por nutricionista](recetas-comunes.md) | T30 |
+| [Recetas básicas comunes de solo lectura, y privadas por nutricionista](recetas-comunes.md) — *modificada* | T30 |
+| [Las recetas del seed son comunes a todas las cuentas](recetas-del-seed-para-todas-las-cuentas.md) | T90 |
 | [Condiciones repetidas del paciente controladas en el servicio](condiciones-repetidas-controladas-en-el-servicio.md) | T18 |
 | [La última actualización del paciente incluye sus consultas](ultima-actualizacion-del-paciente-incluye-consultas.md) | T19 |
 | [IMC calculado al leer, con la talla más reciente a la fecha del peso](imc-calculado-con-la-talla-mas-reciente.md) | T20 |

@@ -274,7 +274,7 @@ Con el stack levantado (`npm run up`), la base también se puede ver desde el na
   datos. Actualiza el catálogo común sin duplicarlo y recrea los pacientes, las
   recetas y las recomendaciones privadas de los dos nutricionistas del seed: lo que
   se haya cargado a mano en esas dos cuentas se pierde, salvo los alimentos
-  privados. Las demás cuentas (las del panel de administración y la del administrador)
+  privados que no estén en el catálogo común. Las demás cuentas (las del panel de administración y la del administrador)
   no se tocan. `db:reset` sí las borra: después de un reset hay que volver a correr
   `npm run db:create-admin`.
 - **La base del corpus no se toca:** `db:reset` solo recrea el esquema de la base

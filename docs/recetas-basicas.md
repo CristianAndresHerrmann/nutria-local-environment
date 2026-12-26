@@ -1,20 +1,21 @@
-# Recetas básicas comunes
+# Recetas comunes
 
-Origen, criterios y pendientes de las recetas básicas comunes que carga el seed (T30;
-RF-27, RF-28; DA-34). Las recetas completas (ingredientes, cantidades, preparación y notas)
+Origen, criterios y pendientes de las recetas comunes que carga el seed (T30, T90;
+RF-27, RF-28; DA-34, DA-73). Las recetas completas (ingredientes, cantidades, preparación y notas)
 viven en `nutria-backend/scripts/seed-data/recipes.js` y no se repiten acá.
 
 ## Volumen y origen
 
 | | |
 |---|---|
-| Desayuno y merienda | 27 (18 sin cocción) |
-| Almuerzo y cena | 50 (17 sin cocción) |
+| Desayuno y merienda | 39 (21 sin cocción) |
+| Almuerzo y cena | 85 (18 sin cocción) |
+| Total | 124 |
 | Origen | **V** (pendiente de validación) en todas |
 
-Es una propuesta del desarrollador, sin revisión de una nutricionista. Las recetas
-elaboradas o con un proceso detallado no van acá: cada nutricionista las carga como
-privadas, o duplica una básica y la adapta.
+Es una propuesta del desarrollador, sin revisión de una nutricionista. Las ven todas las
+cuentas, y ninguna las puede editar: un nutricionista duplica una y la adapta, o carga
+las suyas, que son privadas.
 
 ## Criterios
 
@@ -35,9 +36,9 @@ privadas, o duplica una básica y la adapta.
   (porciones) va al inicio de la nota final, porque la receta no tiene un campo propio.
 - **Ampliación del 07/11/2026.** Las recetas 18 a 77 salen de un set de 158 recetas ficticias
   armado para probar la generación, con los mismos criterios. Van como comunes las más simples.
-  Otras 40, las elaboradas o con ingredientes menos habituales, se cargan como privadas de
-  `nutricionista@nutria.com` (`seed-data/private-recipes.js`), junto con 5 de control que llevan
-  a propósito un alimento alcanzado por una regla. Las 58 restantes no se cargan.
+  Otras 40, las elaboradas o con ingredientes menos habituales, se cargaron como privadas de
+  `nutricionista@nutria.com`, junto con 5 de control que llevan a propósito un alimento
+  alcanzado por una regla. Las 58 restantes no se cargan.
 - **Correcciones del 09/11/2026 (DA-42).** Cinco recetas cambian de ingredientes sin cambiar
   de nombre (el seed las pone al día por nombre):
   - Recetas 20 y 35, los licuados con banana: suman avena arrollada, porque la banana ya no
@@ -46,6 +47,11 @@ privadas, o duplica una básica y la adapta.
   - Receta 61: suma ricota, porque el queso rallado no es una porción de proteína.
   - Receta 32: usa copos de maíz sin TACC en lugar de los comunes, que pasan a estar
     prohibidos en celiaquía.
+- **Agregados del 09/12/2026 (T51).** Las recetas 78 y 79, de pescado graso, como comunes, y 5
+  más como privadas de la misma cuenta.
+- **Todas comunes desde el 26/12/2026 (T90, DA-73).** Esas 45 privadas pasan a comunes: son las
+  recetas 80 a 124. Las 5 de control siguen privadas (`seed-data/private-recipes.js`), porque
+  no son para uso real.
 
 ## Listado
 
@@ -128,6 +134,53 @@ privadas, o duplica una básica y la adapta.
 | 75 | Pollo al limón con arroz integral y chauchas | Almuerzo y cena | Anafe | 40 min | 1 |
 | 76 | Croquetas de atún y papa al horno con ensalada | Almuerzo y cena | Horno | 40 min | 2 |
 | 77 | Ensalada de pollo, arroz integral y palta | Almuerzo y cena | Anafe | 35 min | 1 |
+| 78 | Ensalada de papa, huevo y caballa | Almuerzo y cena | Anafe | 25 min | 1 |
+| 79 | Sardinas con papas y ensalada de tomate y cebolla | Almuerzo y cena | Anafe | 25 min | 1 |
+| 80 | Panqueques de harina de arroz con banana | Desayuno y merienda | Anafe | 15 min | 2 |
+| 81 | Muffins de banana y avena | Desayuno y merienda | Horno | 30 min | 6 unidades |
+| 82 | Galletas de avena y banana con chía | Desayuno y merienda | Horno | 20 min | 10 unidades |
+| 83 | Quinoa con leche y manzana | Desayuno y merienda | Anafe | 20 min | 2 |
+| 84 | Tostadas de arroz con queso de cabra y pera | Desayuno y merienda | Sin cocción | 5 min | 1 |
+| 85 | Arroz con leche y pasas | Desayuno y merienda | Anafe | 30 min | 3 |
+| 86 | Chipá casero | Desayuno y merienda | Horno | 30 min | 12 unidades |
+| 87 | Panqueques de avena sin TACC y manzana | Desayuno y merienda | Anafe | 15 min | 3 panqueques |
+| 88 | Budín de banana y harina integral con nueces | Desayuno y merienda | Horno | 50 min | 8 |
+| 89 | Galletas de arroz integral con queso untable y frutillas | Desayuno y merienda | Sin cocción | 5 min | 1 |
+| 90 | Amaranto inflado con yogur y banana | Desayuno y merienda | Sin cocción | 3 min | 1 |
+| 91 | Galletas de arroz integral con palta y huevo | Desayuno y merienda | Anafe | 10 min | 1 |
+| 92 | Ensalada tibia de quinoa con caballa y zanahoria | Almuerzo y cena | Anafe | 20 min | 1 |
+| 93 | Caballa al horno con batata y brócoli | Almuerzo y cena | Horno | 30 min | 1 |
+| 94 | Ensalada de tofu, repollo colorado y choclo | Almuerzo y cena | Sin cocción | 15 min | 1 |
+| 95 | Salmón al horno con batata y espárragos | Almuerzo y cena | Horno | 35 min | 1 |
+| 96 | Guiso de porotos con zapallo y arroz | Almuerzo y cena | Anafe | 60 min | 3 |
+| 97 | Locro liviano de zapallo, choclo y porotos | Almuerzo y cena | Anafe | 90 min | 4 |
+| 98 | Estofado de carne con papas y arvejas | Almuerzo y cena | Anafe | 60 min | 2 |
+| 99 | Pastel de papa con carne magra | Almuerzo y cena | Horno | 60 min | 3 |
+| 100 | Tarta sin TACC de espinaca y queso | Almuerzo y cena | Horno | 60 min | 4 |
+| 101 | Empanadas de carne al horno con ensalada | Almuerzo y cena | Horno | 60 min | 6 empanadas (2 porciones) |
+| 102 | Lasaña de verduras y ricota | Almuerzo y cena | Horno | 60 min | 4 |
+| 103 | Ñoquis caseros de papa con tuco de carne | Almuerzo y cena | Anafe | 60 min | 3 |
+| 104 | Ñoquis de zapallo sin TACC con salsa de tomate | Almuerzo y cena | Anafe | 60 min | 3 |
+| 105 | Tabule con pollo | Almuerzo y cena | Anafe | 30 min | 1 |
+| 106 | Guiso de cebada con carne y verduras | Almuerzo y cena | Anafe | 60 min | 2 |
+| 107 | Pejerrey al horno con ensalada de papa, zanahoria y arvejas | Almuerzo y cena | Horno | 40 min | 1 |
+| 108 | Surubí al horno con mandioca y ensalada de tomate | Almuerzo y cena | Horno | 40 min | 1 |
+| 109 | Cazuela de mariscos con arroz | Almuerzo y cena | Anafe | 35 min | 2 |
+| 110 | Calamares a la provenzal con papas y ensalada | Almuerzo y cena | Anafe | 30 min | 1 |
+| 111 | Hígado encebollado con puré de papa | Almuerzo y cena | Anafe | 30 min | 1 |
+| 112 | Cordero al horno con papas y zanahorias | Almuerzo y cena | Horno | 90 min | 2 |
+| 113 | Lomo de cerdo con puré de batata y manzana | Almuerzo y cena | Horno | 50 min | 2 |
+| 114 | Bondiola braseada con repollo y papas | Almuerzo y cena | Anafe | 120 min | 3 |
+| 115 | Medallones de soja texturizada con arroz y ensalada | Almuerzo y cena | Anafe | 40 min | 2 |
+| 116 | Tofu salteado con vegetales y arroz integral | Almuerzo y cena | Anafe | 35 min | 2 |
+| 117 | Canelones de acelga y ricota | Almuerzo y cena | Horno | 60 min | 3 |
+| 118 | Puchero de pollo con verduras y choclo | Almuerzo y cena | Anafe | 90 min | 2 |
+| 119 | Carbonada liviana con carne, zapallo y durazno | Almuerzo y cena | Anafe | 60 min | 3 |
+| 120 | Matambre a la pizza con papas al horno | Almuerzo y cena | Horno | 70 min | 2 |
+| 121 | Vacío al horno con batatas y ensalada de rúcula | Almuerzo y cena | Horno | 90 min | 1 |
+| 122 | Caballa grillada con puré de batata y espinaca | Almuerzo y cena | Anafe | 30 min | 1 |
+| 123 | Langostinos salteados con fideos de arroz y verdeo | Almuerzo y cena | Anafe | 20 min | 1 |
+| 124 | Pollo entero al horno con verduras asadas | Almuerzo y cena | Horno | 90 min | 4 |
 
 ## Verificación
 

@@ -291,7 +291,7 @@ Si hay poco tiempo, estas diez son las que más cambian los planes o destraban t
 
 **P-41. ¿Qué alimentos faltan, sobran o se llaman distinto en la consulta?**
 
-- **Hoy:** Hay 232 alimentos comunes. Se revisa el listado en pantalla.
+- **Hoy:** Hay 234 alimentos comunes. Se revisa el listado en pantalla.
 - **Si cambia:** Se corrige el catálogo.
 - **Respuesta:** _pendiente_
 

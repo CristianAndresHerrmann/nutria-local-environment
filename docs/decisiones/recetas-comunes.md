@@ -3,6 +3,9 @@
 **Fecha:** 29/10/2026
 **Tarea relacionada:** T30
 
+> **Modificada por DA-73 ([recetas-del-seed-para-todas-las-cuentas.md](recetas-del-seed-para-todas-las-cuentas.md)):**
+> las recetas elaboradas del seed también son comunes (T90).
+
 ## Contexto
 
 Hasta T30 toda receta es de un nutricionista (DA-15,

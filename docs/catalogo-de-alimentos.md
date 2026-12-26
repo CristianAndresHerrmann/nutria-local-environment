@@ -10,7 +10,7 @@ RF-24, RF-25; DA-21 y DA-32). La lista completa vive en
 |---|---|
 | Grupos raíz | 12 |
 | Subgrupos | 32 |
-| Alimentos comunes | 232 (el objetivo de DA-21 es de 150 a 250) |
+| Alimentos comunes | 234 (el objetivo de DA-21 es de 150 a 250) |
 | Con categoría `complementary` | 40 |
 | Origen del listado y de los grupos | **V** (pendiente de validación) |
 | Origen de las categorías | **S** en lo que respaldan la GAPA y su Manual, **V** en el resto ([tabla](#categorías-frente-a-la-gapa), DA-52) |
@@ -89,7 +89,7 @@ la PDF 88). El desfasaje entre el PDF y la página impresa cambia a lo largo del
 | Tapas de tarta y Tapas de empanada | `carbohydrate` | La GAPA no las ubica. MAN p. 58 (PDF 54) nombra la "masa de tarta y empanadas" solo entre las fuentes de sal invisible. | V |
 | Arroz, avena, polenta, quinoa, trigo burgol, cebada perlada, amaranto (Arroz y granos) | `carbohydrate`; `fiber` en los integrales | Grupo 2. GAPA p. 27, mensaje 8: "entre los cereales arroz integral, avena, maíz, trigo burgol, cebada y centeno". MAN p. 14 (PDF 13): "(arroz, avena, quinoa, cebada, etc.)". El amaranto no se nombra. | S |
 | Salvado de avena y Salvado de trigo | `fiber` | MAN p. 17 (PDF 16) pone el "salvado de trigo" junto a los cereales mínimamente procesados, que son del grupo 2. El catálogo no le da `carbohydrate`, porque es un agregado y no una porción de cereal (CM-04). | V |
-| Galletitas de agua, integrales, de salvado y sin TACC, y Tostadas de arroz | `carbohydrate`; `fiber` en las integrales y de salvado | GAPA p. 105: el grupo 2 no incluye galletitas, "dejando solo el 'pan'", pero se indica "la cantidad de galletas que pueden utilizarse para su reemplazarlo". En cambio, MAN p. 60 (PDF 56) da como ejemplos de consumo opcional las "galletitas dulces, saladas". | S como reemplazo del pan; V si las saladas son de consumo opcional |
+| Galletitas de agua, integrales, de salvado y sin TACC, Tostadas de arroz y Galletas de arroz integral | `carbohydrate`; `fiber` en las integrales y de salvado | GAPA p. 105: el grupo 2 no incluye galletitas, "dejando solo el 'pan'", pero se indica "la cantidad de galletas que pueden utilizarse para su reemplazarlo". En cambio, MAN p. 60 (PDF 56) da como ejemplos de consumo opcional las "galletitas dulces, saladas". | S como reemplazo del pan; V si las saladas son de consumo opcional |
 | Galletitas dulces simples y Bizcochos de grasa | `complementary` (antes `carbohydrate`) | Grupo 6. GAPA pp. 106 y 167: "galletitas dulces", "panificados dulces o salados". MAN p. 18 (PDF 17), ultraprocesados: "bizcochos de grasa". | S |
 | Copos de maíz sin azúcar y sin TACC | `carbohydrate` | Grupo 2. MAN p. 22 (PDF 21): "Pan o cereales de desayuno (sin azúcar)"; MAN p. 24 (PDF 23): "cereales (avena, copos de maíz sin azúcar)". | S |
 | Granola | `carbohydrate`, `fiber` | GAPA p. 167 pone en consumo opcional los "cereales de desayuno con azúcar agregada". El catálogo no dice si la granola la tiene. | V |

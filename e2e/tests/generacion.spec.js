@@ -40,6 +40,32 @@ test('generar una propuesta, ver el bloqueo, corregirla y revalidarla', async ({
   await expect(aprobar).toBeEnabled();
 });
 
+// Geometría: jsdom no la comprueba (T100). El simulado pone el bloqueo en la primera
+// opción de la primera comida.
+test('los accesos se ven al abrir el plan y llevan a la comida y a la opción con el bloqueo (T100)', async ({ page, api }) => {
+  const paciente = await api.crearPacienteConAlergia();
+  const { id } = await api.llamar('POST', `/patients/${paciente.id}/plans/generate`, {});
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto(`/pacientes/${paciente.id}/planes/${id}`);
+
+  const accesos = page.getByRole('navigation', { name: 'Ir a una comida' });
+  const cena = page.getByRole('heading', { name: 'Cena', exact: true });
+  const bloqueo = page.getByText(/no está en el catálogo/);
+  await expect(accesos).toBeInViewport({ ratio: 1 });
+  await expect(cena).not.toBeInViewport();
+  await accesos.getByRole('button', { name: 'Cena' }).click();
+  await expect(cena).toBeInViewport({ ratio: 1 });
+
+  for (const abrir of [async () => {}, () => page.getByRole('button', { name: 'Editar propuesta' }).click()]) {
+    await abrir();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(bloqueo).not.toBeInViewport();
+    await page.getByRole('list', { name: 'Bloqueante: dónde está' }).getByRole('button', { name: 'Desayuno, opción 1' }).click();
+    await expect(bloqueo).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('heading', { name: 'Desayuno', exact: true })).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test('proponer una receta con IA, cambiar una cantidad, incorporarla y guardar el borrador (RF-39)', async ({ page, api }) => {
   const paciente = await api.crearPacienteConAlergia();
   const borrador = await api.crearBorradorSinBloqueos(paciente);

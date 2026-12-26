@@ -2,6 +2,7 @@
 
 **Fecha:** 15/10/2026
 **Tarea relacionada:** T15
+**Actualizada por:** [Búsqueda y nombres de alimentos sin distinguir tildes](busqueda-sin-distinguir-tildes.md) (T105)
 
 ## Contexto
 
@@ -49,6 +50,9 @@ pasa a depender de lo que ve cada uno.
 
 - **No ignora acentos:** "Cafe" y "Café" son nombres distintos. Para eso haría falta `unaccent`
   en un índice funcional, que tiene el mismo problema con Prisma descrito arriba.
+  **Modificada por T105 para los alimentos:** el servicio compara sin tildes
+  ([busqueda-sin-distinguir-tildes.md](busqueda-sin-distinguir-tildes.md)). Grupos y patologías
+  siguen igual.
 - **Hay dos carreras que la base no detecta:** dos altas simultáneas del mismo común (las hacen
   el seed o el administrador), o un privado que se crea al mismo tiempo que un común con ese
   nombre. Se aceptan, porque las altas de comunes no son concurrentes.

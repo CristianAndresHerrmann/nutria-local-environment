@@ -31,7 +31,8 @@ El resumen con numeración DA para los informes de avance está en
 | [Catálogos comunes a todos los nutricionistas; recetas propias](catalogos-comunes-entre-nutricionistas.md) | T14 |
 | [Catálogos curados por un administrador; alimentos privados por nutricionista](abm-de-catalogos-comunes.md) | T15 |
 | [Curado del catálogo desde el panel del administrador](curado-del-catalogo-por-el-administrador.md) | T25 |
-| [Nombres de catálogo únicos sin distinguir mayúsculas, con `citext`](nombres-de-catalogo-sin-distinguir-mayusculas.md) | T15 |
+| [Nombres de catálogo únicos sin distinguir mayúsculas, con `citext`](nombres-de-catalogo-sin-distinguir-mayusculas.md) — *modificada* | T15 |
+| [Búsqueda y nombres de alimentos sin distinguir tildes, resueltos en el servicio](busqueda-sin-distinguir-tildes.md) | T105 |
 | [Recomendaciones clínicas comunes de solo lectura, y privadas por nutricionista](recomendaciones-privadas-por-nutricionista.md) | T22 |
 | [Recetas básicas comunes de solo lectura, y privadas por nutricionista](recetas-comunes.md) | T30 |
 | [Condiciones repetidas del paciente controladas en el servicio](condiciones-repetidas-controladas-en-el-servicio.md) | T18 |

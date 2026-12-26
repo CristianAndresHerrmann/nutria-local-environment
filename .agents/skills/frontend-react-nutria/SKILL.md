@@ -53,16 +53,20 @@ Decisión y motivos en `docs/decisiones/framework-de-estilos-tailwind.md`.
   tokens, espaciados y tamaños existentes. Sin CSS nuevo, dependencias ni `clsx`.
 - Todo dato, badge, aviso, error y acción debe seguir visible o alcanzable.
   No usar `hidden` sin una alternativa equivalente ni `truncate`/`line-clamp`
-  para nombres, emails o datos clínicos sin acceso al texto completo. La identidad
-  del sidebar conserva su composición de escritorio mediante un `details` que
-  despliega nombre/email/rol completos con teclado, mouse o tacto; en el panel
-  móvil se muestran directamente completos. Preferir `min-w-0`, `break-words`,
+  para nombres, emails o datos clínicos sin acceso al texto completo. Nombre, rol,
+  email y "Cerrar sesión" van completos y en un solo lugar por ancho: el header
+  desde `lg` y el panel del menú debajo; nunca en el sidebar. Preferir `min-w-0`, `break-words`,
   `flex-wrap` y grillas que comiencen en una columna. Revisar también strings
   largos sin espacios. Ocultar elementos decorativos sí está permitido.
 - El layout usa padding progresivo. Debajo de `lg`, la navegación vive en un
   `dialog` modal con el mismo contenido por rol: usuario completo, rol, email,
   navegación, badges y logout. Debe cerrar con overlay, Escape o navegación,
   contener el foco, devolverlo al disparador y restaurar el scroll del body.
+- El header es fijo con `z-15`: el contenido de la página usa hasta `z-10` y lo que
+  tiene que verse por encima va en un portal con `z-20` (calendario) o en un `dialog`
+  nativo. No repite el título de la página: cada pantalla lleva su `h1`, de 26 px
+  (`text-title`).
+- Una pantalla con ancho máximo se centra: `mx-auto max-w-4xl`.
 - Los listados usan `DataTable`: tarjetas `md:hidden` y tabla
   `hidden md:table`, generadas desde las mismas `columns`, sin `matchMedia`.
   Cada celda móvil lleva su encabezado; las de `hideHeader` van al pie como
@@ -88,6 +92,17 @@ Decisión y motivos en `docs/decisiones/framework-de-estilos-tailwind.md`.
   1280 y 1440 px. Separar pruebas automatizadas de revisión visual: jsdom no
   comprueba geometría, breakpoints ni la contención nativa del foco.
   Tests, lint y build se ejecutan dentro de Docker desde la raíz `nutria/`.
+
+## Navegación
+
+- Las pestañas de la ficha viven en la URL (`?tab=`, mapa `TAB_PARAMS` de
+  `PatientDetail.jsx`) y se cambian con `replace`. Una pestaña nueva suma ahí su valor,
+  y para abrirla desde otra pantalla se navega con ese parámetro, no con
+  `location.state`.
+- Para conservar la búsqueda y los filtros de un listado al volver de un detalle, usar
+  `useListFilters` (`src/context/ListFiltersContext.jsx`). Viven en memoria y se borran
+  con los enlaces del menú y al cerrar sesión. No llevarlos a la URL ni a
+  `localStorage`: lo buscado puede ser el nombre de un paciente.
 
 ## Cliente HTTP
 

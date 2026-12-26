@@ -11,7 +11,7 @@ test('generar una propuesta, ver el bloqueo, corregirla y revalidarla', async ({
   await page.goto('/');
   await page.getByRole('link', { name: 'Pacientes' }).click();
   await page.getByRole('searchbox', { name: 'Buscar paciente por nombre' }).fill(paciente.lastName);
-  await page.getByRole('button', { name: `Abrir ficha de Prueba ${paciente.lastName}` }).click();
+  await page.getByRole('button', { name: `Prueba ${paciente.lastName}` }).first().click();
   await page.getByRole('button', { name: 'Planes', exact: true }).click();
   await page.getByRole('button', { name: 'Generar propuesta' }).click();
   await page.getByRole('button', { name: 'Ver propuesta' }).click();

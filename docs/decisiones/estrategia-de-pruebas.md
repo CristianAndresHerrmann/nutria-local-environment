@@ -2,7 +2,8 @@
 
 **Fecha:** 24/10/2026
 **Tarea relacionada:** T23
-**Actualizada por:** [Pruebas E2E en el repo raíz](pruebas-e2e-en-el-repo-raiz.md) (T75) y T76 (carga)
+**Actualizada por:** [Pruebas E2E en el repo raíz](pruebas-e2e-en-el-repo-raiz.md) (T75), T76 (carga) y
+[Controles automáticos de calidad del código](controles-automaticos-de-calidad.md) (T103)
 
 ## Contexto
 
@@ -46,14 +47,15 @@ Dentro de esa opción se decidió además:
   fase de estrés.
 - **Lint en el backend:** no por ahora. El backend ya tiene una suite amplia y valida
   todo con Zod. Lo que agregaría un linter (nombres mal escritos en caminos sin test) no
-  justifica sumarlo todavía. Si aparece un error de ese tipo, se reconsidera.
+  justifica sumarlo todavía. Si aparece un error de ese tipo, se reconsidera. *Sumado en
+  T103.*
 
 ## Decisión
 
 | Tipo | Qué cubre | Herramienta | Dónde vive | Comando | Cuándo se corre | Estado |
 |---|---|---|---|---|---|---|
 | Unitarias | Lógica de negocio, schemas, aislamiento con fakes, spec OpenAPI | Vitest | Junto al código, `*.test.js` | `npm run test:backend`, `npm run test:frontend` | Cada cambio | Implementadas |
-| Lint | Errores de código del frontend | oxlint (ya en `nutria-frontend`) | Config del repo | `npm run lint:frontend` (previsto) | Cada cambio | Falta el comando en la raíz |
+| Lint | Errores de código, y archivos y dependencias sin uso en el frontend | oxlint en backend y frontend, knip en el frontend, ruff en la IA | Config de cada repo | `npm run lint:backend`, `npm run lint:frontend`, `npm run lint:ia` | Cada cambio y en la CI | Implementado (T103) |
 | Integración (backend) | API real contra Postgres, repositorios, restricciones y transacciones | Vitest, con config aparte | Junto al módulo, `*.int.test.js` | `npm run test:backend:integration` | Al cerrar cada tarea del backend y en CI | Implementada (AUD-001) |
 | E2E | Camino feliz de los flujos necesarios, en el navegador | Playwright | `e2e/`, en el repo raíz | `npm run test:e2e` | Al cerrar cada tarea que toque esos flujos, al cerrar el incremento y en la CI de los PR del frontend y del backend | Implementada para los flujos esenciales (T75) |
 | Carga | Umbrales de los RNF medibles, con pocos usuarios | k6 | `carga/`, en el repo raíz | `npm run test:load` | A mano, cuando se quiere comprobar la carga | Implementada (T76). Corrida en local y en staging (T78) |

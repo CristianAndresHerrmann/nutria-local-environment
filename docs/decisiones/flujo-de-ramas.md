@@ -47,6 +47,7 @@ ceremonia innecesaria.
     funcional (Swagger, pgAdmin, validación de fechas, página 404, Tailwind, tests
     del repositorio) se commitearon directo en `development`.
   - `staging` todavía no existe en ningún repo.
-  - No hay plantilla de PR versionada (`.github/pull_request_template.md`).
+  - No hay plantilla de PR versionada (`.github/pull_request_template.md`). Se agregó en
+    T103, en los tres repos.
 - El procedimiento de referencia (incluido el cierre de incremento) está en el skill
   `flujo-git-nutria`.

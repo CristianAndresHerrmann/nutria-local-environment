@@ -168,10 +168,13 @@ Docker": corre con el Node del host porque solo invoca `git`.
 | `npm run logs` | Logs en vivo de todo. Para un servicio: `npm run logs -- backend`. |
 | `npm run build` | Rebuildea las imágenes sin levantar nada. Para una sola: `npm run build -- backend`. |
 
-### Tests
+### Lint y tests
 
 | Comando | Qué hace |
 |---|---|
+| `npm run lint:backend` | oxlint del backend. |
+| `npm run lint:frontend` | oxlint y knip (archivos y dependencias sin uso) del frontend. |
+| `npm run lint:ia` | ruff del servicio de IA. |
 | `npm run test:backend` | Vitest del backend. |
 | `npm run test:backend:integration` | Integración del backend contra Postgres real. Levanta `postgres`, recrea solo `nutria_test` con las migraciones y corre los tests en serie, con fixtures ficticias. |
 | `npm run test:backend:coverage` | Ídem + cobertura: tabla en terminal y reporte en `nutria-backend/coverage/index.html` (y `lcov.info`). |

@@ -117,6 +117,7 @@ El resumen con numeración DA para los informes de avance está en
 
 | Decisión | Tarea |
 |---|---|
+| [Controles automáticos de calidad del código](controles-automaticos-de-calidad.md) | T103 |
 | [Flujo de ramas y convención de commits](flujo-de-ramas.md) | T10 |
 | [Asistentes de IA con contexto versionado](asistentes-de-ia-con-contexto-versionado.md) — *modificada* | T11 |
 | [Alcance del Incremento 3: RAG y generación de recetas pasan al Incremento 4](alcance-del-incremento-3.md) | T42 |

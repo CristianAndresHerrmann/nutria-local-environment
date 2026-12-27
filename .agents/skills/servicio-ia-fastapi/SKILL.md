@@ -36,6 +36,13 @@ Registrar entrada, prompt/versión usada, respuesta del modelo y si fue validada
 no — sin incluir los datos personales del paciente en ese registro (anonimizar o
 referenciar por id interno).
 
+## Código simple
+
+- Antes de crear un módulo, buscar en `app/services/` y `app/schemas/`: la limpieza de textos
+  del modelo vive en `citation_marks.py`.
+- No sumar variables de entorno, parámetros ni reintentos que la tarea no pide.
+- Al terminar, `npm run lint:ia` y `npm run test:ia` en verde.
+
 ## Prohibido
 
 - No inventar ni afirmar reglas clínicas nuevas: las reglas clínicas las define

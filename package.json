@@ -14,6 +14,10 @@
     "logs": "docker compose -f nutria-backend/docker-compose.yml logs -f",
     "build": "docker compose -f nutria-backend/docker-compose.yml build",
 
+    "lint:backend": "docker compose -f nutria-backend/docker-compose.yml run --build --rm --no-deps backend npm run lint",
+    "lint:frontend": "docker compose -f nutria-backend/docker-compose.yml run --build --rm --no-deps frontend sh -c \"npm run lint && npm run knip\"",
+    "lint:ia": "docker compose -f nutria-backend/docker-compose.yml run --build --rm --no-deps ia-test ruff check",
+
     "test:backend": "docker compose -f nutria-backend/docker-compose.yml run --build --rm --no-deps backend npm run test",
     "test:backend:integration": "npm run db:bases && docker compose -f nutria-backend/docker-compose.yml run --build --rm --no-deps backend npm run test:integration",
     "test:backend:coverage": "node -e \"const fs = require('node:fs'); fs.rmSync('nutria-backend/coverage', { recursive: true, force: true }); fs.mkdirSync('nutria-backend/coverage', { recursive: true })\" && docker compose -f nutria-backend/docker-compose.yml run --build --rm --no-deps -v ./nutria-backend/coverage:/app/coverage backend npm run test:coverage",

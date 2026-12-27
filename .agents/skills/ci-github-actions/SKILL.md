@@ -26,24 +26,24 @@ Un solo job por repo, llamado `ci`, en `ubuntu-24.04` con `timeout-minutes: 10`.
 **`nutria-backend/ci.yml`** — servicio Postgres `pgvector/pgvector:pg16` con
 credenciales efímeras escritas en el workflow y `DATABASE_URL` a nivel job.
 1. `npm ci`
-2. `npx prisma validate` y `npx prisma generate`
-3. `npx prisma migrate deploy` sobre la base vacía (las migraciones aplican desde cero)
-4. `npm run seed` (corre sobre una base recién migrada, DA-24)
-5. `npm test`
-6. `npm audit --audit-level=high`
-7. `docker build` (sin push)
-8. Integración contra Postgres dentro de esa imagen (`npm run test:integration`,
+2. `npm run lint` (oxlint)
+3. `npx prisma validate` y `npx prisma generate`
+4. `npx prisma migrate deploy` sobre la base vacía (las migraciones aplican desde cero)
+5. `npm run seed` (corre sobre una base recién migrada, DA-24)
+6. `npm test`
+7. `npm audit --audit-level=high`
+8. `docker build` (sin push)
+9. Integración contra Postgres dentro de esa imagen (`npm run test:integration`,
    deriva y recrea solo `nutria_test` a partir de `DATABASE_URL`).
-
-Sin lint en el backend (DA-24).
 
 **`nutria-frontend/ci.yml`**
 1. `npm ci`
 2. `npm run lint` (oxlint)
-3. `npm test`
-4. `npm run build`
-5. `npm audit --audit-level=high`
-6. `docker build` (sin push) del target por defecto (`dev`) y del `prod` (staging)
+3. `npm run knip` (archivos y dependencias sin uso o sin declarar)
+4. `npm test`
+5. `npm run build`
+6. `npm audit --audit-level=high`
+7. `docker build` (sin push) del target por defecto (`dev`) y del `prod` (staging)
 
 **`nutria-ia/ci.yml`**
 1. `pip install -r requirements.txt -r requirements-dev.txt`
@@ -60,6 +60,9 @@ Versiones: Node 22 y Python 3.12, las mismas que los Dockerfiles. Caché de
 `npm`/`pip` vía `setup-node`/`setup-python`. Objetivo: menos de 5 minutos por
 workflow. Cómo reproducir cada paso en local: sección "Integración continua" del
 README de cada repo.
+
+Oxlint solo corta la CI con las reglas en `error`: un aviso termina con código 0. En
+`.oxlintrc.json`, la categoría `correctness` va en `error` (DA-74).
 
 ## E2E
 

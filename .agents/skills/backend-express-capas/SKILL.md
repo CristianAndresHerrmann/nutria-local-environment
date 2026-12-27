@@ -62,6 +62,14 @@ orden de capas, sin saltarse ninguna:
 - Las reglas clínicas deterministicas viven en el backend (motor de reglas), no
   se delegan al servicio de IA.
 
+## Reutilizar antes de crear
+
+- Antes de escribir un helper, buscar en `src/utils/` (edad, IMC, fechas de Argentina,
+  búsqueda sin tildes, `AppError`) y en `src/lib/`. Para validar, partir de
+  `src/schemas/common.schema.js`.
+- Una validación vive en una sola capa: lo que ya garantiza el schema Zod no se repite en el
+  servicio ni en el controlador.
+
 ## Test de aislamiento — mínimo esperado
 
 Para cualquier endpoint que lea o escriba datos de paciente: un test que confirme
@@ -71,4 +79,5 @@ nutricionista, incluso conociendo el id del recurso.
 ## Al terminar
 
 Confirmar que el endpoint completo (las 6 capas) está en un único PR chico y
-enfocado en la tarea (`T<N>`), no mezclado con cambios de otro alcance.
+enfocado en la tarea (`T<N>`), no mezclado con cambios de otro alcance, y que
+`npm run lint:backend` pasa.

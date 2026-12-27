@@ -79,6 +79,8 @@ y el asistente no opina sobre eso.
 ## Pull request
 
 - Un PR por tarea, siempre contra `development`.
+- La descripción sigue la plantilla del repo (`.github/pull_request_template.md`), que GitHub
+  carga sola. "Qué se quitó o simplificó" se completa siempre; "Nada" es válido.
 - Nunca push directo a `master`, `development` o `staging`.
 
 ## Cierre de incremento

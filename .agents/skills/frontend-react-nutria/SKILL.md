@@ -92,6 +92,7 @@ Decisión y motivos en `docs/decisiones/framework-de-estilos-tailwind.md`.
   1280 y 1440 px. Separar pruebas automatizadas de revisión visual: jsdom no
   comprueba geometría, breakpoints ni la contención nativa del foco.
   Tests, lint y build se ejecutan dentro de Docker desde la raíz `nutria/`.
+  `npm run lint:frontend` corre oxlint y knip: un archivo o una dependencia sin uso falla.
 
 ## Navegación
 
@@ -122,6 +123,12 @@ nuevo) manejan sus errores con `useFormErrors` (`src/hooks/`) y muestra el
 general con `<FormError>` arriba del botón de guardar: el aviso fijo si hay campos
 marcados, o el `message` si el error no trae campos (409, 500, red). No se arma
 otro estado `formError`/`fieldErrors` a mano.
+
+## Textos de pantalla
+
+- Cortos y concretos: qué es o qué hacer. Sin frases de bienvenida ni explicaciones de lo que
+  ya se ve.
+- Un texto de ayuda va solo si sin él el nutricionista se equivoca.
 
 ## Prohibido
 

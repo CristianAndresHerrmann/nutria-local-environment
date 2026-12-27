@@ -15,7 +15,7 @@ fundamento están en `docs/decisiones/estrategia-de-pruebas.md`, en el repo raí
 | Tipo | Comando (desde la raíz) | Cuándo | Estado hoy |
 |---|---|---|---|
 | Unitarias (backend y frontend) | `npm run test:backend`, `npm run test:frontend` | Cada cambio | **Implementadas** |
-| Lint del frontend (oxlint) | `npm run lint:frontend` | Cada cambio | Previsto: el comando no existe todavía en la raíz |
+| Lint (oxlint y knip en el frontend, oxlint en el backend, ruff en la IA) | `npm run lint:frontend`, `npm run lint:backend`, `npm run lint:ia` | Cada cambio y en CI | **Implementado** (T103) |
 | Integración del backend contra Postgres | `npm run test:backend:integration` | Al cerrar cada tarea del backend y en CI | **Implementada** (AUD-001) |
 | E2E de camino feliz (Playwright) | `npm run test:e2e` | Al cerrar tareas que toquen esos flujos, el incremento, y en la CI de los PR de frontend y backend | **Implementada** para los flujos esenciales (T75) |
 | Carga (k6) | `npm run test:load` | A mano, cuando se quiere comprobar la carga | **Implementada** en local (T76); en staging, pendiente (T78) |
@@ -24,8 +24,6 @@ fundamento están en `docs/decisiones/estrategia-de-pruebas.md`, en el repo raí
 **No inventar un comando previsto como si existiera.** Hasta que una tarea lo
 implemente, no hay que correrlo ni citarlo como verificación. Lo que no cubre una
 prueba implementada se informa como verificación manual pendiente.
-
-El backend no lleva lint por ahora (ver la decisión).
 
 **No se versionan scripts de verificación sueltos** (recorridos de la API, seeds
 de volumen, mediciones). Si hace falta uno para verificar algo durante una tarea,

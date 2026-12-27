@@ -143,3 +143,15 @@ Los PR de `nutria-backend` y `nutria-frontend` lo llaman desde su propio `e2e.ym
 **Vulnerabilidades de dependencias:** si en una tarea se descubre una (por ejemplo, con
 `npm audit` o `pip-audit`), se corrige en esa misma tarea, aunque no tenga relación con
 ella. Se registra en el CHANGELOG del repo.
+
+## 8. Código simple (DA-74)
+
+- Reutilizar antes de crear: buscar si ya existe la función, el componente o el schema.
+- No agregar abstracciones, opciones ni validaciones que nadie pidió.
+- Un comentario explica el porqué vigente. La historia de un cambio va en el CHANGELOG o
+  en `docs/decisiones/`. Los comentarios viejos se limpian solo en los archivos que toca la
+  tarea; los bloques `@openapi` no cuentan, son la fuente de Swagger.
+- Los textos de pantalla son cortos y sin frases de relleno.
+- Cada PR explica qué se quitó o simplificó, en su plantilla.
+- Al terminar, el lint del repo en verde: `npm run lint:<backend|frontend|ia>`. Una excepción
+  a una regla lleva su motivo escrito al lado.

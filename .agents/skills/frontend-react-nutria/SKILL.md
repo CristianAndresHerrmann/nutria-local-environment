@@ -104,6 +104,12 @@ Decisión y motivos en `docs/decisiones/framework-de-estilos-tailwind.md`.
   `useListFilters` (`src/context/ListFiltersContext.jsx`). Viven en memoria y se borran
   con los enlaces del menú y al cerrar sesión. No llevarlos a la URL ni a
   `localStorage`: lo buscado puede ser el nombre de un paciente.
+- Todo formulario que se pueda abandonar navegando usa `useUnsavedChanges(hasChanges)`
+  (`src/hooks/`), que pide confirmación al salir con cambios sin guardar. `hasChanges`
+  compara lo que se mandaría al backend con lo guardado. El formulario incluye
+  `unsavedDialog` en su JSX. Después de guardar, llamar a `allowLeave()` antes de
+  `navigate`; un "Cancelar" que no navega usa `confirmDiscard(onCancel)`. Solo puede
+  haber uno montado a la vez.
 
 ## Cliente HTTP
 

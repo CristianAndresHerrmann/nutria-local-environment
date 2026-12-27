@@ -116,6 +116,7 @@ el Postgres de desarrollo.
   | `aprobacion.spec.js` | Aprobar un plan sin bloqueos, verlo en solo lectura (también al reabrirlo) y crear un plan nuevo a partir de él; el vigente sigue siendo el aprobado | RF-42, RF-48 |
   | `aprobacion.spec.js` | Aprobar con un paciente sin datos clínicos: exige la confirmación | RF-45 |
   | `exportacion.spec.js` | Un borrador no ofrece exportar; un plan aprobado descarga un PDF de hasta 500 KB | RF-49, RNF-12 |
+  | `cambios-sin-guardar.spec.js` | Editar paciente, una consulta y el editor del plan piden confirmación al salir con cambios, y no sin cambios ni después de guardar; cerrar sesión no pregunta | RNF-04 |
 
 - **Criterio para sumar una:** el flujo cruza varias pantallas y su rotura no la vería
   ninguna otra suite. Por eso quedan afuera las cuentas de nutricionista, el aislamiento
